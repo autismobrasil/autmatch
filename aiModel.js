@@ -9,8 +9,9 @@
  *  2. compatibility(pet, prefs, learned) -> 0..100 match score between an adopter
  *                              and a pet (rules + what the adopter liked so far).
  *
- * To plug in the trained Kaggle model, replace model-weights.json (same schema,
- * "autmatch.longstay.v1"), or call AutMatchAI.load(objectOrUrl). See HANDOFF_ANTIGRAVITY.md.
+ * There are no built-in weights. Call AutMatchAI.load(objectOrUrl) with the trained
+ * model-weights.json (schema "autmatch.longstay.v1") before any prediction. If no weights
+ * are loaded, every prediction throws an error instead of guessing.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -18,33 +19,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // Same content as model-weights.json, used when the file can't be fetched.
-  var DEFAULT_WEIGHTS = {
-    schema: 'autmatch.longstay.v1',
-    trained: false,
-    status: 'PLACEHOLDER weights for UI testing.',
-    notebook_metrics: { baseline_constant: { logloss: 0.5929, auc: 0.5 }, logreg_5fold_cv: { logloss: 0.5552, auc: 0.6749 }, positive_rate: 0.28 },
-    intercept: -0.95,
-    risk_tiers: { high: 0.40, medium: 0.28 },
-    features: [
-      { name: 'Age', kind: 'numeric', transform: 'log1p', mean: 1.9, std: 1.0, weight: 0.35, label: 'Age' },
-      { name: 'PhotoAmt', kind: 'numeric', transform: 'log1p', mean: 1.5, std: 0.6, weight: -0.30, label: 'Number of photos' },
-      { name: 'VideoAmt', kind: 'numeric', transform: 'log1p', mean: 0.04, std: 0.2, weight: -0.04, label: 'Has video' },
-      { name: 'Quantity', kind: 'numeric', transform: 'log1p', mean: 0.9, std: 0.4, weight: 0.10, label: 'Pets in the listing' },
-      { name: 'Fee', kind: 'numeric', transform: 'log1p', mean: 0.6, std: 1.6, weight: -0.02, label: 'Adoption fee' },
-      { name: 'DescWords', kind: 'numeric', compute: 'wordCount', source: 'Description', transform: 'log1p', mean: 3.8, std: 0.9, weight: -0.06, label: 'Description length' },
-      { name: 'IsMixedBreed', kind: 'numeric', compute: 'equals', source: 'Breed1', value: 307, transform: 'none', mean: 0.4, std: 0.49, weight: 0.15, label: 'Mixed breed' },
-      { name: 'Type', kind: 'categorical', weights: { '1': 0, '2': -0.15 }, label: 'Species' },
-      { name: 'MaturitySize', kind: 'categorical', weights: { '1': -0.10, '2': 0, '3': 0.15, '4': 0.10 }, label: 'Size when grown' },
-      { name: 'FurLength', kind: 'categorical', weights: { '1': 0, '2': -0.05, '3': -0.15 }, label: 'Fur length' },
-      { name: 'Sterilized', kind: 'categorical', weights: { '1': 0.30, '2': -0.20, '3': 0.05 }, label: 'Sterilized' },
-      { name: 'Vaccinated', kind: 'categorical', weights: { '1': 0.10, '2': -0.10, '3': 0.05 }, label: 'Vaccinated' },
-      { name: 'Health', kind: 'categorical', weights: { '1': 0, '2': 0.20, '3': 0.40 }, label: 'Health' }
-    ]
-  };
-
-  var W = DEFAULT_WEIGHTS;
-  var loadedFrom = 'built-in defaults';
+  var W = null;
+  var loadedFrom = 'not loaded';
+  function need() { if (!W) throw new Error('AutMatch model weights are not loaded. Call AutMatchAI.load(weights) first.'); }
 
   function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
   function num(x) { var n = Number(x); return isFinite(n) ? n : 0; }
@@ -55,6 +32,12 @@
       return t ? t.split(/\s+/).length : 0;
     }
     if (f.compute === 'equals') return num(pet[f.source]) === num(f.value) ? 1 : 0;
+    if (f.compute === 'in') {
+      if (!Array.isArray(f.values)) throw new Error('model-weights.json: feature ' + f.name + " uses compute 'in' without a values list");
+      var v = num(pet[f.source]);
+      return f.values.some(function (x) { return num(x) === v; }) ? 1 : 0;
+    }
+    if (f.compute) throw new Error('model-weights.json: feature ' + f.name + ' uses an unknown compute: ' + f.compute);
     return pet[f.name];
   }
 
@@ -68,6 +51,7 @@
 
   /** Each feature's push on the log-odds, for the "Why this score?" panel. */
   function contributions(pet) {
+    need();
     return W.features.map(function (f) {
       var c;
       if (f.kind === 'categorical') {
@@ -81,13 +65,16 @@
   }
 
   function predictLongStay(pet) {
+    need();
     var z = num(W.intercept);
     contributions(pet).forEach(function (c) { z += c.contribution; });
     return sigmoid(z);
   }
 
   function riskTier(p) {
-    var t = W.risk_tiers || { high: 0.4, medium: 0.28 };
+    need();
+    var t = W.risk_tiers;
+    if (!t || !isFinite(t.high) || !isFinite(t.medium)) throw new Error('model-weights.json has no risk_tiers');
     return p >= t.high ? 'high' : p >= t.medium ? 'medium' : 'low';
   }
 
@@ -111,6 +98,9 @@
       if (f.kind === 'categorical') { if (!f.weights || typeof f.weights !== 'object') errs.push(f.name + ': categorical needs weights {value: weight}'); }
       else if (f.kind === 'numeric') { if (!isFinite(f.weight)) errs.push(f.name + ': numeric needs weight'); }
       else errs.push((f.name || i) + ': kind must be numeric or categorical');
+      if (f.compute != null && ['wordCount', 'equals', 'in'].indexOf(f.compute) < 0) errs.push(f.name + ': unknown compute "' + f.compute + '"');
+      if (f.compute === 'in' && (!Array.isArray(f.values) || !f.values.length)) errs.push(f.name + ": compute 'in' needs a values list");
+      if (f.compute && !f.source) errs.push(f.name + ': compute needs a source field');
     });
     return errs;
   }
@@ -120,16 +110,20 @@
     var p = typeof src === 'string'
       ? fetch(src, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       : Promise.resolve(src);
-    return p.then(function (obj) {
-      var errs = validate(obj);
-      if (errs.length) throw new Error('Invalid weights: ' + errs.join('; '));
-      W = obj; loadedFrom = typeof src === 'string' ? src : 'object';
-      return info();
-    });
+    return p.then(function (obj) { return useWeights(obj, typeof src === 'string' ? src : 'object'); });
+  }
+
+  /** Same as load(object), but synchronous. Throws if the weights are invalid. */
+  function useWeights(obj, from) {
+    var errs = validate(obj);
+    if (errs.length) throw new Error('Invalid weights: ' + errs.join('; '));
+    W = obj; loadedFrom = from || 'object';
+    return info();
   }
 
   function info() {
-    return { schema: W.schema, trained: !!W.trained, status: W.status || '', metrics: W.notebook_metrics || null, features: W.features.length, loadedFrom: loadedFrom };
+    if (!W) return { loaded: false, trained: false, status: 'not loaded', metrics: null, features: 0, loadedFrom: loadedFrom };
+    return { loaded: true, schema: W.schema, trained: !!W.trained, status: W.status || '', metrics: W.notebook_metrics || null, features: W.features.length, loadedFrom: loadedFrom };
   }
 
   // ---------- Adopter <-> pet compatibility (rules + learning from likes) ----------
@@ -163,5 +157,5 @@
     return out;
   }
 
-  return { load: load, validate: validate, info: info, predictLongStay: predictLongStay, riskTier: riskTier, explain: explain, contributions: contributions, compatibility: compatibility, learn: learn, DEFAULT_WEIGHTS: DEFAULT_WEIGHTS };
+  return { load: load, useWeights: useWeights, validate: validate, info: info, predictLongStay: predictLongStay, riskTier: riskTier, explain: explain, contributions: contributions, compatibility: compatibility, learn: learn };
 });

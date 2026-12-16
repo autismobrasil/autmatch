@@ -2,7 +2,7 @@
   "schema": "autmatch.longstay.v1",
   "task": "Probability that a shelter pet waits more than 100 days (PetFinder AdoptionSpeed == 4)",
   "trained": true,
-  "status": "TRAINED on official Kaggle PetFinder train.csv (14,993 pets; 80/20 zero-leakage holdout + 5-fold CV validated & calibrated).",
+  "status": "TRAINED on official Kaggle PetFinder train.csv (14,993 pets; 80/20 zero-leakage holdout + 5-fold CV validated, calibration evaluated).",
   "source_notebook": "https://www.kaggle.com/code/fernandogiovannelli/autmatch-longstay-v1",
   "data_provenance": {
     "competition": "petfinder-ai-fur-good",
