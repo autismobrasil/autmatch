@@ -1,19 +1,23 @@
-// Checks that aiModel.js + model-weights.json give the probabilities, risk levels
-// and wait days the Kaggle notebook expects, for every case in data/test_pets.json
-// and every pet in data/pets-sample.json.
+// Checks that aiModel.js gives the probabilities, risk levels and wait days the Kaggle
+// notebook expects, for the 4 test cases and the 12 demo pets, with both model files:
+//   model-lgbm.json    (LightGBM, used by the app)         against data/test_pets.json and data/pets-sample.json
+//   model-weights.json (logistic regression, the fallback) against data/logreg/test_pets.json and data/logreg/pets-sample.json
 // Run from the repository root: node tests/check_model.js
 const path = require('path');
 const fs = require('fs');
 const AI = require(path.join(__dirname, '..', 'aiModel.js'));
 const root = path.join(__dirname, '..');
-const weights = JSON.parse(fs.readFileSync(path.join(root, 'model-weights.json'), 'utf8'));
-const cases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'test_pets.json'), 'utf8'));
-const pets = JSON.parse(fs.readFileSync(path.join(root, 'data', 'pets-sample.json'), 'utf8'));
+const read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const TOL = 1e-6;
 
-Promise.resolve(AI.load(weights)).then(() => {
+function run(weightsFile, dataDir) {
+  const weights = read(weightsFile);
+  const cases = read(path.join(dataDir, 'test_pets.json'));
+  const pets = read(path.join(dataDir, 'pets-sample.json'));
   const errors = AI.validate(weights);
-  if (errors.length) { console.error('Weights do not validate:', errors); process.exit(1); }
+  if (errors.length) { console.error(weightsFile + ' does not validate:', errors); return 1; }
+  AI.useWeights(weights, weightsFile);
+  console.log('\n' + weightsFile + ' (' + AI.info().model + ') against ' + dataDir + '/');
   const wd = weights.wait_days_model || {};
   const days = p => wd.mu0_days + p * (wd.mu1_days - wd.mu0_days);
   const rows = cases.map(c => ({ name: c.case, pet: c.pet, c }))
@@ -32,6 +36,10 @@ Promise.resolve(AI.load(weights)).then(() => {
       '| days', days(p).toFixed(1), daysOk ? 'ok' : 'expected ' + r.c.expected_wait_days);
   }
   console.log(n + ' cases, tolerance ' + TOL + ', largest difference: ' + worst.toExponential(2));
-  if (!n || bad) { console.error('FAIL: ' + bad + ' case(s) differ from the notebook'); process.exit(1); }
+  if (!n || bad) { console.error('FAIL: ' + bad + ' case(s) differ from the notebook'); return 1; }
   console.log('OK: browser model matches the notebook.');
-});
+  return 0;
+}
+
+const failed = run('model-lgbm.json', 'data') + run('model-weights.json', path.join('data', 'logreg'));
+process.exit(failed ? 1 : 0);

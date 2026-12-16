@@ -8,7 +8,8 @@ const { JSDOM } = require('jsdom');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const repoModel = fs.readFileSync(path.join(root, 'aiModel.js'), 'utf8');
-const repoWeights = JSON.parse(fs.readFileSync(path.join(root, 'model-weights.json'), 'utf8'));
+const repoWeights = JSON.parse(fs.readFileSync(path.join(root, 'model-lgbm.json'), 'utf8'));
+const repoLR = JSON.parse(fs.readFileSync(path.join(root, 'model-weights.json'), 'utf8'));
 const cases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'test_pets.json'), 'utf8'));
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 let failed = 0;
@@ -21,10 +22,13 @@ const inlined = a < 0 ? '' : html.slice(a + HEAD.length, b);
 check(inlined === repoModel, 'inlined aiModel.js equals repository aiModel.js (sha256 ' + sha(repoModel).slice(0, 12) + ')');
 check(!/DEFAULT_WEIGHTS|WDM_FALLBACK|DAILY_COST\s*=\s*4\b/.test(html + repoModel), 'no placeholder weights or fallback constants in the code');
 
-// 2. One source for the weights: TRAINED_W in index.html equals model-weights.json.
+// 2. One source for each model: TRAINED_W in index.html equals model-lgbm.json, TRAINED_LR equals model-weights.json.
 const line = html.split('\n').find(l => l.startsWith('const TRAINED_W='));
 const embedded = line ? JSON.parse(line.slice('const TRAINED_W='.length).replace(/;\s*$/, '')) : null;
-check(JSON.stringify(embedded) === JSON.stringify(repoWeights), 'embedded TRAINED_W equals model-weights.json (sha256 ' + sha(JSON.stringify(repoWeights)).slice(0, 12) + ')');
+check(JSON.stringify(embedded) === JSON.stringify(repoWeights), 'embedded TRAINED_W equals model-lgbm.json (sha256 ' + sha(JSON.stringify(repoWeights)).slice(0, 12) + ')');
+const lineLR = html.split('\n').find(l => l.startsWith('const TRAINED_LR='));
+const embeddedLR = lineLR ? JSON.parse(lineLR.slice('const TRAINED_LR='.length).replace(/;\s*$/, '')) : null;
+check(JSON.stringify(embeddedLR) === JSON.stringify(repoLR), 'embedded TRAINED_LR (fallback) equals model-weights.json (sha256 ' + sha(JSON.stringify(repoLR)).slice(0, 12) + ')');
 
 const boot = (src, community) => new Promise(res => {
   const errors = [];
@@ -41,7 +45,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   const info = w.AutMatchAI && w.AutMatchAI.info();
   check(errors.length === 0, 'index.html alone: no JavaScript errors ' + JSON.stringify(errors));
   check(!d.querySelector('.mfail'), 'index.html alone: no model error banner');
-  check(info && info.loaded && info.trained && info.loadedFrom === 'embedded TRAINED_W', 'model loaded from embedded TRAINED_W (' + (info && info.loadedFrom) + ')');
+  check(info && info.loaded && info.trained && info.loadedFrom === 'embedded TRAINED_W' && info.model === 'lightgbm' && info.trees === 200, 'LightGBM model (200 trees) loaded from embedded TRAINED_W (' + (info && info.loadedFrom) + ', ' + (info && info.model) + ')');
 
   // 4. Same numbers as the notebook, through the model and through the "Test a new pet" form.
   let worst = 0;
@@ -176,18 +180,33 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   check(!!r.d.querySelector('.mfail') && !r.w.AutMatchAI, 'aiModel.js missing: error banner, no model');
   const vis = r.d.body.cloneNode(true); vis.querySelectorAll('script,style').forEach(x => x.remove());
   check(!/chance of 100\+ day wait|% match/.test(vis.textContent), 'aiModel.js missing: no wait-risk or match numbers on screen');
-  const noW = html.replace(line, 'const TRAINED_W=null;');
-  r = await boot(noW);
-  check(!!r.d.querySelector('.mfail'), 'weights missing: error banner');
+  const setW = (src, w, lr) => src.replace(line, 'const TRAINED_W=' + JSON.stringify(w) + ';').replace(lineLR, 'const TRAINED_LR=' + JSON.stringify(lr) + ';');
+  // Both models missing: error banner and no guessing.
+  r = await boot(setW(html, null, null));
+  check(!!r.d.querySelector('.mfail'), 'both models missing: error banner');
   let threw = false; try { r.w.AutMatchAI.predictLongStay(cases[0].pet); } catch (e) { threw = /not loaded/.test(e.message); }
-  check(threw, 'weights missing: predictLongStay throws instead of guessing');
+  check(threw, 'both models missing: predictLongStay throws instead of guessing');
   r.w.close();
-  const badW = JSON.parse(JSON.stringify(repoWeights)); delete badW.intercept;
-  r = await boot(html.replace(line, 'const TRAINED_W=' + JSON.stringify(badW) + ';'));
-  check(!!r.d.querySelector('.mfail'), 'weights invalid (no intercept): error banner');
-  const noTiers = JSON.parse(JSON.stringify(repoWeights)); delete noTiers.risk_tiers;
-  r = await boot(html.replace(line, 'const TRAINED_W=' + JSON.stringify(noTiers) + ';'));
-  check(!!r.d.querySelector('.mfail'), 'weights without risk tiers: error banner');
+  // LightGBM file broken: the app uses the logistic regression and says so in the model card.
+  const lrCases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'logreg', 'test_pets.json'), 'utf8'));
+  const noTrees = JSON.parse(JSON.stringify(repoWeights)); delete noTrees.trees;
+  const noTiersL = JSON.parse(JSON.stringify(repoWeights)); delete noTiersL.risk_tiers;
+  for (const [what, bad] of [['LightGBM missing', null], ['LightGBM without trees', noTrees], ['LightGBM without risk tiers', noTiersL]]) {
+    r = await boot(setW(html, bad, repoLR));
+    const fi = r.w.AutMatchAI.info();
+    const pr = r.w.AutMatchAI.predictLongStay(lrCases[0].pet);
+    check(!r.d.querySelector('.mfail') && fi.model === 'logistic regression' && fi.loadedFrom === 'embedded TRAINED_LR' && Math.abs(pr - lrCases[0].expected_probability) < 1e-6, what + ': falls back to the logistic regression with its own numbers');
+    const mcb = r.d.createElement('button'); mcb.dataset.mcard = ''; r.d.body.appendChild(mcb); click(r.w, mcb);
+    check(/The LightGBM model could not load/.test(r.d.querySelector('#sheetIn').textContent), what + ': model card says the fallback is in use');
+    await new Promise(res => setTimeout(res, 30)); r.w.close();
+  }
+  // Neither model usable: error banner.
+  const badW = JSON.parse(JSON.stringify(repoLR)); delete badW.intercept;
+  r = await boot(setW(html, noTrees, badW));
+  check(!!r.d.querySelector('.mfail'), 'LightGBM without trees and fallback without intercept: error banner');
+  const noTiers = JSON.parse(JSON.stringify(repoLR)); delete noTiers.risk_tiers;
+  r = await boot(setW(html, noTiersL, noTiers));
+  check(!!r.d.querySelector('.mfail'), 'both models without risk tiers: error banner');
 
   console.log(failed ? '\n' + failed + ' check(s) failed' : '\nAll checks passed.');
   process.exit(failed ? 1 : 0);

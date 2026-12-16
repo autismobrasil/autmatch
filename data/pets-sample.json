@@ -23,10 +23,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-001",
-    "expected_probability": 0.756742,
+    "expected_probability": 0.640239,
     "expected_tier": "high",
-    "expected_wait_days": 97.2,
-    "suggested_goal_usd": 486.0
+    "expected_wait_days": 86.3,
+    "suggested_goal_usd": 431.5
   },
   {
     "id": "pet-02",
@@ -52,10 +52,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-002",
-    "expected_probability": 0.738185,
+    "expected_probability": 0.66525,
     "expected_tier": "high",
-    "expected_wait_days": 95.5,
-    "suggested_goal_usd": 477.5
+    "expected_wait_days": 88.7,
+    "suggested_goal_usd": 443.5
   },
   {
     "id": "pet-03",
@@ -81,10 +81,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-003",
-    "expected_probability": 0.698983,
+    "expected_probability": 0.652177,
     "expected_tier": "high",
-    "expected_wait_days": 91.8,
-    "suggested_goal_usd": 459.0
+    "expected_wait_days": 87.4,
+    "suggested_goal_usd": 437.0
   },
   {
     "id": "pet-04",
@@ -110,10 +110,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-004",
-    "expected_probability": 0.813801,
+    "expected_probability": 0.582669,
     "expected_tier": "high",
-    "expected_wait_days": 102.6,
-    "suggested_goal_usd": 513.0
+    "expected_wait_days": 80.9,
+    "suggested_goal_usd": 404.5
   },
   {
     "id": "pet-05",
@@ -139,10 +139,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-005",
-    "expected_probability": 0.702714,
+    "expected_probability": 0.555221,
     "expected_tier": "high",
-    "expected_wait_days": 92.2,
-    "suggested_goal_usd": 461.0
+    "expected_wait_days": 78.4,
+    "suggested_goal_usd": 392.0
   },
   {
     "id": "pet-06",
@@ -168,10 +168,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-006",
-    "expected_probability": 0.692929,
+    "expected_probability": 0.545665,
     "expected_tier": "high",
-    "expected_wait_days": 91.3,
-    "suggested_goal_usd": 456.5
+    "expected_wait_days": 77.5,
+    "suggested_goal_usd": 387.5
   },
   {
     "id": "pet-07",
@@ -197,10 +197,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-007",
-    "expected_probability": 0.299381,
-    "expected_tier": "medium",
-    "expected_wait_days": 54.4,
-    "suggested_goal_usd": 272.0
+    "expected_probability": 0.458483,
+    "expected_tier": "high",
+    "expected_wait_days": 69.3,
+    "suggested_goal_usd": 346.5
   },
   {
     "id": "pet-08",
@@ -226,10 +226,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-008",
-    "expected_probability": 0.06052,
+    "expected_probability": 0.112779,
     "expected_tier": "low",
-    "expected_wait_days": 32.0,
-    "suggested_goal_usd": 160.0
+    "expected_wait_days": 36.9,
+    "suggested_goal_usd": 184.5
   },
   {
     "id": "pet-09",
@@ -255,10 +255,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-009",
-    "expected_probability": 0.063474,
+    "expected_probability": 0.057096,
     "expected_tier": "low",
-    "expected_wait_days": 32.3,
-    "suggested_goal_usd": 161.5
+    "expected_wait_days": 31.7,
+    "suggested_goal_usd": 158.5
   },
   {
     "id": "pet-10",
@@ -284,10 +284,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-010",
-    "expected_probability": 0.359079,
+    "expected_probability": 0.423398,
     "expected_tier": "medium",
-    "expected_wait_days": 60.0,
-    "suggested_goal_usd": 300.0
+    "expected_wait_days": 66.0,
+    "suggested_goal_usd": 330.0
   },
   {
     "id": "pet-11",
@@ -313,10 +313,10 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-011",
-    "expected_probability": 0.032336,
+    "expected_probability": 0.09433,
     "expected_tier": "low",
-    "expected_wait_days": 29.4,
-    "suggested_goal_usd": 147.0
+    "expected_wait_days": 35.2,
+    "suggested_goal_usd": 176.0
   },
   {
     "id": "pet-12",
@@ -342,9 +342,9 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-012",
-    "expected_probability": 0.144744,
+    "expected_probability": 0.069196,
     "expected_tier": "low",
-    "expected_wait_days": 39.9,
-    "suggested_goal_usd": 199.5
+    "expected_wait_days": 32.9,
+    "suggested_goal_usd": 164.5
   }
 ]

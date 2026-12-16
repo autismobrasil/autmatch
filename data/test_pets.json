@@ -18,9 +18,9 @@
       "PhotoAmt": 1,
       "Description": "Gentle senior mixed-breed dog who enjoys quiet naps and slow morning walks."
     },
-    "expected_probability": 0.756742,
+    "expected_probability": 0.640239,
     "expected_tier": "high",
-    "expected_wait_days": 97.2
+    "expected_wait_days": 86.3
   },
   {
     "case": "medium_risk_fictional_dog",
@@ -41,9 +41,9 @@
       "PhotoAmt": 4,
       "Description": "Playful young dog who loves fetch, learns new tricks fast, and gets along with friendly dogs at the park."
     },
-    "expected_probability": 0.299381,
-    "expected_tier": "medium",
-    "expected_wait_days": 54.4
+    "expected_probability": 0.458483,
+    "expected_tier": "high",
+    "expected_wait_days": 69.3
   },
   {
     "case": "medium_risk_fictional_cat",
@@ -64,9 +64,9 @@
       "PhotoAmt": 4,
       "Description": "Sociable ginger cat who enjoys chasing feather toys and curling up beside people while they read or work."
     },
-    "expected_probability": 0.359079,
+    "expected_probability": 0.423398,
     "expected_tier": "medium",
-    "expected_wait_days": 60.0
+    "expected_wait_days": 66.0
   },
   {
     "case": "low_risk_fictional_kitten",
@@ -87,8 +87,8 @@
       "PhotoAmt": 9,
       "Description": "Tiny tuxedo kitten rescued with clean health check, super friendly, loves climbing cat trees and sleeping on laps."
     },
-    "expected_probability": 0.144744,
+    "expected_probability": 0.069196,
     "expected_tier": "low",
-    "expected_wait_days": 39.9
+    "expected_wait_days": 32.9
   }
 ]

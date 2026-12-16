@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 (2026-12-16)
+
+The app now uses the LightGBM model from the Kaggle notebook (model version 2.0.1), tested on shelters it never saw in training. All pets and amounts are still fictional, and no real payment is possible.
+
+- New `model-lgbm.json`: 200 small decision trees on the same 15 inputs. `aiModel.js` reads the trees in the browser and gives the notebook's probabilities for all 16 cases (largest difference 4.99e-7). New `tests/check_trees.js` checks the tree reader on a hand-made model.
+- The logistic regression (`model-weights.json`, 1.1.0) stays as a fallback. If the LightGBM file cannot be read, the app uses it and the model card says so. If neither loads, the app stops with an error instead of guessing. `check_model.js` checks both models, and `check_single_file.js` checks the fallback.
+- Validation is now split by shelter (`RescuerID`), with no shelter in both training and test. Main numbers: cross-validation AUC 0.740 ± 0.010, held-out AUC 0.747, and the top 20% of pets by risk hold 41.6% of the pets who really waited 100+ days (2.08 times a random pick). The random split is shown only as a reference.
+- Risk levels from the new model: high from 45%, some risk from 28%. Biscuit is now high risk (46%).
+- Model card, judges panel, "How the AI decides", Data page and README show the split by shelter as the main test, with a table of the three models under both splits.
+- The extra money for long-wait pets (+19.2% at 120 days) is labelled as an offline simulation everywhere. It is not a measured result.
+- New `data/pets-sample.json`, `data/test_pets.json` and `autmatch_report.json` from the notebook. The logistic regression's numbers moved to `data/logreg/`.
+- Portuguese for every new text.
+
 ## 1.1.2 (2026-12-16)
 
 Screen fixes from testing the live site on a desktop browser. Model and numbers are unchanged.
