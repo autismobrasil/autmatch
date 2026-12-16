@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 (2026-12-16)
+
+A chat for adopters, and listing tips on the Match screen. The model and its numbers are the same as in 2.0.0.
+
+- New AutMatch guide: a round button at the bottom right opens a chat. Quick answers come from a pet guide written for this app (17 topics, English and Portuguese) and from the model's scores, with pets from the demo shelters.
+- Optional smart answers: Qwen2.5-0.5B-Instruct (Apache 2.0) runs in the browser through WebLLM (Apache 2.0), only after the person agrees to the download. It rewords the guide and the pets the app picked, and its text is marked as AI-generated. Without WebGPU the chat keeps the quick answers.
+- Once per chat, the app suggests a gift to the shelter of a high-risk pet. The language model never writes this line. Payments are simulated.
+- "Why the AI flagged this pet" now also shows what the shelter could change to lower the risk (photos, video, description and more), from the same model.
+- The README gives the sample daily cost in ringgit first: RM 22 (about US$ 5).
+- New `tests/check_chat.js`.
+- Removed a repeated sentence in the judges panel disclaimer.
+
 ## 2.0.0 (2026-12-16)
 
 The app now uses the LightGBM model from the Kaggle notebook (model version 2.0.1), tested on shelters it never saw in training. All pets and amounts are still fictional, and no real payment is possible.

@@ -1,11 +1,11 @@
 {
   "name": "autmatch",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "AutMatch prototype for the PetFinder.my AI Fur Good competition",
   "license": "MIT",
   "scripts": {
-    "test": "node tests/check_trees.js && node tests/check_model.js && node tests/check_compute.js && node tests/check_single_file.js"
+    "test": "node tests/check_trees.js && node tests/check_model.js && node tests/check_compute.js && node tests/check_single_file.js && node tests/check_chat.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"
