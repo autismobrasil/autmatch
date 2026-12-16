@@ -29,6 +29,7 @@ A small AI model runs inside the browser. It estimates each pet's chance of wait
 | `tests/check_model.js` | A Node check that `aiModel.js` gives the notebook's numbers with `model-lgbm.json` and with `model-weights.json`. |
 | `tests/check_compute.js` | A Node check of the feature rules in `aiModel.js` (`equals`, `in`, `clip`). |
 | `tests/check_chat.js` | Opens `index.html` with no network and no WebGPU and checks the chat in English and Portuguese: answers from the written guide, pet suggestions, one donation line per chat, no advice on health questions, and the fallback when smart answers cannot run. |
+| `tests/check_shelters.js` | Opens `index.html` with no network and checks the Shelters tab in English and Portuguese: the city filter, a shelter page with item tickets, a gift to one item, and that the item costs add up to the care fund goal. |
 | `tests/check_single_file.js` | Opens `index.html` alone (no network) and checks that the embedded models are the same as `aiModel.js`, `model-lgbm.json` and `model-weights.json`, that it gives the notebook's numbers, that a broken LightGBM file falls back to the logistic regression, and that if neither model loads the app stops with an error instead of guessing. |
 | `CHANGELOG.md` | What changed in each version. |
 
@@ -55,7 +56,7 @@ npm install
 npm test
 ```
 
-`npm test` runs five checks. `check_trees.js` checks the tree reader on a small hand-made model. `check_model.js` loads `aiModel.js` with `model-lgbm.json`, scores the 4 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6, with the same risk level and wait days (largest difference 4.99e-7). It does the same for the fallback, `model-weights.json`, against `data/logreg/`. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_chat.js` checks the chat. `check_single_file.js` and `check_chat.js` need `jsdom` (installed by `npm install`).
+`npm test` runs six checks. `check_trees.js` checks the tree reader on a small hand-made model. `check_model.js` loads `aiModel.js` with `model-lgbm.json`, scores the 4 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6, with the same risk level and wait days (largest difference 4.99e-7). It does the same for the fallback, `model-weights.json`, against `data/logreg/`. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_chat.js` checks the chat, and `check_shelters.js` checks the Shelters tab and gifts to one item. `check_single_file.js`, `check_chat.js` and `check_shelters.js` need `jsdom` (installed by `npm install`).
 
 File fingerprints for this version (SHA-256): `model-lgbm.json` 678f75b2bbc5…25ec, `model-weights.json` 79945296c1a1…88a4, `aiModel.js` 932e855d736c…89da.
 
@@ -140,9 +141,15 @@ A round button at the bottom right opens a chat. People can ask which pet could 
 - **Donations:** once per chat, the app (never the language model) suggests a gift to the shelter of a pet with a high risk of a long wait. Payments are simulated.
 - Health questions get no advice, only a pointer to a vet or the shelter. Questions stay on the device.
 
+## Shelters tab and gifts to one item
+
+The Shelters tab lists the 4 sample partner shelters, with a filter by city (Kuala Lumpur, Petaling Jaya, Shah Alam). The shelter names are made up. A shelter page shows its pets, most at risk of a long wait first.
+
+Each pet's care fund goal still comes from the model (estimated days in care × the sample daily cost). The app splits that goal into items: a vet check-up, then vaccines, deworming and neutering when the pet's listing says they are not done, and food and daily care for the rest. The item costs are samples. A person can give to one item. After card fees, the shelter share (example ~70%) goes to that item, and anything above its cost goes to the pet's food and daily care. Payments are simulated.
+
 ## Community mode
 
-Feed, videos, stories, lives, Messenger, courses and communities sit behind Community mode, which is off by default. With it off, the app shows Sponsor, Match, Adopt and Profile.
+Feed, videos, stories, lives, Messenger, courses and communities sit behind Community mode, which is off by default. With it off, the app shows Sponsor, Match, Adopt, Shelters and Profile.
 
 ## Bot shield
 
@@ -158,7 +165,7 @@ The app code and the README were written with help from AI tools, and the pet ph
 
 ## Roadmap (not in this version)
 
-Donations for set items per pet (food, vaccines, sterilisation), a shelters page by city, an embeddable widget for shelter websites, a share card, Malay language, DuitNow and other local payments, recurring donations, a supporter badge, an equity chart by group, a company mode, collective campaigns and more advanced insights. A real backend (accounts, payments, moderation) would come before any of these.
+An embeddable widget for shelter websites, a share card, Malay language, DuitNow and other local payments, recurring donations, a supporter badge, an equity chart by group, a company mode, collective campaigns and more advanced insights. A real backend (accounts, payments, moderation) would come before any of these.
 
 ## License
 

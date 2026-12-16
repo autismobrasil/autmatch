@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 (2026-12-16)
+
+A Shelters tab, and gifts to one item of a pet's care fund. The model and its numbers are the same as in 2.0.0.
+
+- New Shelters tab: the 4 sample partner shelters with a filter by city, and a page for each shelter with its pets, most at risk of a long wait first.
+- Each pet's care fund (the model's goal) is now split into items: vet check-up, vaccines, deworming and neutering when the listing says they are not done, and food and daily care. Costs are samples. A gift can go to one item, and the review screen and receipt name it.
+- The pet sheet shows what its care fund pays for.
+- Harbour Paws Shelter's bio now says Petaling Jaya, the same area the rest of the app uses.
+- New `tests/check_shelters.js`.
+
 ## 2.1.0 (2026-12-16)
 
 A chat for adopters, and listing tips on the Match screen. The model and its numbers are the same as in 2.0.0.
