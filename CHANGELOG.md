@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.5 (2026-12-16)
+
+- Profile photo: sign-up and Account center have "Upload a photo" (camera or gallery). The photo is cut to a square, shrunk to 256 px and shown in a circle. It stays only on this device and is never uploaded; it can be removed in Account center.
+
 ## 2.5.4 (2026-12-16)
 
 - Club: a new item in the side menu, right before Profile (inside "More" on a phone). It gathers kindness points, how to earn them, levels, private badges, partner coupons and recent points. It is not part of Community mode, so it shows in the focused app too.

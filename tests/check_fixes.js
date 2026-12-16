@@ -12,9 +12,9 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const WANT = {
-  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', earn: 'How to earn points' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', earn: 'Como ganhar pontos' },
-  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', earn: 'Cara memperoleh mata' }
+  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', photo: 'Upload a photo', photoNote: 'stays on this device only', earn: 'How to earn points' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', photo: 'Enviar foto', photoNote: 'fica só neste aparelho', earn: 'Como ganhar pontos' },
+  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', photo: 'Muat naik foto', photoNote: 'kekal di peranti ini sahaja', earn: 'Cara memperoleh mata' }
 };
 
 async function run(lang) {
@@ -156,6 +156,22 @@ async function run(lang) {
   ev('judgeSheet()', 'judges'); await wait(30);
   check(!!d.querySelector('#sheetIn [data-setgo="shield"]'), `${lang}: For judges opens abuse protection`);
   ev("close();show('v-sponsor')", 'home');
+
+  // 2i. Profile photo: sign-up and Account center offer camera or gallery; the photo stays on the device.
+  ev("OB.step=2;$('#splash').hidden=false;obDraw()", 'profile step'); await wait(30);
+  const op = d.querySelector('#obPhoto');
+  const opTxt = op ? op.closest('label').textContent.trim() : '';
+  check(!!op && op.type === 'file' && op.accept === 'image/*' && !op.hasAttribute('capture') && opTxt === W.photo && d.querySelector('#splash').textContent.includes(W.photoNote), `${lang}: sign-up offers "${W.photo}" (camera or gallery) and says the photo stays on the device`);
+  const okUrl = 'data:image/jpeg;base64,/9j/AAAA';
+  check(ev("photoAv('data:image/svg+xml;base64,AAAA')+photoAv('javascript:alert(1)')+photoAv('data:image/jpeg;base64,AA\"onerror=x')", 'photoAv bad') === '' && ev('photoAv(' + JSON.stringify(okUrl) + ')', 'photoAv ok').includes('class="avimg"'), `${lang}: only a JPEG photo made on the device is shown`);
+  ev('OB.d.photo=' + JSON.stringify(okUrl) + ';OB.d.av=-1;obDraw()', 'photo tile'); await wait(20);
+  const tile = d.querySelector('#splash .avpick [data-av="-1"]');
+  check(!!tile && tile.getAttribute('aria-pressed') === 'true' && !!tile.querySelector('img.avimg'), `${lang}: the chosen photo shows first and selected`);
+  ev("OB.d.photo=undefined;OB.d.av=0;$('#splash').hidden=true", 'reset ob');
+  ev("S.setPage='account';show('v-set');renderSet()", 'account'); await wait(30);
+  const ap = d.querySelector('#v-set #accPhoto');
+  check(!!ap && ap.accept === 'image/*', `${lang}: Account center can change the profile photo`);
+  ev("S.setPage='main';show('v-sponsor')", 'home');
 
   // 2b. The donut chart keeps only "~70%" in its hole; the caption sits under the ring.
   const dhtml = ev('donHTML(false)', 'donHTML');
