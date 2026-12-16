@@ -71,10 +71,10 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
 
   // 5. The form refuses bad input instead of scoring it.
   const f = d.querySelector('#tpF');
-  f.elements.Age.value = '999'; f.elements.PhotoAmt.value = '2.5'; f.elements.Breed1.value = ''; submit(w, f);
+  f.elements.Age.value = '999'; f.elements.PhotoAmt.value = '2.5'; f.elements.Fee.value = ''; submit(w, f);
   const bad = d.querySelector('#tpOut');
   check(!!bad.querySelector('.tperr') && !bad.querySelector('.tpr'), 'form: out-of-range, decimal and empty fields give an error and no score');
-  check(['Age', 'PhotoAmt', 'Breed1'].every(k => f.elements[k].getAttribute('aria-invalid') === 'true'), 'form: the bad fields are marked aria-invalid');
+  check(['Age', 'PhotoAmt', 'Fee'].every(k => f.elements[k].getAttribute('aria-invalid') === 'true'), 'form: the bad fields are marked aria-invalid');
 
 
   // 5b. Shelter tools: CSV scoring, listing checklist, shelter panel, model card, economics.

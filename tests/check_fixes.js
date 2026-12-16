@@ -12,9 +12,9 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const WANT = {
-  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', photo: 'Upload a photo', photoNote: 'stays on this device only', earn: 'How to earn points' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', photo: 'Enviar foto', photoNote: 'fica só neste aparelho', earn: 'Como ganhar pontos' },
-  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', photo: 'Muat naik foto', photoNote: 'kekal di peranti ini sahaja', earn: 'Cara memperoleh mata' }
+  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', photo: 'Upload a photo', photoNote: 'stays on this device only', earn: 'How to earn points', spShort: 'The AI shows which pets may wait longest.', how: 'How is it calculated?', riskW: 'risk of', about: 'About' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', photo: 'Enviar foto', photoNote: 'fica só neste aparelho', earn: 'Como ganhar pontos', spShort: 'A IA mostra quem corre mais risco de esperar muito.', how: 'Como é calculado?', riskW: 'risco de', about: 'Cerca de' },
+  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', photo: 'Muat naik foto', photoNote: 'kekal di peranti ini sahaja', earn: 'Cara memperoleh mata', spShort: 'AI menunjukkan haiwan yang mungkin paling lama menunggu.', how: 'Bagaimana ia dikira?', riskW: 'risiko', about: 'Kira-kira' }
 };
 
 async function run(lang) {
@@ -123,12 +123,13 @@ async function run(lang) {
   // 2g. Communities has its own tab on desktop; on a phone it sits in "More".
   const tc = d.querySelector('nav #t-com'), tm = d.querySelector('nav #t-more');
   check(!!tc && tc.textContent.trim() === W.com && !!tm && tm.textContent.trim() === W.more, `${lang}: the menu has "${W.com}" and, on phones, "${W.more}"`);
-  check(/#t-learn,#t-com,#t-club\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club\{display:flex\}\n html:where\(:not\(\.asphone\)\) #t-more\{display:none\}/.test(css),
+  check(/#t-learn,#t-com,#t-club,#t-shelters\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club,html:where\(:not\(\.asphone\)\) #t-shelters\{display:flex\}\n html:where\(:not\(\.asphone\)\) #t-more\{display:none\}/.test(css),
     `${lang}: Learn and Communities show in the side menu on wide screens, and in More on phones`);
   tc.click(); await wait(20);
   check(!d.querySelector('#v-com').hidden && tc.getAttribute('aria-selected') === 'true' && !d.querySelector('#v-com .seg[aria-label="Learn"]'), `${lang}: the Communities tab opens communities on its own`);
   tm.click(); await wait(20);
   check(!!d.querySelector('#sheetIn [data-go="v-com"]') && !!d.querySelector('#sheetIn [data-go="v-courses"]'), `${lang}: More lists Communities and Learn`);
+  check(!!d.querySelector('#sheetIn [data-go="v-shelters"]') && d.querySelector('#sheetIn .srow').dataset.go === 'v-shelters', `${lang}: on the phone, Shelters moved into More, so the bottom bar has 6 items`);
   d.querySelector('#sheetIn [data-go="v-courses"]').click(); await wait(20);
   check(!d.querySelector('#v-courses').hidden && tm.getAttribute('aria-selected') === 'true', `${lang}: More shows as selected while in Learn`);
   ev("show('v-sponsor')", 'home');
@@ -173,14 +174,89 @@ async function run(lang) {
   check(!!ap && ap.accept === 'image/*', `${lang}: Account center can change the profile photo`);
   ev("S.setPage='main';show('v-sponsor')", 'home');
 
+  // 2j. Sponsor screen: one short line on top, details folded away, short risk badge on its own line, RM big and US$ small.
+  ev("renderSponsor()", 'sponsor'); await wait(60);
+  const sp = d.querySelector('#v-sponsor');
+  const top = sp.querySelector('h1.sph + p.mut'), hc = sp.querySelector('h1.sph ~ details.howc');
+  check(!!top && top.textContent.trim() === W.spShort && !!hc && !hc.open && hc.querySelector('summary').textContent.trim() === W.how && !!hc.querySelector('.rnote'), `${lang}: Sponsor opens with one short line; the goal formula and risk levels sit under "${W.how}"`);
+  const spCards = [...sp.querySelectorAll('.card.spc')];
+  const c0 = spCards[0];
+  const badge = c0 && c0.querySelector('.risk2'), nm = c0 && c0.querySelector('.spn');
+  check(spCards.length === 4 && !!badge && badge.textContent.includes(W.riskW) && !badge.querySelector('small') && !c0.querySelector('.est') && /\.risk2\{[^}]*white-space:nowrap/.test(css) && /\.spc \.spn\{display:block/.test(css) && nm.nextElementSibling === badge, `${lang}: the risk badge is short, on its own line under the name, with no empty piece (${badge && badge.textContent})`);
+  const f0 = c0 && c0.querySelector('.fund');
+  check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll(':scope > .mof').length === 1 && /^RM [\d.,]+ \S+ RM [\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && /^US\$ [\d.,]+ \S+ US\$ [\d.,]+$/.test(f0.querySelector('.mof small').textContent.trim()), `${lang}: the care fund uses the full card width, RM large and US$ small `);
+  const fd = f0 && f0.querySelector('.fdays'), fh = f0 && f0.querySelector('details.howc');
+  check(!!fd && fd.textContent.startsWith(W.about) && !!fh && !fh.open && !!f0.querySelector('.pbar') && !!f0.querySelector('[data-sponsor]') && !f0.querySelector(':scope > small.mut'), `${lang}: the card shows only amount, bar, "${fd && fd.textContent}" and the button; the long text is folded`);
+  check(/\.view\{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden/.test(css) && /overflow:hidden;overflow:clip\}/.test(css), `${lang}: the screen cannot pan sideways`);
+
   // 2b. The donut chart keeps only "~70%" in its hole; the caption sits under the ring.
   const dhtml = ev('donHTML(false)', 'donHTML');
   const box = d.createElement('div'); box.innerHTML = dhtml;
   const hole = box.querySelector('.donut span'), cap = box.querySelector('.donut + .donutcap');
   check(!!hole && hole.textContent.trim() === '~70%' && !hole.querySelector('small'), `${lang}: the donut hole holds only "~70%"`);
-  const capTxt = cap ? ev('I18N.tr(' + JSON.stringify(cap.textContent) + ')', 'tr cap') : '';
-  check(!!cap && capTxt === W.cap, `${lang}: the donut caption sits under the ring as "${W.cap}"`);
-  check(box.querySelectorAll('.legend i').length === 3, `${lang}: all 3 donut colours are named in the legend`);
+  check(!cap && /\.donut\{width:116px;height:116px;[^}]*conic-gradient\(var\(--green\) 0 70%,var\(--blue\) 70% 85%,var\(--yellow\) 85% 100%\)/.test(css), `${lang}: the smaller donut has no extra caption, and its slices match 70 / 15 / 15`);
+  const lg = [...box.querySelectorAll('.legend > div')].map(x => x.textContent);
+  check(box.querySelectorAll('.legend i').length === 3 && /· 70%$/.test(lg[0]) && /· 15%$/.test(lg[1]) && /· 15%$/.test(lg[2]) && !lg.some(x => /example/i.test(x)) && !!box.querySelector('.trc .legh'), `${lang}: the legend names all 3 colours with their share, and says "example" once`);
+  const trc = box.querySelector('.trc');
+  check(!!trc && !trc.querySelector('.fxn') && !!trc.querySelector('details.howc') && !/notebook/.test(trc.textContent) && box.querySelectorAll('.fxn').length === 1, `${lang}: the transparency card is short; the exchange-rate note appears once, in the footer`);
+  const hero = box.querySelector('.hero');
+  check(!!hero && hero.querySelectorAll('.hst .mny').length === 2 && !/received by shelters this month/.test(hero.querySelector('h3').textContent) && !!hero.querySelector('.meter') && !!hero.querySelector('details.howc') && !!hero.querySelector('.hme'), `${lang}: the blue panel shows two amounts (RM bold, US$ small), the bar and one short line; the rest is folded`);
+  ev("renderSponsor()", 'sp2'); await wait(20); const vs = d.querySelector('#v-sponsor');
+  check(!!vs.querySelector('.tpc .tpi svg') && !!vs.querySelector('.tpc [data-shreg]') && !!vs.querySelector('.tpc .tpbt [data-tpv="panel"]') && !!vs.querySelector('.tpc .tpbt [data-tp]'), `${lang}: "For shelters" has colour, an icon, "Register your shelter" and two side-by-side buttons`);
+  ev("S.donations=[];renderSponsor()", 'empty'); await wait(20);
+  const em = d.querySelector('#v-sponsor .empt');
+  check(!!em && !!em.querySelector('.emi svg') && !!em.querySelector('[data-gosp]'), `${lang}: an empty "Your donations" shows an icon and a button to see pets`);
+  d.querySelector('#v-sponsor [data-shreg]').click(); await wait(40);
+  const shs = d.querySelector('#sheet');
+  check(!shs.hidden && shs.querySelectorAll('.regs li').length === 3 && !!shs.querySelector('[data-tpv="panel"]'), `${lang}: "Register your shelter" explains the 3 verification steps`);
+  ev('close()', 'close reg');
+  check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('button[data-don]')), `${lang}: shelter cards use RM bold over US$, with Donate under the text`);
+  // round amounts have no decimals; the badge opens a note
+  check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,728 of RM 22,000') && ev("moneyOf(1.5,5)","m2").includes('US$ 1.50'), `${lang}: round amounts show no decimals`);
+  {
+    ev('renderShelters()','shtab'); await wait(20);
+    const vs = w.document.querySelector('#v-shelters');
+    const sc = vs.querySelector('.card.shc');
+    check(!!sc && !!sc.querySelector('.vbad') && !!sc.querySelector('.smp') && !/\(sample\)/i.test(sc.textContent) && !/Malaysia|Malásia/.test(sc.querySelector('.tx .mut').textContent) && sc.querySelector('.shb').lastElementChild.matches('[data-don]') && !!sc.querySelector('.mof small'), `${lang}: Shelters tab card has the badge, a Sample tag, two-line money and Donate last`);
+    const ps = vs.querySelectorAll(':scope > p.mut, :scope p.mut');
+    check(!!vs.querySelector('details.howc') && [...vs.children].filter(e => e.matches('p.mut')).length === 1, `${lang}: Shelters header has one short line and the rest under Learn more`);
+    sc.querySelector('.vbad').click();
+    const tt = (w.document.querySelector('#toast') || {}).textContent || '';
+    check(tt.length > 10, `${lang}: tapping the verified badge shows a note`);
+  {
+    ev("openLive(lives[0].id)",'live'); await wait(20);
+    const fsx = d.querySelector('#fs');
+    const dol = fsx.querySelector('#lvF .rb.dol[data-don]');
+    check(!!dol && dol.textContent.trim() === '$' && !fsx.querySelector('#lvF .btn.hot') && /min-width:\s*0/.test(fsx.querySelector('#lvI').getAttribute('style')) && fsx.classList.contains('lvon') && fsx.querySelector('.livesim').textContent.length < 50, `${lang}: the live screen has a green $ button and a wide message box`);
+    check(/\.fs \.top \.tx\{[^}]*white-space:nowrap[^}]*text-shadow/.test(html) && /\.fs \.top::before\{[^}]*linear-gradient/.test(html), `${lang}: the live title stays on one line over a dark fade`);
+    const lsh = fsx.querySelector('#lvF [data-lshare]');
+    if (lsh) lsh.click(); await wait(20);
+    check(!!lsh && d.querySelectorAll('#sheet [data-sendto]').length >= 3 && !!d.querySelector('#sheet [data-share]') && fsx.querySelector('#lvI').getAttribute('enterkeyhint') === 'send', `${lang}: the live share button opens the friends list`);
+    try { w.__ev('close()') } catch (e) {}
+    ev('closeFs()','closelive');
+    ev("openStory(0)",'story'); await wait(20);
+    const sfs = d.querySelector('#fs');
+    check(!!sfs.querySelector('#stF .rb.dol[data-don]') && !!sfs.querySelector('#stF [data-sshare]') && !!sfs.querySelector('.mtag[data-meet]') && !sfs.querySelector('.dnote') && !sfs.querySelector('.bot .btn.full') && /\.fs \.say\{[^}]*font-size:1\.08rem/.test(html) && /\.fs \.stg \.genb\{top:76px/.test(html), `${lang}: a story has the same small bar as the live, with Meet as a small tag`);
+    sfs.querySelector('[data-sshare]').click(); await wait(20);
+    check(d.querySelectorAll('#sheet [data-sendto]').length >= 3, `${lang}: sharing a story opens the friends list`);
+    try { w.__ev('close()') } catch (e) {}
+    ev("openStory(0)",'story2'); await wait(20);
+    const T = (type, X, Y) => { const ev2 = new w.Event(type, { bubbles: true }); const pt = { clientX: X, clientY: Y }; ev2.touches = type === 'touchend' ? [] : [pt]; ev2.changedTouches = [pt]; return ev2; };
+    const tgt = d.querySelector('#fs .tapR');
+    const n0 = d.querySelector('#fs .top .tx').textContent;
+    tgt.dispatchEvent(T('touchstart', 300, 400)); tgt.dispatchEvent(T('touchend', 120, 410)); await wait(20);
+    const n1 = d.querySelector('#fs .top .tx').textContent;
+    check(n0 !== n1 && !d.querySelector('#fs').hidden, `${lang}: swiping left moves to the next shelter's story`);
+    const t2 = d.querySelector('#fs .tapL');
+    t2.dispatchEvent(T('touchstart', 100, 400)); t2.dispatchEvent(T('touchend', 300, 400)); await wait(20);
+    check(d.querySelector('#fs .top .tx').textContent === n0, `${lang}: swiping right goes back`);
+    const t3 = d.querySelector('#fs .tapL');
+    t3.dispatchEvent(T('touchstart', 200, 200)); t3.dispatchEvent(T('touchend', 205, 400)); await wait(20);
+    check(d.querySelector('#fs').hidden, `${lang}: swiping down closes the story`);
+    ev('closeFs()','closestory');
+    ev('S.seenStories.clear();saveDemo()','unseen');
+  }
+  }
 
   // 3. Premium plan card: the green example line and check marks use a light green on the dark card.
   check(/\.plan\.prem \.give\{color:#6EE7B7\}/.test(css) && /\.plan\.prem li::before\{color:#6EE7B7\}/.test(css), `${lang}: the Guardian card's green text is readable on dark`);
@@ -215,7 +291,7 @@ async function run(lang) {
   check(!!live && !!live.querySelector('.ringed.live') && !!live.querySelector('.lvd svg') && !live.querySelector('.lv'), `${lang}: a live account shows a red ring and a round live badge, no written word`);
   check(!!live && live.querySelector('.n').textContent.trim().length > 0, `${lang}: the live account's name shows under the avatar`);
   check(!/:root\.calm \.ringed[,{]/.test(css), `${lang}: unseen story rings keep their colors in calm mode`);
-  const st0 = d.querySelector('.story[data-story="0"] .ringed');
+  const st0 = d.querySelector('#v-feed .story[data-story="0"] .ringed');
   check(!!st0 && !st0.classList.contains('seen'), `${lang}: an unseen story has the colored ring`);
   ev("openStory(0)", 'story'); await wait(40); ev('closeFs()', 'closeFs'); await wait(60);
   const st0b = d.querySelector('.story[data-story="0"] .ringed');

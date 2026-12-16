@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.5.6 (2026-12-16)
+
+Phone fixes from a test on a 360 px Android screen.
+
+- Amounts: RM in bold on the first line ("RM 13,728 of RM 22,000") and US$ smaller and grey below. Round values show no decimals.
+- Sponsor: shorter top line, the long explanation folded under "How is it calculated?", the risk badge on one line under the pet's name, the empty grey bar under "estimate" removed, and the Sponsor button clear of the chat button.
+- Blue panel: two amounts, the bar and one short line; the rest is folded. Transparency card: one sentence, a smaller donut, a short legend, the exchange-rate note once in the footer.
+- "Your donations" empty state with an icon and a button to see pets. "For shelters" card with colour, an icon and "Register your shelter" (explains the 3 verification steps).
+- Shelter tools fit the screen: breed is a named list, "Adoption fee (RM)", the spreadsheet option is explained, its format is folded and there is a template to download.
+- Shelters tab: smaller title with one line and "Learn more", the city alone on one line, a small "Sample" tag, smaller numbers, Donate below at full width, and a blue check next to every verified shelter (tap it to read "Verified shelter (simulated)").
+- Phone bottom bar: Shelters moved into "More"; the page can no longer pan sideways. Every screen has more room at the bottom so the chat button covers nothing.
+- Live: a green "$" button replaces the big red one, so the message box is wide; a short "Simulated live" note; the top line stays on one line over a dark fade; the share button opens the friends list.
+- Stories: the same small bar as the live (reply, heart, share, green "$"), "Meet" as a small tag, smaller text that no longer covers the AI-image label, and swipe gestures (left: next shelter, right: back, down: close, hold: pause).
+- Community mode card removed from the Sponsor screen.
+
 ## 2.5.5 (2026-12-16)
 
 - Profile photo: sign-up and Account center have "Upload a photo" (camera or gallery). The photo is cut to a square, shrunk to 256 px and shown in a circle. It stays only on this device and is never uploaded; it can be removed in Account center.
