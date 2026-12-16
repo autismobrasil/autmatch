@@ -18,32 +18,55 @@
       "PhotoAmt": 1,
       "Description": "Gentle senior mixed-breed dog who enjoys quiet naps and slow morning walks."
     },
-    "expected_probability": 0.863608,
+    "expected_probability": 0.756742,
     "expected_tier": "high",
-    "expected_wait_days": 107.2
+    "expected_wait_days": 97.2
+  },
+  {
+    "case": "medium_risk_fictional_dog",
+    "pet": {
+      "Type": 1,
+      "Age": 14,
+      "Breed1": 307,
+      "Gender": 1,
+      "MaturitySize": 2,
+      "FurLength": 2,
+      "Vaccinated": 1,
+      "Dewormed": 1,
+      "Sterilized": 2,
+      "Health": 1,
+      "Quantity": 1,
+      "Fee": 0,
+      "VideoAmt": 0,
+      "PhotoAmt": 4,
+      "Description": "Playful young dog who loves fetch, learns new tricks fast, and gets along with friendly dogs at the park."
+    },
+    "expected_probability": 0.299381,
+    "expected_tier": "medium",
+    "expected_wait_days": 54.4
   },
   {
     "case": "medium_risk_fictional_cat",
     "pet": {
       "Type": 2,
-      "Age": 30,
+      "Age": 24,
       "Breed1": 265,
-      "Gender": 2,
+      "Gender": 1,
       "MaturitySize": 2,
       "FurLength": 2,
       "Vaccinated": 1,
       "Dewormed": 1,
-      "Sterilized": 1,
+      "Sterilized": 2,
       "Health": 1,
       "Quantity": 1,
-      "Fee": 20,
+      "Fee": 0,
       "VideoAmt": 0,
-      "PhotoAmt": 2,
-      "Description": "Affectionate calico cat who greets visitors softly and loves chin scratches."
+      "PhotoAmt": 4,
+      "Description": "Sociable ginger cat who enjoys chasing feather toys and curling up beside people while they read or work."
     },
-    "expected_probability": 0.649307,
-    "expected_tier": "high",
-    "expected_wait_days": 87.2
+    "expected_probability": 0.359079,
+    "expected_tier": "medium",
+    "expected_wait_days": 60.0
   },
   {
     "case": "low_risk_fictional_kitten",
@@ -64,8 +87,8 @@
       "PhotoAmt": 9,
       "Description": "Tiny tuxedo kitten rescued with clean health check, super friendly, loves climbing cat trees and sleeping on laps."
     },
-    "expected_probability": 0.119736,
+    "expected_probability": 0.144744,
     "expected_tier": "low",
-    "expected_wait_days": 37.6
+    "expected_wait_days": 39.9
   }
 ]

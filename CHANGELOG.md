@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 (2026-12-16)
+
+New model from the Kaggle notebook (model version 1.1.0) and money shown on the net amount.
+
+- New `model-weights.json`, `data/test_pets.json` (now 4 cases), `data/pets-sample.json` and `autmatch_report.json` from the notebook. Age is capped at 48 months, and "mixed or domestic breed" uses `Breed1` in 307, 265, 266.
+- `check_model.js` now checks all 16 cases (4 test pets and 12 demo pets) for probability, risk level and wait days. Largest difference 4.73e-7.
+- Lychee's age in the app is now 24 months, as in the notebook's demo pets.
+- Model card and Data page show download date, file version, data terms, random seed and model version from the weights file, cross-validation with its spread per part, and a comparison with a 0.50 threshold.
+- Money: card fees come off first, then the ~70% example share of what is left goes to shelters (about US$ 324.81 of US$ 464.01 for 1,000 users in the notebook's example). Plan amounts, donations and texts follow this.
+
 ## 1.1.0 (2026-12-16)
 
 Fixes after four external reviews, plus shelter tools. All pets and amounts are still fictional, and no real payment is possible.

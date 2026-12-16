@@ -1,16 +1,21 @@
 {
   "schema": "autmatch.longstay.v1",
+  "model_version": "1.1.0",
   "task": "Probability that a shelter pet waits more than 100 days (PetFinder AdoptionSpeed == 4)",
   "trained": true,
-  "status": "TRAINED on official Kaggle PetFinder train.csv (14,993 pets; 80/20 zero-leakage holdout + 5-fold CV validated, calibration evaluated).",
+  "status": "TRAINED v1.1.0 on official Kaggle PetFinder train.csv (14,993 pets; 80/20 zero-leakage holdout + 5-fold CV validated, senior-calibrated, species-aware mixed/domestic breeds).",
   "source_notebook": "https://www.kaggle.com/code/fernandogiovannelli/autmatch-longstay-v1",
   "data_provenance": {
     "competition": "petfinder-ai-fur-good",
+    "source_url": "https://www.kaggle.com/competitions/petfinder-ai-fur-good",
     "file": "petfinder-adoption-prediction/train/train.csv",
     "rows": 14993,
-    "license": "Official Kaggle competition data (PetFinder.my); no scraping",
-    "browser_features_count": 15,
-    "synthetic_demo_data": "12 fictional pets (FICT-001..012), AI-generated images, $5/day cost example, and unit economics scenario"
+    "dataset_download_date": "2026-12-16",
+    "dataset_version": "Kaggle competition petfinder-ai-fur-good (bundled petfinder-adoption-prediction/train/train.csv, Kaggle file timestamp 2026-12-07T15:59:43Z, 14,993 rows)",
+    "license": "PetFinder.my Kaggle Competition Data Terms (Competition Use Only \u2014 PetFinder.my AI Fur Good / PetFinder Adoption Prediction; no external scraping; no redistribution of real pet listings or photos; demo pets in AutMatch are 100% fictional).",
+    "random_seed": 42,
+    "model_version": "1.1.0",
+    "synthetic_demo_data": "12 fictional pets (FICT-001..012), AI-generated images, $5/day cost example, and 1,000-MAU unit economics scenario"
   },
   "notebook_metrics": {
     "baseline_constant": {
@@ -19,113 +24,211 @@
       "brier": 0.2016
     },
     "train_5fold_cv": {
-      "logloss": 0.5235,
-      "auc": 0.7321,
-      "C": 0.2
+      "C": 0.05,
+      "folds": 5,
+      "auc": 0.7208,
+      "auc_std": 0.0068,
+      "logloss": 0.5297,
+      "logloss_std": 0.0041,
+      "brier": 0.1761,
+      "brier_std": 0.002,
+      "ece_10bin": 0.0209,
+      "ece_10bin_std": 0.0031,
+      "per_fold": [
+        {
+          "fold": 1,
+          "n": 2399,
+          "auc": 0.7292,
+          "logloss": 0.525,
+          "brier": 0.1738,
+          "ece_10bin": 0.0211
+        },
+        {
+          "fold": 2,
+          "n": 2399,
+          "auc": 0.7224,
+          "logloss": 0.5268,
+          "brier": 0.1751,
+          "ece_10bin": 0.0207
+        },
+        {
+          "fold": 3,
+          "n": 2399,
+          "auc": 0.7083,
+          "logloss": 0.5366,
+          "brier": 0.1794,
+          "ece_10bin": 0.0241
+        },
+        {
+          "fold": 4,
+          "n": 2399,
+          "auc": 0.7216,
+          "logloss": 0.5317,
+          "brier": 0.1773,
+          "ece_10bin": 0.0234
+        },
+        {
+          "fold": 5,
+          "n": 2398,
+          "auc": 0.7224,
+          "logloss": 0.5283,
+          "brier": 0.175,
+          "ece_10bin": 0.0152
+        }
+      ]
+    },
+    "logreg_5fold_cv": {
+      "C": 0.05,
+      "folds": 5,
+      "auc": 0.7208,
+      "auc_std": 0.0068,
+      "logloss": 0.5297,
+      "logloss_std": 0.0041,
+      "brier": 0.1761,
+      "brier_std": 0.002,
+      "ece_10bin": 0.0209,
+      "ece_10bin_std": 0.0031,
+      "per_fold": [
+        {
+          "fold": 1,
+          "n": 2399,
+          "auc": 0.7292,
+          "logloss": 0.525,
+          "brier": 0.1738,
+          "ece_10bin": 0.0211
+        },
+        {
+          "fold": 2,
+          "n": 2399,
+          "auc": 0.7224,
+          "logloss": 0.5268,
+          "brier": 0.1751,
+          "ece_10bin": 0.0207
+        },
+        {
+          "fold": 3,
+          "n": 2399,
+          "auc": 0.7083,
+          "logloss": 0.5366,
+          "brier": 0.1794,
+          "ece_10bin": 0.0241
+        },
+        {
+          "fold": 4,
+          "n": 2399,
+          "auc": 0.7216,
+          "logloss": 0.5317,
+          "brier": 0.1773,
+          "ece_10bin": 0.0234
+        },
+        {
+          "fold": 5,
+          "n": 2398,
+          "auc": 0.7224,
+          "logloss": 0.5283,
+          "brier": 0.175,
+          "ece_10bin": 0.0152
+        }
+      ]
     },
     "holdout_20pct_test": {
-      "logloss": 0.522,
-      "auc": 0.7366,
-      "brier": 0.1741,
-      "ece_10bin": 0.0243,
+      "n": 2999,
+      "logloss": 0.5341,
+      "auc": 0.7158,
+      "brier": 0.1787,
+      "ece_10bin": 0.0207,
       "at_high_tier": {
-        "threshold": 0.4122,
-        "tn": 1881,
-        "fp": 278,
-        "fn": 508,
-        "tp": 332,
-        "precision": 0.5443,
-        "recall": 0.3952,
-        "f1": 0.4579
+        "threshold": 0.4104,
+        "tn": 1882,
+        "fp": 277,
+        "fn": 531,
+        "tp": 309,
+        "precision": 0.5273,
+        "recall": 0.3679,
+        "f1": 0.4334
       },
       "at_0_50": {
         "threshold": 0.5,
-        "tn": 1999,
-        "fp": 160,
-        "fn": 624,
-        "tp": 216,
-        "precision": 0.5745,
-        "recall": 0.2571,
-        "f1": 0.3553
+        "tn": 2005,
+        "fp": 154,
+        "fn": 646,
+        "tp": 194,
+        "precision": 0.5575,
+        "recall": 0.231,
+        "f1": 0.3266
       }
-    },
-    "logreg_5fold_cv": {
-      "logloss": 0.5235,
-      "auc": 0.7321,
-      "brier": 0.1741,
-      "ece_10bin": 0.0243
     },
     "positive_rate": 0.2799,
     "calibration_bins": [
       {
         "bin": 1,
         "count": 300,
-        "mean_pred": 0.0683,
-        "actual_rate": 0.06,
-        "abs_gap": 0.0083
+        "mean_pred": 0.0748,
+        "actual_rate": 0.0633,
+        "abs_gap": 0.0114
       },
       {
         "bin": 2,
         "count": 300,
-        "mean_pred": 0.1215,
-        "actual_rate": 0.1,
-        "abs_gap": 0.0215
+        "mean_pred": 0.1261,
+        "actual_rate": 0.1333,
+        "abs_gap": 0.0073
       },
       {
         "bin": 3,
         "count": 300,
-        "mean_pred": 0.1545,
-        "actual_rate": 0.14,
-        "abs_gap": 0.0145
+        "mean_pred": 0.1605,
+        "actual_rate": 0.13,
+        "abs_gap": 0.0305
       },
       {
         "bin": 4,
         "count": 300,
-        "mean_pred": 0.1851,
-        "actual_rate": 0.1767,
-        "abs_gap": 0.0084
+        "mean_pred": 0.1912,
+        "actual_rate": 0.2,
+        "abs_gap": 0.0088
       },
       {
         "bin": 5,
         "count": 300,
-        "mean_pred": 0.2183,
-        "actual_rate": 0.24,
-        "abs_gap": 0.0217
+        "mean_pred": 0.2234,
+        "actual_rate": 0.2267,
+        "abs_gap": 0.0033
       },
       {
         "bin": 6,
         "count": 300,
-        "mean_pred": 0.2579,
-        "actual_rate": 0.24,
-        "abs_gap": 0.0179
+        "mean_pred": 0.2615,
+        "actual_rate": 0.29,
+        "abs_gap": 0.0285
       },
       {
         "bin": 7,
         "count": 300,
-        "mean_pred": 0.3067,
-        "actual_rate": 0.3467,
-        "abs_gap": 0.04
+        "mean_pred": 0.3068,
+        "actual_rate": 0.3233,
+        "abs_gap": 0.0165
       },
       {
         "bin": 8,
         "count": 300,
-        "mean_pred": 0.3732,
-        "actual_rate": 0.41,
-        "abs_gap": 0.0368
+        "mean_pred": 0.3684,
+        "actual_rate": 0.3933,
+        "abs_gap": 0.0249
       },
       {
         "bin": 9,
         "count": 300,
-        "mean_pred": 0.4716,
-        "actual_rate": 0.4967,
-        "abs_gap": 0.0251
+        "mean_pred": 0.4613,
+        "actual_rate": 0.4833,
+        "abs_gap": 0.022
       },
       {
         "bin": 10,
         "count": 299,
-        "mean_pred": 0.6405,
-        "actual_rate": 0.592,
-        "abs_gap": 0.0485
+        "mean_pred": 0.6118,
+        "actual_rate": 0.5585,
+        "abs_gap": 0.0533
       }
     ],
     "subgroups_holdout": [
@@ -133,92 +236,108 @@
         "group": "Dogs (Type=1)",
         "count": 1648,
         "actual_rate": 0.2961,
-        "mean_pred": 0.2967,
-        "auc": 0.7359,
-        "logloss": 0.5335
+        "mean_pred": 0.2956,
+        "cal_gap": 0.0005,
+        "auc": 0.7207,
+        "logloss": 0.5415
       },
       {
         "group": "Cats (Type=2)",
         "count": 1351,
         "actual_rate": 0.2605,
-        "mean_pred": 0.2589,
-        "auc": 0.7381,
-        "logloss": 0.5081
+        "mean_pred": 0.2575,
+        "cal_gap": 0.003,
+        "auc": 0.7059,
+        "logloss": 0.5251
       },
       {
         "group": "Young (<12m)",
         "count": 2246,
         "actual_rate": 0.2431,
-        "mean_pred": 0.2327,
-        "auc": 0.735,
-        "logloss": 0.4909
+        "mean_pred": 0.2298,
+        "cal_gap": 0.0133,
+        "auc": 0.7132,
+        "logloss": 0.5015
       },
       {
         "group": "Adult (12-60m)",
         "count": 675,
         "actual_rate": 0.4,
-        "mean_pred": 0.4173,
-        "auc": 0.6987,
-        "logloss": 0.6141
+        "mean_pred": 0.4233,
+        "cal_gap": 0.0233,
+        "auc": 0.663,
+        "logloss": 0.6337
       },
       {
         "group": "Senior (>60m)",
         "count": 78,
         "actual_rate": 0.3077,
-        "mean_pred": 0.4383,
-        "auc": 0.6713,
-        "logloss": 0.622
+        "mean_pred": 0.4262,
+        "cal_gap": 0.1185,
+        "auc": 0.679,
+        "logloss": 0.6104
       },
       {
-        "group": "Mixed Breed (Breed1=307)",
+        "group": "Mixed-Breed Dog (Breed1=307)",
         "count": 1211,
         "actual_rate": 0.3493,
-        "mean_pred": 0.3404,
-        "auc": 0.7372,
-        "logloss": 0.5715
+        "mean_pred": 0.3142,
+        "cal_gap": 0.0351,
+        "auc": 0.733,
+        "logloss": 0.577
+      },
+      {
+        "group": "Domestic Short-Hair Cat (Breed1=266)",
+        "count": 710,
+        "actual_rate": 0.2549,
+        "mean_pred": 0.2968,
+        "cal_gap": 0.0418,
+        "auc": 0.7272,
+        "logloss": 0.5162
       },
       {
         "group": "Low Photos (<=1)",
         "count": 656,
         "actual_rate": 0.3735,
-        "mean_pred": 0.3747,
-        "auc": 0.6912,
-        "logloss": 0.6089
+        "mean_pred": 0.3725,
+        "cal_gap": 0.001,
+        "auc": 0.6647,
+        "logloss": 0.623
       }
     ],
     "wait_days_sensitivity": [
       {
         "mu1_days_assumption": 100,
         "uniform_mae_days": 35.59,
-        "ai_mae_days": 32.5,
-        "mean_goal_high_risk_usd": 335.59,
-        "mean_goal_low_risk_usd": 193.24,
+        "ai_mae_days": 32.88,
+        "mean_goal_high_risk_usd": 330.4,
+        "mean_goal_low_risk_usd": 195.01,
         "uniform_longstay_budget_share": 0.2801,
-        "ai_longstay_budget_share": 0.324,
-        "longstay_funding_uplift_pct": 15.67,
-        "shortfall_reduction_pct": 8.72
+        "ai_longstay_budget_share": 0.3178,
+        "longstay_funding_uplift_pct": 13.47,
+        "shortfall_reduction_pct": 7.65
       },
       {
         "mu1_days_assumption": 120,
         "uniform_mae_days": 41.34,
-        "ai_mae_days": 38.12,
-        "mean_goal_high_risk_usd": 390.92,
-        "mean_goal_low_risk_usd": 209.9,
+        "ai_mae_days": 38.58,
+        "mean_goal_high_risk_usd": 384.33,
+        "mean_goal_low_risk_usd": 212.15,
         "uniform_longstay_budget_share": 0.2801,
-        "ai_longstay_budget_share": 0.33,
-        "longstay_funding_uplift_pct": 17.81,
-        "shortfall_reduction_pct": 7.86
+        "ai_longstay_budget_share": 0.323,
+        "longstay_funding_uplift_pct": 15.31,
+        "shortfall_reduction_pct": 6.74
       },
       {
         "mu1_days_assumption": 150,
         "uniform_mae_days": 50.15,
-        "ai_mae_days": 47.05,
-        "mean_goal_high_risk_usd": 473.93,
-        "mean_goal_low_risk_usd": 234.9,
+        "ai_mae_days": 47.66,
+        "mean_goal_high_risk_usd": 465.22,
+        "mean_goal_low_risk_usd": 237.86,
         "uniform_longstay_budget_share": 0.2801,
-        "ai_longstay_budget_share": 0.3369,
-        "longstay_funding_uplift_pct": 20.28,
-        "shortfall_reduction_pct": 6.32
+        "ai_longstay_budget_share": 0.3289,
+        "longstay_funding_uplift_pct": 17.44,
+        "shortfall_reduction_pct": 5.07
       }
     ],
     "unit_economics_1000_users": {
@@ -234,7 +353,9 @@
       "hosting_and_ai_inference_usd": 0.0,
       "est_payment_processing_fees_usd": 35.49,
       "net_after_fees_usd": 464.01,
-      "est_shelter_pass_through_70pct_usd": 349.65,
+      "est_shelter_pass_through_70pct_of_net_usd": 324.81,
+      "est_platform_ops_30pct_of_net_usd": 139.2,
+      "shelter_pass_through_basis": "70% of net revenue after payment processing fees",
       "infra_cost_per_dollar_raised": 0.0
     }
   },
@@ -247,20 +368,25 @@
     "daily_cost_is_example": true,
     "source": "Empirical mean of PetFinder AdoptionSpeed<4 bracket midpoints (0=0.5d, 1=4d, 2=19d, 3=60d) on official train.csv; AdoptionSpeed==4 (>100d) has no upper bound so mu1_days=120 is a conservative assumption (sensitivity tested at 100d, 120d, and 150d in the notebook)."
   },
-  "intercept": -0.398425,
+  "intercept": -1.019386,
   "risk_tiers": {
-    "high": 0.4122,
-    "medium": 0.2799
+    "high": 0.4104,
+    "medium": 0.2799,
+    "justification": "high=0.4104 is the 80th percentile (top-20% quintile) of 80%-train 5-fold OOF predictions (zero holdout leakage); medium=0.2799 is the training positive rate."
   },
   "features": [
     {
       "name": "Age",
       "kind": "numeric",
       "transform": "log1p",
-      "mean": 1.784983,
-      "std": 1.020105,
-      "weight": 0.616408,
-      "label": "Age"
+      "mean": 1.766181,
+      "std": 0.974508,
+      "weight": 0.543657,
+      "label": "Age (capped at 48m)",
+      "clip": [
+        0,
+        48
+      ]
     },
     {
       "name": "PhotoAmt",
@@ -268,7 +394,7 @@
       "transform": "log1p",
       "mean": 1.40398,
       "std": 0.588511,
-      "weight": -0.299222,
+      "weight": -0.293346,
       "label": "Number of photos"
     },
     {
@@ -277,7 +403,7 @@
       "transform": "log1p",
       "mean": 0.032746,
       "std": 0.174196,
-      "weight": -0.002745,
+      "weight": 0.003197,
       "label": "Has video"
     },
     {
@@ -286,7 +412,7 @@
       "transform": "log1p",
       "mean": 0.862091,
       "std": 0.355822,
-      "weight": 0.305493,
+      "weight": 0.315191,
       "label": "Pets in the listing"
     },
     {
@@ -295,7 +421,7 @@
       "transform": "log1p",
       "mean": 0.67934,
       "std": 1.654078,
-      "weight": 0.138477,
+      "weight": 0.121674,
       "label": "Adoption fee"
     },
     {
@@ -304,7 +430,7 @@
       "transform": "log1p",
       "mean": 3.688366,
       "std": 1.045036,
-      "weight": -0.101574,
+      "weight": -0.107485,
       "label": "Description length",
       "compute": "wordCount",
       "source": "Description"
@@ -313,20 +439,24 @@
       "name": "IsMixedBreed",
       "kind": "numeric",
       "transform": "none",
-      "mean": 0.395318,
-      "std": 0.488919,
-      "weight": 0.843554,
-      "label": "Mixed breed",
-      "compute": "equals",
+      "mean": 0.721603,
+      "std": 0.44821,
+      "weight": 0.419754,
+      "label": "Mixed or domestic breed",
+      "compute": "in",
       "source": "Breed1",
-      "value": 307
+      "values": [
+        307,
+        265,
+        266
+      ]
     },
     {
       "name": "Type",
       "kind": "categorical",
       "weights": {
-        "1": -0.771694,
-        "2": 0.521552
+        "1": 0.006937,
+        "2": -0.012434
       },
       "label": "Species"
     },
@@ -334,9 +464,9 @@
       "name": "Gender",
       "kind": "categorical",
       "weights": {
-        "1": -0.147314,
-        "2": 0.012723,
-        "3": -0.115551
+        "1": -0.069168,
+        "2": 0.110326,
+        "3": -0.046654
       },
       "label": "Gender"
     },
@@ -344,10 +474,10 @@
       "name": "MaturitySize",
       "kind": "categorical",
       "weights": {
-        "1": 0.164284,
-        "2": 0.146819,
-        "3": 0.020975,
-        "4": -0.582219
+        "1": 0.051125,
+        "2": 0.171359,
+        "3": -0.000289,
+        "4": -0.227692
       },
       "label": "Size when grown"
     },
@@ -355,9 +485,9 @@
       "name": "FurLength",
       "kind": "categorical",
       "weights": {
-        "1": 0.296046,
-        "2": 0.130587,
-        "3": -0.676775
+        "1": 0.281623,
+        "2": 0.124347,
+        "3": -0.411467
       },
       "label": "Fur length"
     },
@@ -365,9 +495,9 @@
       "name": "Vaccinated",
       "kind": "categorical",
       "weights": {
-        "1": 0.005949,
-        "2": -0.129762,
-        "3": -0.126329
+        "1": 0.075757,
+        "2": -0.043052,
+        "3": -0.038202
       },
       "label": "Vaccinated"
     },
@@ -375,9 +505,9 @@
       "name": "Dewormed",
       "kind": "categorical",
       "weights": {
-        "1": -0.154434,
-        "2": 0.075557,
-        "3": -0.171264
+        "1": -0.073564,
+        "2": 0.147269,
+        "3": -0.079201
       },
       "label": "Dewormed"
     },
@@ -385,9 +515,9 @@
       "name": "Sterilized",
       "kind": "categorical",
       "weights": {
-        "1": 0.020844,
-        "2": -0.533495,
-        "3": 0.262509
+        "1": 0.117773,
+        "2": -0.450094,
+        "3": 0.326824
       },
       "label": "Sterilized"
     },
@@ -395,9 +525,9 @@
       "name": "Health",
       "kind": "categorical",
       "weights": {
-        "1": -0.309699,
-        "2": -0.024564,
-        "3": 0.084121
+        "1": -0.171207,
+        "2": 0.099005,
+        "3": 0.066706
       },
       "label": "Health"
     }

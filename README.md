@@ -20,7 +20,8 @@ A small AI model runs inside the browser. It estimates each pet's chance of wait
 | `aiModel.js` | The AI module: logistic regression for the long-wait risk, a rule-based compatibility score, and explanations. No dependencies. |
 | `model-weights.json` | Weights, preprocessing and metrics exported by the Kaggle notebook (schema `autmatch.longstay.v1`). |
 | `data/pets-sample.json` | The 12 fictional demo pets, with the probability, tier, wait days and goal the notebook expects. |
-| `data/test_pets.json` | 3 fictional test cases used to check the browser model against the notebook. |
+| `data/test_pets.json` | 4 fictional test cases (high, two medium, low) used to check the browser model against the notebook. |
+| `autmatch_report.json` | The notebook's full report for this model version: metrics, groups, calibration, assumptions and the test cases. |
 | `photos/` | The 12 AI-generated pet images (also embedded in `index.html`). |
 | `tests/check_model.js` | A Node check that `aiModel.js` + `model-weights.json` match the notebook. |
 | `tests/check_compute.js` | A Node check of the feature rules in `aiModel.js` (`equals`, `in`, `clip`). |
@@ -50,31 +51,36 @@ npm install
 npm test
 ```
 
-`npm test` runs three checks. `check_model.js` loads `aiModel.js` with `model-weights.json`, scores the 3 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_single_file.js` needs `jsdom` (installed by `npm install`).
+`npm test` runs three checks. `check_model.js` loads `aiModel.js` with `model-weights.json`, scores the 4 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6, with the same risk level and wait days. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_single_file.js` needs `jsdom` (installed by `npm install`).
 
-File fingerprints for this version (SHA-256): `model-weights.json` a4034566d2b3…1660, `aiModel.js` 51e3fdacdd8c…a05a.
+File fingerprints for this version (SHA-256): `model-weights.json` 79945296c1a1…88a4, `aiModel.js` 51e3fdacdd8c…a05a.
 
 ## The model
 
+Model version 1.1.0. Every number below comes from `model-weights.json` and `autmatch_report.json`, exported by the Kaggle notebook.
+
 - **Task:** will a pet wait more than 100 days (PetFinder `AdoptionSpeed` = 4)? About 28 in 100 listings did.
-- **Data:** PetFinder.my listing data on Kaggle, `train.csv`, 14,993 listings. The Kaggle notebook's data source is the competition `petfinder-ai-fur-good`. No scraping.
-- **Model:** logistic regression on 15 inputs from the listing (age, photo and video counts, quantity, fee, description length, mixed breed, type, gender, size, fur length, vaccinated, dewormed, sterilized, health). Names, IDs, description text, photos and sentiment files are not used by the app.
-- **Split:** 80% training with 5-fold cross-validation, 20% held out for the final test.
+- **Data:** `petfinder-adoption-prediction/train/train.csv`, 14,993 listings, from the Kaggle competition `petfinder-ai-fur-good` (the notebook's only data source). Downloaded 2026-12-16; file version: Kaggle competition petfinder-ai-fur-good (bundled petfinder-adoption-prediction/train/train.csv, Kaggle file timestamp 2026-12-07T15:59:43Z, 14,993 rows). No scraping. The training data is not in this repository.
+- **Data terms, as written in the notebook:** PetFinder.my Kaggle Competition Data Terms (Competition Use Only — PetFinder.my AI Fur Good / PetFinder Adoption Prediction; no external scraping; no redistribution of real pet listings or photos; demo pets in AutMatch are 100% fictional). Still to confirm: that the official AI Fur Good rules allow this file.
+- **Model:** logistic regression on 15 inputs from the listing (age capped at 48 months, photo and video counts, quantity, fee, description length, mixed or domestic breed, type, gender, size, fur length, vaccinated, dewormed, sterilized, health). "Mixed or domestic breed" is 1 when `Breed1` is 307 (mixed-breed dog), 265 or 266 (domestic cats). Names, IDs, description text, photos and sentiment files are not used by the app.
+- **Split:** 80% training with 5-fold cross-validation, 20% held out for the final test. Random seed 42.
 
-### Results on the 20% held-out test set (2,999 pets)
+### Results
 
-| Metric | Model | Always guess the average |
-| --- | --- | --- |
-| AUC | 0.737 | 0.5 |
-| Log loss | 0.522 | 0.593 |
-| Brier score | 0.174 | 0.202 |
-| Calibration error (ECE, 10 bins) | 0.024 | |
+| Metric | 20% held-out test (2,999 pets) | 5-fold CV on the training part (mean ± spread) | Always guess the average |
+| --- | --- | --- | --- |
+| AUC | 0.716 | 0.721 ± 0.007 | 0.5 |
+| Log loss | 0.534 | 0.530 ± 0.004 | 0.593 |
+| Brier score | 0.179 | 0.176 ± 0.002 | 0.202 |
+| Calibration error (ECE, 10 bins) | 0.021 | 0.021 ± 0.003 | |
 
-Calibration was evaluated (ECE above), not adjusted: no calibration step was applied to the model.
+Cross-validation is computed only inside the 80% training part, so it is separate from the held-out test.
 
-5-fold cross-validation on the training part: AUC 0.732, log loss 0.523.
+Calibration was evaluated, not adjusted: no calibration step was applied to the model.
 
-An AUC of 0.737 is **moderate**: the model ranks pets better than chance, but it is often wrong about a single pet. It is a little weaker for senior pets and for listings with one photo or none. AutMatch shows the result as an estimate, never as a certainty.
+**Risk levels:** high from 0.4104, the top 20% of out-of-fold predictions in training; some risk from 0.2799, the training rate of long waits. On the held-out test, the high level flags pets with precision 0.53 and recall 0.37 (at 0.50: 0.56 and 0.23). A comparison of the cost of a wrong flag against a missed pet is still to do.
+
+An AUC of 0.72 is **moderate**: the model ranks pets better than chance, but it is often wrong about a single pet. Senior pets (over 60 months) are the weakest group: the model predicts 43% where 31% really waited 100+ days (78 pets in the test set). AutMatch shows the result as an estimate, never as a certainty.
 
 ### Care-fund goal
 
@@ -82,7 +88,7 @@ Goal = estimated days in care × a **sample** cost of US$ 5 (about RM 22) a day.
 
 ## Money flow (simulated)
 
-In this prototype, an **example** share of about 70% of what is paid in goes to shelters. The other ~30% is an **estimated operating cost**: card fees, fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. Donations always go to shelters, never to other users.
+In this prototype, card fees come off first. Of what is left, an **example** share of about 70% goes to shelters, and the other ~30% is an **estimated operating cost**: fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. Donations always go to shelters, never to other users.
 
 Amounts are shown in Malaysian ringgit with US dollars in brackets, for example RM 22.00 (US$ 5.00), at an **estimated** rate of US$ 1 = RM 4.40. It is not a live exchange rate.
 
@@ -106,10 +112,10 @@ Settings and the judges panel open a model card. Every number on it is read from
 
 ## Honest economics
 
-The judges panel shows what 1,000 monthly users would pay in if 1%, 3% or 7% chose a plan (average plan US$ 7.99, card fees about 7%, the ~70% example share for shelters). These are illustrations, not forecasts.
+The notebook's example for 1,000 users a month: US$ 499.50 paid in, about US$ 35.49 in card fees, US$ 464.01 left, of which about US$ 324.81 (70%) would go to shelters and US$ 139.20 (30%) to running costs. The judges panel also shows what would come in if 1%, 3% or 7% of users chose a plan. These are illustrations, not forecasts.
 
 - The notebook sets hosting and AI cost to zero because the model runs in the browser. A real app would pay for a server, storage, payments and moderation.
-- "+17.8% more money for long-wait pets" comes from a simulation on past labels (33% of the budget against 28% for an even split). It is not a measured result.
+- "More money for long-wait pets" comes from a simulation on past labels: with a long wait of 120 days, pets who really waited 100+ days get 32.3% of the budget against 28.0% for an even split (+15.3%; +13.5% at 100 days, +17.4% at 150 days). It is not a measured result.
 - **How we would measure real impact (plan, not done yet):** with partner shelters, show half of the visitors the AI order and half a random order for 8 weeks. Main measure: the share of donations that reaches pets who go on to wait 100+ days. Also watch the days to adoption for high-risk pets.
 
 ## Community mode

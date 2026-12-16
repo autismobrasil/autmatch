@@ -86,7 +86,9 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   check(rowsTbl.length === 4 && /1 row with errors/.test(csvOut) && /Row 6/.test(csvOut), 'CSV example: 4 pets scored, the bad row 6 reported');
   check(pcts.every((x, i) => i === 0 || pcts[i - 1] >= x), 'CSV: table ordered by chance of a long wait');
   const bento = cases.find(c => c.case === 'high_risk_fictional_dog');
-  check(pcts[0] === Math.round(bento.expected_probability * 100), 'CSV: first row (same pet as high_risk_fictional_dog) shows ' + pcts[0] + '%');
+  const bRow = rowsTbl.find(r => r.children[0].textContent.trim() === 'Bento');
+  const bPct = bRow ? +bRow.children[1].textContent.replace('%', '') : NaN;
+  check(bPct === Math.round(bento.expected_probability * 100), 'CSV: Bento (same pet as high_risk_fictional_dog) shows ' + bPct + '%, notebook ' + (bento.expected_probability * 100).toFixed(1) + '%');
   d.querySelector('#csvT').value = 'Name,Type\nX,1'; submit(w, d.querySelector('#csvF'));
   check(/Missing columns/.test(d.querySelector('#csvOut').textContent), 'CSV: missing columns are reported');
   btn2('tpv', 'panel');
