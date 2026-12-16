@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.4 (2026-12-16)
+
+- Club: a new item in the side menu, right before Profile (inside "More" on a phone). It gathers kindness points, how to earn them, levels, private badges, partner coupons and recent points. It is not part of Community mode, so it shows in the focused app too.
+- The Discount Club moved out of the Profile tabs into the Club. Profile keeps a link to it.
+- The "Bot shield" is now called "Abuse protection", with one plain sentence on what it does. It moved from the top bar to Settings > Privacy and safety and to the "For judges" panel, and links to and from the Club.
+
 ## 2.5.3 (2026-12-16)
 
 - Search: a magnifier button in the header searches pets, shelters, people, posts and videos, with results grouped by type. It runs on the device and also matches words in the chosen language.

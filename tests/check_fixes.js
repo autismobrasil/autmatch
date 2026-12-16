@@ -12,9 +12,9 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const WANT = {
-  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais' },
-  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi' }
+  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', earn: 'How to earn points' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', earn: 'Como ganhar pontos' },
+  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', earn: 'Cara memperoleh mata' }
 };
 
 async function run(lang) {
@@ -123,7 +123,7 @@ async function run(lang) {
   // 2g. Communities has its own tab on desktop; on a phone it sits in "More".
   const tc = d.querySelector('nav #t-com'), tm = d.querySelector('nav #t-more');
   check(!!tc && tc.textContent.trim() === W.com && !!tm && tm.textContent.trim() === W.more, `${lang}: the menu has "${W.com}" and, on phones, "${W.more}"`);
-  check(/#t-learn,#t-com\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com\{display:flex\}\n html:where\(:not\(\.asphone\)\) #t-more\{display:none\}/.test(css),
+  check(/#t-learn,#t-com,#t-club\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club\{display:flex\}\n html:where\(:not\(\.asphone\)\) #t-more\{display:none\}/.test(css),
     `${lang}: Learn and Communities show in the side menu on wide screens, and in More on phones`);
   tc.click(); await wait(20);
   check(!d.querySelector('#v-com').hidden && tc.getAttribute('aria-selected') === 'true' && !d.querySelector('#v-com .seg[aria-label="Learn"]'), `${lang}: the Communities tab opens communities on its own`);
@@ -132,6 +132,30 @@ async function run(lang) {
   d.querySelector('#sheetIn [data-go="v-courses"]').click(); await wait(20);
   check(!d.querySelector('#v-courses').hidden && tm.getAttribute('aria-selected') === 'true', `${lang}: More shows as selected while in Learn`);
   ev("show('v-sponsor')", 'home');
+
+  // 2h. Club: its own tab before Profile on wide screens and in More on phones, with points, levels, badges and coupons.
+  const tabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id);
+  check(tabs.indexOf('t-club') === tabs.indexOf('t-com') + 1 && tabs.indexOf('t-club') < tabs.indexOf('t-me'), `${lang}: Club sits after Communities and before Profile`);
+  const tcl = d.querySelector('nav #t-club');
+  check(!!tcl && tcl.textContent.trim() === W.club, `${lang}: the menu item reads "${W.club}"`);
+  tm.click(); await wait(20);
+  const mc = d.querySelector('#sheetIn [data-go="v-club"]');
+  check(!!mc, `${lang}: More lists the Club`);
+  mc.click(); await wait(30);
+  const vc = d.querySelector('#v-club');
+  check(!vc.hidden && d.querySelector('#sheet').hidden && tm.getAttribute('aria-selected') === 'true', `${lang}: More opens the Club and shows as selected`);
+  check(vc.textContent.includes(W.earn) && !!vc.querySelector('.meter') && vc.querySelectorAll('.clbad .chip').length === 4 && !!vc.querySelector('[data-coupon]') && !!vc.querySelector('[data-redeempts]'), `${lang}: the Club shows points, levels, badges, coupons and redeem`);
+  check(!d.querySelector('#v-me .seg [data-mev="club"]'), `${lang}: the Club is no longer hidden inside Profile`);
+  vc.querySelector('[data-setgo="shield"]').click(); await wait(30);
+  const sh = d.querySelector('#sheet');
+  check(!sh.hidden && sh.textContent.includes(W.abuse) && !!sh.querySelector('[data-go="v-club"]'), `${lang}: the Club links to "${W.abuse}" and back`);
+  ev('close()', 'close');
+  check(!d.querySelector('#shieldBtn'), `${lang}: the shield icon left the top bar`);
+  ev("S.setPage='main';show('v-set')", 'settings'); await wait(30);
+  check(!!d.querySelector('#v-set [data-setgo="shield"]'), `${lang}: Settings > Privacy and safety opens abuse protection`);
+  ev('judgeSheet()', 'judges'); await wait(30);
+  check(!!d.querySelector('#sheetIn [data-setgo="shield"]'), `${lang}: For judges opens abuse protection`);
+  ev("close();show('v-sponsor')", 'home');
 
   // 2b. The donut chart keeps only "~70%" in its hole; the caption sits under the ring.
   const dhtml = ev('donHTML(false)', 'donHTML');

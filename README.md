@@ -162,9 +162,9 @@ Each pet's care fund goal still comes from the model (estimated days in care × 
 
 Feed, videos, stories, lives, Messenger, courses and communities sit behind Community mode, which is off by default. With it off, the app shows Sponsor, Match, Adopt, Shelters and Profile.
 
-## Bot shield
+## Abuse protection
 
-The bot shield (timing checks, a simple quiz and limits on points and donations) runs in the browser only. It is a demonstration of the idea, not real protection: a production app would need server-side checks.
+Abuse protection (timing checks, a simple quiz and limits on points and donations) runs in the browser only. It is a demonstration of the idea, not real protection: a production app would need server-side checks.
 
 ## Accessibility
 
