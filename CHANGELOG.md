@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.9 (2026-12-16)
+
+Phone fixes, part 4.
+
+- Match filters at the top; compact pet card, Adopt card, shelter cards and videos with the donate button at the bottom.
+- Posts take a photo; replies need a few real words (20+ characters, no gibberish) and can be deleted by their author.
+- Create a community with a photo, a 30-letter name and a short description; it stays on this device and its owner can delete it.
+- Club, Profile, money card, Settings, Notifications, Accessibility, Why this pet and Abuse protection are compact: one line per row, smaller fonts and buttons.
+- Profile: plan shown as a round badge; handle, city and login as small pills; Sign out and Accessibility side by side.
+- Sheets close with the Android back button or by dragging down; Settings sub-screens have "Back to settings".
+- Text size option removed (it had no real use on phones).
+
 ## 2.5.8 (2026-12-16)
 
 Phone fixes, part 3.

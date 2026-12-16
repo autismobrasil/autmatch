@@ -56,8 +56,9 @@ async function run(lang) {
   const cards = [...d.querySelectorAll('#v-adopt .pcard')];
   check(cards.length > 0 && cards.every(c => {
     const rows = c.querySelectorAll('.body > .pact');
-    return rows.length === 2 && rows[0].querySelector('[data-sponsor]') && rows[0].querySelectorAll('[data-int]').length === 2
-      && rows[1].querySelector('[data-don]') && rows[1].querySelector('[data-save]') && rows[1].querySelector('[data-visit]')
+    return rows.length === 2 && rows[0].querySelector('[data-sponsor]') && rows[0].querySelector('[data-visit]')
+      && rows[1].querySelectorAll('[data-int]').length === 2 && rows[1].querySelector('[data-don]') && rows[1].querySelector('[data-save]')
+      && c.querySelector('.pcd') && c.querySelector('.risk:not([style*=top])')
       && !c.querySelector('.fund [data-sponsor]');
   }), `${lang}: each pet card has its actions in two rows (${cards.length} cards)`);
   check(/\.pcard \.pact \.btn,\.pcard \.pact button\{[^}]*white-space:nowrap/.test(css) && /min-height:44px;padding:0 12px;font-size:\.8rem/.test(css), `${lang}: card buttons are smaller, keep 44 px and one line`);
@@ -183,6 +184,15 @@ async function run(lang) {
   const c0 = spCards[0];
   const badge = c0 && c0.querySelector('.risk2'), nm = c0 && c0.querySelector('.spn');
   check(spCards.length === 4 && !!badge && badge.textContent.includes(W.riskW) && !badge.querySelector('small') && !c0.querySelector('.est') && /\.risk2\{[^}]*white-space:nowrap/.test(css) && /\.spc \.spn\{display:block/.test(css) && nm.nextElementSibling === badge, `${lang}: the risk badge is short, on its own line under the name, with no empty piece (${badge && badge.textContent})`);
+  {
+    const bb = c0 && c0.querySelector('.spn .brd');
+    if (bb) bb.click(); await wait(10);
+    const tip = d.getElementById('brdTip');
+    const ml = c0 && c0.querySelector('.tx > .mut');
+    check(!!bb && !!tip && !tip.hidden && tip.textContent.trim().length > 2 && !!ml && !ml.textContent.includes('·') && /\.brdtip\{position:fixed;z-index:96/.test(css), `${lang}: a small breed badge sits by the name and shows the breed in a floating note (${tip && tip.textContent})`);
+    d.body.click(); await wait(5);
+    check(!tip || tip.hidden, `${lang}: tapping elsewhere hides the breed note`);
+  }
   const f0 = c0 && c0.querySelector('.fund');
   check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll(':scope > .mof').length === 1 && /^RM [\d.,]+ \S+ RM [\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && /^US\$ [\d.,]+ \S+ US\$ [\d.,]+$/.test(f0.querySelector('.mof small').textContent.trim()), `${lang}: the care fund uses the full card width, RM large and US$ small `);
   const fd = f0 && f0.querySelector('.fdays'), fh = f0 && f0.querySelector('details.howc');
@@ -237,14 +247,34 @@ async function run(lang) {
     check(/\.fs \.top \.tx\{[^}]*white-space:nowrap[^}]*text-shadow/.test(html) && /\.fs \.top::before\{[^}]*linear-gradient/.test(html), `${lang}: the live title stays on one line over a dark fade`);
     const lsh = fsx.querySelector('#lvF [data-lshare]');
     if (lsh) lsh.click(); await wait(20);
-    check(!!lsh && d.querySelectorAll('#sheet [data-sendto]').length >= 3 && !!d.querySelector('#sheet [data-share]') && fsx.querySelector('#lvI').getAttribute('enterkeyhint') === 'send', `${lang}: the live share button opens the friends list`);
+    check(!!lsh && d.querySelectorAll('#sheet [data-sf]').length >= 3 && !!d.querySelector('#sheet [data-scopy]') && !!d.querySelector('#sheet [data-smore]') && fsx.querySelector('#lvI').getAttribute('enterkeyhint') === 'send', `${lang}: the live share button opens the friends list`);
     try { w.__ev('close()') } catch (e) {}
     ev('closeFs()','closelive');
     ev("openStory(0)",'story'); await wait(20);
     const sfs = d.querySelector('#fs');
     check(!!sfs.querySelector('#stF .rb.dol[data-don]') && !!sfs.querySelector('#stF [data-sshare]') && !!sfs.querySelector('.mtag[data-meet]') && !sfs.querySelector('.dnote') && !sfs.querySelector('.bot .btn.full') && /\.fs \.say\{[^}]*font-size:1\.08rem/.test(html) && /\.fs \.stg \.genb\{top:76px/.test(html), `${lang}: a story has the same small bar as the live, with Meet as a small tag`);
     sfs.querySelector('[data-sshare]').click(); await wait(20);
-    check(d.querySelectorAll('#sheet [data-sendto]').length >= 3, `${lang}: sharing a story opens the friends list`);
+    check(d.querySelectorAll('#sheet [data-sf]').length >= 3, `${lang}: sharing a story opens the friends list`);
+    {
+      const plan0 = ev('S.plan','plan0'); ev('S.plan=Math.max(S.plan,1)','plan1');
+      const f0 = d.querySelector('#sheet [data-sf]'), fid = f0.dataset.sf;
+      f0.click(); await wait(20);
+      const th = w.__ev ? (ev(`S.threads.find(t=>t.id==='${fid}')`,'th')) : null;
+      const f1 = d.querySelector(`#sheet [data-sf="${fid}"]`);
+      check(!!f1 && f1.classList.contains('on') && !!f1.querySelector('.sfa i') && d.querySelector('#toast').classList.contains('on') && d.querySelector('#sheet .sst').textContent.trim().length > 3 && !!th && th.m.some(m => m[0] === 'me'), `${lang}: tapping a friend marks it sent, shows a note and adds a Messenger message`);
+      check(/\.sfa\{width:50px;height:50px;aspect-ratio:1;flex:none;border-radius:50%/.test(html) && /\.sfr\{display:flex[^}]*overflow-x:auto/.test(html) && /\.toast\{position:fixed;z-index:95\}/.test(html), `${lang}: friends are round, scroll sideways and the note shows above the sheet`);
+      d.querySelector('#sheet [data-scopy]').click(); await wait(30);
+      const lk = d.querySelector('#sheet .slk'), st = d.querySelector('#sheet .sst').textContent;
+      check(st.trim().length > 3 && (lk.hidden || /#story=/.test(lk.value)), `${lang}: Copy link always shows a result, with the link to copy by hand if needed`);
+      try { w.__ev('close()') } catch (e) {}
+      ev('closeFs()','closefs2');
+      ev("history.replaceState(null,'','#story=kopi');openFromHash()",'hash'); await wait(20);
+      check(!d.querySelector('#fs').hidden && !/#story/.test(w.location.href), `${lang}: opening a shared story link plays that story`);
+      ev('closeFs()','closefs3');
+      ev("openStory(0)",'story1b'); await wait(20);
+      check(/#story=/.test(ev("shareUrl('p:kopi')",'url')) && /#live=/.test(ev("shareUrl('l:x')",'url2')), `${lang}: shared links open the story or live`);
+      ev(`S.plan=${plan0}`,'planback');
+    }
     try { w.__ev('close()') } catch (e) {}
     ev("openStory(0)",'story2'); await wait(20);
     const T = (type, X, Y) => { const ev2 = new w.Event(type, { bubbles: true }); const pt = { clientX: X, clientY: Y }; ev2.touches = type === 'touchend' ? [] : [pt]; ev2.changedTouches = [pt]; return ev2; };
