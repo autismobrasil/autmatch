@@ -100,6 +100,76 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   const jt = d.querySelector('#sheetIn').textContent;
   check(/Honest economics/.test(jt) && /1%/.test(jt) && /7%/.test(jt) && /not a measured result/.test(jt), 'judges panel: 1%, 3%, 7% scenarios and the simulation note');
 
+  // 5b. Plan cards: name on its own line, price below in two pieces that never break inside
+  // (RM ... and (US$ ...)/mo), so a narrow card wraps between them instead of overlapping.
+  // jsdom has no layout, so this checks the structure and the CSS; widths are checked in a real browser.
+  click(w, d.querySelector('#planBtn'));
+  const plans = [...d.querySelectorAll('#sheetIn .plan')];
+  const planOk = plans.length === 4 && plans.every(pl => {
+    const h = pl.querySelector('h3'), k = h && h.querySelector('.pk'), pp = h && h.querySelector('.pp');
+    if (!k || !pp || [...h.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
+    const parts = [...pp.querySelectorAll('.nw')].map(x => x.textContent);
+    return pp.textContent === 'Free' ? parts.length === 0 : parts.length === 2 && /^RM [\d,]+\.\d\d$/.test(parts[0]) && /^\(US\$ [\d,]+\.\d\d\)\/mo$/.test(parts[1]);
+  });
+  check(planOk, 'plan cards: name and price on separate lines, price in 2 unbreakable pieces (' + plans.map(pl => pl.querySelector('h3').textContent).join(' | ') + ')');
+  check(/\.plan\{min-width:0\}/.test(html) && /\.nw\{white-space:nowrap\}/.test(html) && (html.match(/priceHTML\(p\.price\)/g) || []).length === 2, 'plan cards may shrink in the grid; both plan lists (sheet and sign-up) use the same price layout');
+  {
+    const pt = await new Promise(res => { const dm = new JSDOM(html, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(x) { x.fetch = () => Promise.reject(new Error('offline')); x.localStorage.setItem('autmatch.lang', 'pt'); } }); setTimeout(() => res(dm.window), 60); });
+    click(pt, pt.document.querySelector('#planBtn'));
+    await new Promise(r => setTimeout(r, 30));
+    const t = [...pt.document.querySelectorAll('#sheetIn .plan h3')].map(h => h.textContent).join(' | ');
+    check(/\(US\$ 4[.,]99\)\/mês/.test(t) && /Grátis/.test(t), 'plan prices in Portuguese: ' + t);
+  }
+
+  // 5c. Profile cover: text sits below the cover; the cover can be changed and is kept on this device.
+  click(w, [...d.querySelectorAll('nav [role=tab]')].find(t => /Profile/.test(t.textContent)));
+  const me = d.querySelector('#v-me');
+  check(me.querySelector('.pf > .pfx h1') && !me.querySelector('.cover h1, .cover .mut'), 'profile: name and details are in the block below the cover, not on it');
+  const cb = me.querySelector('.covbtn');
+  check(cb && cb.textContent.trim() === 'Change cover' && cb.tagName === 'BUTTON', 'profile: a labelled "Change cover" button');
+  click(w, cb);
+  const radios = [...d.querySelectorAll('#sheetIn input[name=covp]')];
+  check(radios.length === 5 && d.querySelector('#sheetIn fieldset legend') && d.querySelector('#sheetIn [data-covup]') && d.querySelector('#covFile'), 'cover sheet: 5 ready-made covers in a labelled group, plus upload');
+  const ocean = radios.find(r => r.value === 'ocean'); ocean.checked = true; ocean.dispatchEvent(new w.Event('change', { bubbles: true }));
+  check(/2563EB/i.test(d.querySelector('#v-me .cover').getAttribute('style')) && w.localStorage.getItem('autmatch.cover') === 'ocean', 'cover sheet: picking Ocean changes the cover and keeps it on this device');
+  for (const bad of ['javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', 'url(x)']) {
+    const bw = await new Promise(res => { const dm = new JSDOM(html, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(x) { x.fetch = () => Promise.reject(new Error('offline')); x.localStorage.setItem('autmatch.cover', bad); } }); setTimeout(() => res(dm.window), 60); });
+    click(bw, [...bw.document.querySelectorAll('nav [role=tab]')].find(t => /Profile/.test(t.textContent)));
+    const st = bw.document.querySelector('#v-me .cover').getAttribute('style');
+    check(/F59E0B 45%/.test(st) && !st.includes(bad), 'cover: a stored value that is not a known cover or a JPEG picture is ignored (' + bad.slice(0, 20) + ')');
+  }
+
+  // 5d. Pet photos: big cards show the whole photo over a blurred copy, small spots keep the top (the face).
+  const fg = [...d.querySelectorAll('svg.ph.fill.fg')], bgs = [...d.querySelectorAll('svg.ph.fill.bg')];
+  const smalls = [...d.querySelectorAll('svg.ph:not(.fill)')];
+  check(fg.length > 0 && fg.length === bgs.length && fg.every(s => s.getAttribute('preserveAspectRatio') === 'xMidYMid meet' && s.previousElementSibling && s.previousElementSibling.classList.contains('bg')), 'pet photos on cards: whole photo (meet) over a blurred copy (' + fg.length + ' cards)');
+  check(!d.querySelector('svg.ph[preserveAspectRatio="xMidYMid slice"]:not(.bg)') && smalls.every(s => s.getAttribute('preserveAspectRatio') === 'xMidYMin slice'), 'small pet photos keep the top of the photo (' + smalls.length + ' spots)');
+
+  // 5e. "Why the AI flagged this pet": every bar has a coloured fill on its own class (the chat bubble
+  // class .b once squeezed the bars to zero height), a legend, and plain words with no code names.
+  click(w, [...d.querySelectorAll('nav [role=tab]')].find(t => /Match/.test(t.textContent)));
+  const why = d.querySelector('#whyD');
+  const bars = why ? [...why.querySelectorAll('.xbar > i')] : [];
+  check(bars.length >= 1 && bars.every(i => /width:\d/.test(i.getAttribute('style')) && /background:var\(--(coral|green)\)/.test(i.getAttribute('style'))) && !d.querySelector('.xb .b'), 'why panel: ' + bars.length + ' bars, each with a width and a raise/lower colour, none on the chat-bubble class');
+  check(/\.xb \.xbar\{height:12px[^}]*background:#E2E8F0/.test(html) && why && why.querySelector('.xleg'), 'why panel: visible track and a colour legend');
+  const wt = why ? why.textContent : '';
+  check(!/explain\(\)|aiModel\.js|Sterilized/.test(wt) && /Calculated on your device/.test(wt) && /not causes/.test(wt), 'why panel: plain wording, no code names, no example that contradicts the bars');
+
+  // 5f. Visit request: says where it goes before sending, button stays in view, errors in the app's language.
+  click(w, [...d.querySelectorAll('nav [role=tab]')].find(t => /Adopt/.test(t.textContent)));
+  click(w, d.querySelector('[data-meet]'));
+  click(w, d.querySelector('#sheetIn [data-visit]'));
+  const avF = d.querySelector('#avF');
+  check(avF && avF.noValidate && /^Your request goes to /.test(d.querySelector('#avTo').textContent) && !/^Sent to/.test(avF.textContent) && avF.querySelector('.stick > button'), 'visit form: "goes to" before sending, send button in a sticky footer');
+  if (avF) {
+    d.querySelector('#avN').value = '';
+    avF.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+    const er = d.querySelector('#avN-err');
+    check(er && er.textContent === 'Please type your first name.' && d.querySelector('#avN').getAttribute('aria-invalid') === 'true' && d.querySelector('#avN').getAttribute('aria-describedby').includes('avN-err') && d.querySelector('#avF'), 'visit form: empty name shows an inline error linked to the field and nothing is sent');
+    d.querySelector('#avN').value = 'Ana'; d.querySelector('#avN').dispatchEvent(new w.Event('input', { bubbles: true }));
+    check(!d.querySelector('#avN-err') && !d.querySelector('#avN').hasAttribute('aria-invalid'), 'visit form: the error clears once the name is typed');
+  }
+
   // 6. Failure cases: the app stops with a visible error and makes no prediction.
   const noModel = html.slice(0, a) + '<script>' + html.slice(b);
   let r = await boot(noModel);

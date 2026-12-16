@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.2 (2026-12-16)
+
+Screen fixes from testing the live site on a desktop browser. Model and numbers are unchanged.
+
+- Plan cards: the plan name sits on its own line and the price below it, split into "RM ..." and "(US$ ...)/mo" so a narrow card wraps instead of overlapping. All four cards fit or wrap at 1280, 1440 and 1920 pixels and on a phone.
+- Profile: name, @handle and plan sit below the cover, so they stay readable on any cover. New "Change cover" sheet with five ready-made covers or your own picture, kept on this device only (made smaller, never uploaded). "simulated login" is translated.
+- Pet photos: large cards show the whole photo (face included) over a blurred copy; small round spots keep the top of the photo.
+- "Why the AI flagged this pet": the bars were squeezed to zero height by the chat-bubble style (both used the class `b`). They now have their own class, a visible track and a legend (coral raises the wait risk, green lowers it). The note is in plain words and no longer uses "Sterilized" as an example, which contradicted the bars for some pets.
+- Visit request: says where the request will go before it is sent, keeps the Send button in view at the bottom of the sheet, and shows form errors under the field in the app's language instead of the browser's own bubble (this applies to every form).
+- Portuguese: translated the match reasons ("Lots of energy, and you have space" and 8 more), the trial line on the plan step, a plan feature, the bot shield tip, the QR label and the sample description in "Test a new pet" (same number of words, so the score does not change).
+- New checks in `tests/check_single_file.js` for the plan cards, the cover, the photos, the why bars and the visit form.
+
 ## 1.1.1 (2026-12-16)
 
 New model from the Kaggle notebook (model version 1.1.0) and money shown on the net amount.
