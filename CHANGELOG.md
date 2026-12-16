@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.2 (2026-12-16)
+
+- Adopt: each pet card fits its actions in two rows (sponsor and interest, then donate, save and visit), with smaller buttons that keep one line and a 44 px tap target.
+- Adopt: a sort menu (most relevant, newest listings, oldest listings) replaces the "Waiting longest" chip. Each card says how long ago the pet was listed (sample data). The line about scores now says they are worked out on your device, with no file name.
+- Chat: voice and video calls open above the chat window and return to it when they end. The chat has an emoji button, and the sample reply to a voice note is translated.
+
 ## 2.5.1 (2026-12-16)
 
 - Donations: the "where a donation goes" chart keeps only "~70%" inside the ring. The caption "Example share to shelters" now sits under the ring, so it never covers the chart in any language.

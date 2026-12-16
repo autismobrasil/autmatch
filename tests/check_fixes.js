@@ -1,5 +1,5 @@
 // Checks the fixes from the review on 16 December: video badges, donation split legend,
-// donut caption, premium plan contrast, open communities, live and story rings, and the logo button.
+// donut caption, pet card buttons, sort menu, chat calls and emoji, premium plan contrast, open communities, live and story rings, and the logo button.
 // Run from the repository root: npm install && node tests/check_fixes.js
 const fs = require('fs');
 const path = require('path');
@@ -12,9 +12,9 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const WANT = {
-  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos' },
-  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan' }
+  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)' },
+  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)' }
 };
 
 async function run(lang) {
@@ -50,6 +50,52 @@ async function run(lang) {
   check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.classList.contains('splitk')),
     `${lang}: the split bar holds no text and has a legend under it (${bars.length})`);
   ev('close()', 'close');
+
+  // 2c. Pet cards in Adopt: all actions in two rows, labels kept on one line.
+  ev("S.adoptView='pets';renderAdopt()", 'adopt'); await wait(40);
+  const cards = [...d.querySelectorAll('#v-adopt .pcard')];
+  check(cards.length > 0 && cards.every(c => {
+    const rows = c.querySelectorAll('.body > .pact');
+    return rows.length === 2 && rows[0].querySelector('[data-sponsor]') && rows[0].querySelectorAll('[data-int]').length === 2
+      && rows[1].querySelector('[data-don]') && rows[1].querySelector('[data-save]') && rows[1].querySelector('[data-visit]')
+      && !c.querySelector('.fund [data-sponsor]');
+  }), `${lang}: each pet card has its actions in two rows (${cards.length} cards)`);
+  check(/\.pcard \.pact \.btn,\.pcard \.pact button\{[^}]*white-space:nowrap/.test(css) && /min-height:44px;padding:0 12px;font-size:\.8rem/.test(css), `${lang}: card buttons are smaller, keep 44 px and one line`);
+
+  // 2d. Sort menu on the Adopt pet list, and the plain-language line about scores.
+  const sel = d.querySelector('#v-adopt select[data-asort]');
+  check(!!sel && [...sel.options].map(o => o.value).join() === 'rel,new,old' && [...sel.options].map(o => o.textContent).join('|') === W.sort,
+    `${lang}: the pet list has a sort menu: ${W.sort}`);
+  check(!d.querySelector('#v-adopt [data-af="wait"]'), `${lang}: the "Waiting longest" chip is gone (the sort menu covers it)`);
+  const days = () => [...d.querySelectorAll('#v-adopt .pcard')].map(c => ev("listedOf(petOf(" + JSON.stringify(c.querySelector('[data-visit]').dataset.visit) + "))", 'days'));
+  sel.value = 'old'; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(40);
+  const o = days(); check(o.length > 1 && o.every((x, i) => i === 0 || o[i - 1] >= x), `${lang}: "oldest" puts the longest-listed pets first (${o.slice(0, 3).join(', ')}…)`);
+  const sel2 = d.querySelector('#v-adopt select[data-asort]'); sel2.value = 'new'; sel2.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(40);
+  const nw = days(); check(nw.every((x, i) => i === 0 || nw[i - 1] <= x), `${lang}: "newest" puts the latest pets first`);
+  const lst = d.querySelector('#v-adopt .pcard .lstd');
+  check(!!lst && lst.textContent.includes(W.listed), `${lang}: each card says how long ago the pet was listed ("${lst && lst.textContent}")`);
+  const vt = d.querySelector('#v-adopt').textContent;
+  check(!vt.includes('aiModel.js') && vt.includes(W.local), `${lang}: the line about scores is in plain words, with no file name`);
+  ev("S.adoptSort='rel'", 'reset');
+
+  // 2e. Chat: calls open above the chat window, emoji picker, translated voice reply.
+  ev('showChat(0)', 'chat'); await wait(40);
+  for (const kind of ['cvideo', 'cvoice']) {
+    d.querySelector('#sheetIn [data-' + kind + ']').click(); await wait(20);
+    const fs = d.querySelector('#fs');
+    check(!fs.hidden && fs.classList.contains('oncall') && /\.fs\.oncall\{z-index:80\}/.test(css) && /\.sheet\{z-index:60\}/.test(css),
+      `${lang}: the ${kind === 'cvideo' ? 'video' : 'voice'} call opens above the chat window`);
+    fs.querySelector('[data-cend]').click(); await wait(20);
+    check(fs.hidden && !fs.classList.contains('oncall') && !d.querySelector('#sheet').hidden, `${lang}: ending the call goes back to the chat`);
+  }
+  const eb = d.querySelector('#sheetIn [data-cemo]'), ep = d.querySelector('#emop');
+  check(!!eb && !!ep && ep.hidden && eb.getAttribute('aria-label') === W.emo, `${lang}: the chat has an emoji button ("${eb && eb.getAttribute('aria-label')}")`);
+  eb.click(); await wait(10);
+  const si = d.querySelector('#si'); si.value = 'Hi ';
+  ep.querySelector('[data-emo="🐶"]').click();
+  check(!ep.hidden && si.value === 'Hi 🐶', `${lang}: tapping an emoji adds it to the message`);
+  check(ev("I18N.tr('Love your voice note! (sample reply)')", 'tr') === W.voice, `${lang}: the reply to a voice note shows as "${W.voice}"`);
+  ev('close()', 'close chat');
 
   // 2b. The donut chart keeps only "~70%" in its hole; the caption sits under the ring.
   const dhtml = ev('donHTML(false)', 'donHTML');
