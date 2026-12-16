@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.8 (2026-12-16)
+
+Phone fixes, part 3.
+
+- All money shows whole numbers, no cents (one formatter for RM and US$).
+- Plans cost US$ 5, US$ 10 and US$ 20 a month; RM shows smaller below. The 1,000-user estimate and the honest-economics table use these prices with the notebook's counts and fee rate.
+- Verified check next to the shelter name on every pet card (Sponsor, Match, Adopt, pet page); shelter names drop "Home" when shortened.
+- "Where your donation goes" card is compact: small donut beside a short legend; details folded under "How is it calculated?".
+- Register your shelter: a real demo application form (name, city, contact, pets usually listed, optional logo, simulated document, demo checkbox). It saves on the device only, shows "Under review", and a demo Approve button shows the Verified badge and the shelter tools. The profile shows the shelter and its status.
+- For shelters: shorter buttons and tabs ("Shelter login", "Score many", "Panel"), a one-line exchange-rate note, and a compact "Pets that need more attention" list.
+- Chat guide: smaller and cleaner (logo in the header, one-line subtitle, smaller messages, chips and input, tag shown once, short footer). It now answers greetings such as "Oi", "Hi" and "Hai".
+
 ## 2.5.7 (2026-12-16)
 
 More phone fixes.

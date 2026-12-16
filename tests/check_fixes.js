@@ -194,9 +194,9 @@ async function run(lang) {
   const box = d.createElement('div'); box.innerHTML = dhtml;
   const hole = box.querySelector('.donut span'), cap = box.querySelector('.donut + .donutcap');
   check(!!hole && hole.textContent.trim() === '~70%' && !hole.querySelector('small'), `${lang}: the donut hole holds only "~70%"`);
-  check(!cap && /\.donut\{width:116px;height:116px;[^}]*conic-gradient\(var\(--green\) 0 70%,var\(--blue\) 70% 85%,var\(--yellow\) 85% 100%\)/.test(css), `${lang}: the smaller donut has no extra caption, and its slices match 70 / 15 / 15`);
+  check(!cap && /\.trw \.donut\{width:92px;height:92px;/.test(css) && /\.donut\{width:116px;height:116px;[^}]*conic-gradient\(var\(--green\) 0 70%,var\(--blue\) 70% 85%,var\(--yellow\) 85% 100%\)/.test(css), `${lang}: the smaller donut has no extra caption, and its slices match 70 / 15 / 15`);
   const lg = [...box.querySelectorAll('.legend > div')].map(x => x.textContent);
-  check(box.querySelectorAll('.legend i').length === 3 && /· 70%$/.test(lg[0]) && /· 15%$/.test(lg[1]) && /· 15%$/.test(lg[2]) && !lg.some(x => /example/i.test(x)) && !!box.querySelector('.trc .legh'), `${lang}: the legend names all 3 colours with their share, and says "example" once`);
+  check(box.querySelectorAll('.legend i').length === 3 && /· 70%$/.test(lg[0]) && /· 15%$/.test(lg[1]) && /· 15%$/.test(lg[2]) && !lg.some(x => /example/i.test(x)) && !!box.querySelector('.trc .trt .smp') && !!box.querySelector('.trc .trw .donut + .legend'), `${lang}: the donut sits beside a short legend, and the title says "example" once`);
   const trc = box.querySelector('.trc');
   check(!!trc && !trc.querySelector('.fxn') && !!trc.querySelector('details.howc') && !/notebook/.test(trc.textContent) && box.querySelectorAll('.fxn').length === 1, `${lang}: the transparency card is short; the exchange-rate note appears once, in the footer`);
   const hero = box.querySelector('.hero');
@@ -208,8 +208,12 @@ async function run(lang) {
   check(!!em && !!em.querySelector('.emi svg') && !!em.querySelector('[data-gosp]'), `${lang}: an empty "Your donations" shows an icon and a button to see pets`);
   d.querySelector('#v-sponsor [data-shreg]').click(); await wait(40);
   const shs = d.querySelector('#sheet');
-  check(!shs.hidden && shs.querySelectorAll('.regs li').length === 3 && !!shs.querySelector('[data-tpv="panel"]'), `${lang}: "Register your shelter" explains the 3 verification steps`);
-  ev('close()', 'close reg');
+  check(!shs.hidden && shs.querySelectorAll('.rstp li').length === 3 && !!shs.querySelector('form[data-shregf] input[name="n"][required]') && shs.querySelectorAll('form[data-shregf] select').length === 2 && !!shs.querySelector('form[data-shregf] input[type="file"][name="doc"]'), `${lang}: "Register your shelter" opens the application form with a 3-step bar`);
+  ev("S.shApp={n:'Test Tails',city:'Ipoh',ct:'a@b.c',rsz:'small',logo:'',status:'review'};openShelterReg()", 'reg review'); await wait(20);
+  check(!!shs.querySelector('.rstp li.on') && !!shs.querySelector('[data-shapprove]') && !shs.querySelector('.regd .vbad'), `${lang}: after sending, the shelter shows "under review" and a demo Approve button`);
+  shs.querySelector('[data-shapprove]').click(); await wait(20);
+  check(!!shs.querySelector('.regd .vbad') && shs.querySelectorAll('.rstp li.dn').length === 3 && !!shs.querySelector('[data-tpv="panel"]'), `${lang}: Approve shows the Verified badge and the shelter tools`);
+  ev("S.shApp=null;saveShApp();close()", 'close reg');
   check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('button[data-don]')), `${lang}: shelter cards use RM bold over US$, with Donate under the text`);
   // round amounts have no decimals; the badge opens a note
   check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,728 of RM 22,000') && ev("moneyOf(1.5,5.2)","m2").includes('US$ 2 of US$ 5'), `${lang}: round amounts show no decimals`);
@@ -223,6 +227,8 @@ async function run(lang) {
     sc.querySelector('.vbad').click();
     const tt = (w.document.querySelector('#toast') || {}).textContent || '';
     check(tt.length > 10, `${lang}: tapping the verified badge shows a note`);
+    check(ev('[fmt2(64930.8),fmt2(0),PLANS.map(p=>p.price).join()]','cents').join('|')==='64,931|0|0,5,10,20', `${lang}: money shows no cents and plans cost US$ 5, 10 and 20`);
+    check(d.querySelectorAll('#v-sponsor .spc .vchk').length >= 3, `${lang}: pet cards show the verified check next to the shelter`);
   {
     ev("openLive(lives[0].id)",'live'); await wait(20);
     const fsx = d.querySelector('#fs');

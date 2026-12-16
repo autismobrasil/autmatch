@@ -36,6 +36,9 @@ async function run(lang) {
   check(d.querySelectorAll('#cbL .cbdon').length === 1, `${lang}: the donation line shows once per chat`);
   const don = $('#cbL .cbdon [data-don]');
   check(!!don, `${lang}: the donation line opens the simulated donation flow`);
+  await say(lang === 'pt' ? 'Oi' : lang === 'ms' ? 'Hai' : 'Hello');
+  check(/^(Hi!|Oi!|Hai!)/.test(last().textContent.trim()) && !/understand|entendi|faham/i.test(last().textContent), `${lang}: a greeting gets a greeting back`);
+  check(d.querySelectorAll('#cbL .cbtag').length === 1, `${lang}: the quick-answer tag shows once, on the first message`);
   await say(Q[2]);
   check(!last().querySelector('.cbkb') && !last().querySelector('[data-meet]'), `${lang}: a health question gets no advice, only a pointer to a vet`);
   $('[data-cbllm="ask"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await tick();
