@@ -1,4 +1,4 @@
-// Checks the fixes from Fernando's review on 16 December: video badges, donation split legend,
+// Checks the fixes from the review on 16 December: video badges, donation split legend,
 // premium plan contrast, open communities, live and story rings, and the logo button.
 // Run from the repository root: npm install && node tests/check_fixes.js
 const fs = require('fs');
