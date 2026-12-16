@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.3 (2026-12-16)
+
+- Search: a magnifier button in the header searches pets, shelters, people, posts and videos, with results grouped by type. It runs on the device and also matches words in the chosen language.
+- Hashtags in posts and videos are buttons that open the search with that hashtag. A post result opens the feed at that post.
+- Communities has its own item in the side menu, after Learn. On a phone, Learn and Communities sit in a new "More" menu so the bottom bar keeps seven items.
+
 ## 2.5.2 (2026-12-16)
 
 - Adopt: each pet card fits its actions in two rows (sponsor and interest, then donate, save and visit), with smaller buttons that keep one line and a 44 px tap target.

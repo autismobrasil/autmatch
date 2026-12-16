@@ -1,5 +1,5 @@
 // Checks the fixes from the review on 16 December: video badges, donation split legend,
-// donut caption, pet card buttons, sort menu, chat calls and emoji, premium plan contrast, open communities, live and story rings, and the logo button.
+// donut caption, pet card buttons, sort menu, chat calls and emoji, search and hashtags, Communities tab, premium plan contrast, open communities, live and story rings, and the logo button.
 // Run from the repository root: npm install && node tests/check_fixes.js
 const fs = require('fs');
 const path = require('path');
@@ -12,9 +12,9 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const WANT = {
-  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)' },
-  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)' }
+  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais' },
+  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi' }
 };
 
 async function run(lang) {
@@ -96,6 +96,42 @@ async function run(lang) {
   check(!ep.hidden && si.value === 'Hi 🐶', `${lang}: tapping an emoji adds it to the message`);
   check(ev("I18N.tr('Love your voice note! (sample reply)')", 'tr') === W.voice, `${lang}: the reply to a voice note shows as "${W.voice}"`);
   ev('close()', 'close chat');
+
+  // 2f. Search: magnifier in the header, results by type, clickable hashtags.
+  const sb = d.querySelector('header #searchBtn');
+  check(!!sb && sb.getAttribute('aria-label') === W.search, `${lang}: the header has a search button ("${sb && sb.getAttribute('aria-label')}")`);
+  sb.click(); await wait(20);
+  const qS = d.querySelector('#qS');
+  check(!!qS && qS.getAttribute('placeholder') === W.ph && d.querySelectorAll('#qR [data-hsearch]').length >= 5, `${lang}: search opens with a box and popular hashtags`);
+  qS.value = 'harbour'; qS.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(20);
+  check(!!d.querySelector('#qR [data-person="hp"]') && !!d.querySelector('#qR [data-meet="kopi"]'), `${lang}: searching "harbour" finds the shelter and its pets`);
+  qS.value = W.dogWord; qS.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(20);
+  check(d.querySelectorAll('#qR [data-meet]').length >= 3, `${lang}: searching "${W.dogWord}" in this language finds dogs`);
+  qS.value = 'zzqx'; qS.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(20);
+  check(d.querySelector('#qR').textContent.includes(W.none), `${lang}: an empty search says nothing was found`);
+  ev('close()', 'close search');
+  ev("show('v-feed')", 'feed'); await wait(30);
+  const tag = d.querySelector('#v-feed button.tag[data-hsearch="#adoptdontshop"]');
+  check(!!tag, `${lang}: hashtags in posts are buttons`);
+  tag.click(); await wait(20);
+  const q2 = d.querySelector('#qS');
+  check(!!q2 && q2.value === '#adoptdontshop' && d.querySelectorAll('#qR [data-gopost]').length > 0 && d.querySelectorAll('#qR [data-goreel]').length > 0,
+    `${lang}: tapping a hashtag opens search with it, showing posts and videos`);
+  d.querySelector('#qR [data-gopost]').click(); await wait(20);
+  check(d.querySelector('#sheet').hidden && !d.querySelector('#v-feed').hidden && !!d.querySelector('#v-feed .post.flash'), `${lang}: a post result opens the feed at that post`);
+
+  // 2g. Communities has its own tab on desktop; on a phone it sits in "More".
+  const tc = d.querySelector('nav #t-com'), tm = d.querySelector('nav #t-more');
+  check(!!tc && tc.textContent.trim() === W.com && !!tm && tm.textContent.trim() === W.more, `${lang}: the menu has "${W.com}" and, on phones, "${W.more}"`);
+  check(/#t-learn,#t-com\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com\{display:flex\}\n html:where\(:not\(\.asphone\)\) #t-more\{display:none\}/.test(css),
+    `${lang}: Learn and Communities show in the side menu on wide screens, and in More on phones`);
+  tc.click(); await wait(20);
+  check(!d.querySelector('#v-com').hidden && tc.getAttribute('aria-selected') === 'true' && !d.querySelector('#v-com .seg[aria-label="Learn"]'), `${lang}: the Communities tab opens communities on its own`);
+  tm.click(); await wait(20);
+  check(!!d.querySelector('#sheetIn [data-go="v-com"]') && !!d.querySelector('#sheetIn [data-go="v-courses"]'), `${lang}: More lists Communities and Learn`);
+  d.querySelector('#sheetIn [data-go="v-courses"]').click(); await wait(20);
+  check(!d.querySelector('#v-courses').hidden && tm.getAttribute('aria-selected') === 'true', `${lang}: More shows as selected while in Learn`);
+  ev("show('v-sponsor')", 'home');
 
   // 2b. The donut chart keeps only "~70%" in its hole; the caption sits under the ring.
   const dhtml = ev('donHTML(false)', 'donHTML');
