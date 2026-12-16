@@ -1,5 +1,5 @@
 // Checks the fixes from the review on 16 December: video badges, donation split legend,
-// premium plan contrast, open communities, live and story rings, and the logo button.
+// donut caption, premium plan contrast, open communities, live and story rings, and the logo button.
 // Run from the repository root: npm install && node tests/check_fixes.js
 const fs = require('fs');
 const path = require('path');
@@ -12,9 +12,9 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const WANT = {
-  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade' },
-  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri' }
+  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos' },
+  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan' }
 };
 
 async function run(lang) {
@@ -50,6 +50,15 @@ async function run(lang) {
   check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.classList.contains('splitk')),
     `${lang}: the split bar holds no text and has a legend under it (${bars.length})`);
   ev('close()', 'close');
+
+  // 2b. The donut chart keeps only "~70%" in its hole; the caption sits under the ring.
+  const dhtml = ev('donHTML(false)', 'donHTML');
+  const box = d.createElement('div'); box.innerHTML = dhtml;
+  const hole = box.querySelector('.donut span'), cap = box.querySelector('.donut + .donutcap');
+  check(!!hole && hole.textContent.trim() === '~70%' && !hole.querySelector('small'), `${lang}: the donut hole holds only "~70%"`);
+  const capTxt = cap ? ev('I18N.tr(' + JSON.stringify(cap.textContent) + ')', 'tr cap') : '';
+  check(!!cap && capTxt === W.cap, `${lang}: the donut caption sits under the ring as "${W.cap}"`);
+  check(box.querySelectorAll('.legend i').length === 3, `${lang}: all 3 donut colours are named in the legend`);
 
   // 3. Premium plan card: the green example line and check marks use a light green on the dark card.
   check(/\.plan\.prem \.give\{color:#6EE7B7\}/.test(css) && /\.plan\.prem li::before\{color:#6EE7B7\}/.test(css), `${lang}: the Guardian card's green text is readable on dark`);

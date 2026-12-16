@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-16)
+
+- Donations: the "where a donation goes" chart keeps only "~70%" inside the ring. The caption "Example share to shelters" now sits under the ring, so it never covers the chart in any language.
+
 ## 2.5.0 (2026-12-16)
 
 Fixes from the 16 December review, and clearer explanations. The model and its numbers are the same as in 2.4.0.
