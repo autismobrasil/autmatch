@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.10 (2026-12-16)
+
+Portuguese and Malay on small phones.
+
+- Bottom bar labels stay on one line in every language ("Apoiar" in Portuguese); smaller label font.
+- Top banner is one short line with a small "For judges" button.
+- Settings: title "Settings", short subtitles, "Courses", accessibility shows how many options are on, one-line footer.
+- Data and privacy and the Model card use smaller text; file names are small monospace and never overflow.
+
 ## 2.5.9 (2026-12-16)
 
 Phone fixes, part 4.
