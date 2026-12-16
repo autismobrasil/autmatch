@@ -1,0 +1,405 @@
+{
+  "schema": "autmatch.longstay.v1",
+  "task": "Probability that a shelter pet waits more than 100 days (PetFinder AdoptionSpeed == 4)",
+  "trained": true,
+  "status": "TRAINED on official Kaggle PetFinder train.csv (14,993 pets; 80/20 zero-leakage holdout + 5-fold CV validated & calibrated).",
+  "source_notebook": "https://www.kaggle.com/code/fernandogiovannelli/autmatch-longstay-v1",
+  "data_provenance": {
+    "competition": "petfinder-ai-fur-good",
+    "file": "petfinder-adoption-prediction/train/train.csv",
+    "rows": 14993,
+    "license": "Official Kaggle competition data (PetFinder.my); no scraping",
+    "browser_features_count": 15,
+    "synthetic_demo_data": "12 fictional pets (FICT-001..012), AI-generated images, $5/day cost example, and unit economics scenario"
+  },
+  "notebook_metrics": {
+    "baseline_constant": {
+      "logloss": 0.593,
+      "auc": 0.5,
+      "brier": 0.2016
+    },
+    "train_5fold_cv": {
+      "logloss": 0.5235,
+      "auc": 0.7321,
+      "C": 0.2
+    },
+    "holdout_20pct_test": {
+      "logloss": 0.522,
+      "auc": 0.7366,
+      "brier": 0.1741,
+      "ece_10bin": 0.0243,
+      "at_high_tier": {
+        "threshold": 0.4122,
+        "tn": 1881,
+        "fp": 278,
+        "fn": 508,
+        "tp": 332,
+        "precision": 0.5443,
+        "recall": 0.3952,
+        "f1": 0.4579
+      },
+      "at_0_50": {
+        "threshold": 0.5,
+        "tn": 1999,
+        "fp": 160,
+        "fn": 624,
+        "tp": 216,
+        "precision": 0.5745,
+        "recall": 0.2571,
+        "f1": 0.3553
+      }
+    },
+    "logreg_5fold_cv": {
+      "logloss": 0.5235,
+      "auc": 0.7321,
+      "brier": 0.1741,
+      "ece_10bin": 0.0243
+    },
+    "positive_rate": 0.2799,
+    "calibration_bins": [
+      {
+        "bin": 1,
+        "count": 300,
+        "mean_pred": 0.0683,
+        "actual_rate": 0.06,
+        "abs_gap": 0.0083
+      },
+      {
+        "bin": 2,
+        "count": 300,
+        "mean_pred": 0.1215,
+        "actual_rate": 0.1,
+        "abs_gap": 0.0215
+      },
+      {
+        "bin": 3,
+        "count": 300,
+        "mean_pred": 0.1545,
+        "actual_rate": 0.14,
+        "abs_gap": 0.0145
+      },
+      {
+        "bin": 4,
+        "count": 300,
+        "mean_pred": 0.1851,
+        "actual_rate": 0.1767,
+        "abs_gap": 0.0084
+      },
+      {
+        "bin": 5,
+        "count": 300,
+        "mean_pred": 0.2183,
+        "actual_rate": 0.24,
+        "abs_gap": 0.0217
+      },
+      {
+        "bin": 6,
+        "count": 300,
+        "mean_pred": 0.2579,
+        "actual_rate": 0.24,
+        "abs_gap": 0.0179
+      },
+      {
+        "bin": 7,
+        "count": 300,
+        "mean_pred": 0.3067,
+        "actual_rate": 0.3467,
+        "abs_gap": 0.04
+      },
+      {
+        "bin": 8,
+        "count": 300,
+        "mean_pred": 0.3732,
+        "actual_rate": 0.41,
+        "abs_gap": 0.0368
+      },
+      {
+        "bin": 9,
+        "count": 300,
+        "mean_pred": 0.4716,
+        "actual_rate": 0.4967,
+        "abs_gap": 0.0251
+      },
+      {
+        "bin": 10,
+        "count": 299,
+        "mean_pred": 0.6405,
+        "actual_rate": 0.592,
+        "abs_gap": 0.0485
+      }
+    ],
+    "subgroups_holdout": [
+      {
+        "group": "Dogs (Type=1)",
+        "count": 1648,
+        "actual_rate": 0.2961,
+        "mean_pred": 0.2967,
+        "auc": 0.7359,
+        "logloss": 0.5335
+      },
+      {
+        "group": "Cats (Type=2)",
+        "count": 1351,
+        "actual_rate": 0.2605,
+        "mean_pred": 0.2589,
+        "auc": 0.7381,
+        "logloss": 0.5081
+      },
+      {
+        "group": "Young (<12m)",
+        "count": 2246,
+        "actual_rate": 0.2431,
+        "mean_pred": 0.2327,
+        "auc": 0.735,
+        "logloss": 0.4909
+      },
+      {
+        "group": "Adult (12-60m)",
+        "count": 675,
+        "actual_rate": 0.4,
+        "mean_pred": 0.4173,
+        "auc": 0.6987,
+        "logloss": 0.6141
+      },
+      {
+        "group": "Senior (>60m)",
+        "count": 78,
+        "actual_rate": 0.3077,
+        "mean_pred": 0.4383,
+        "auc": 0.6713,
+        "logloss": 0.622
+      },
+      {
+        "group": "Mixed Breed (Breed1=307)",
+        "count": 1211,
+        "actual_rate": 0.3493,
+        "mean_pred": 0.3404,
+        "auc": 0.7372,
+        "logloss": 0.5715
+      },
+      {
+        "group": "Low Photos (<=1)",
+        "count": 656,
+        "actual_rate": 0.3735,
+        "mean_pred": 0.3747,
+        "auc": 0.6912,
+        "logloss": 0.6089
+      }
+    ],
+    "wait_days_sensitivity": [
+      {
+        "mu1_days_assumption": 100,
+        "uniform_mae_days": 35.59,
+        "ai_mae_days": 32.5,
+        "mean_goal_high_risk_usd": 335.59,
+        "mean_goal_low_risk_usd": 193.24,
+        "uniform_longstay_budget_share": 0.2801,
+        "ai_longstay_budget_share": 0.324,
+        "longstay_funding_uplift_pct": 15.67,
+        "shortfall_reduction_pct": 8.72
+      },
+      {
+        "mu1_days_assumption": 120,
+        "uniform_mae_days": 41.34,
+        "ai_mae_days": 38.12,
+        "mean_goal_high_risk_usd": 390.92,
+        "mean_goal_low_risk_usd": 209.9,
+        "uniform_longstay_budget_share": 0.2801,
+        "ai_longstay_budget_share": 0.33,
+        "longstay_funding_uplift_pct": 17.81,
+        "shortfall_reduction_pct": 7.86
+      },
+      {
+        "mu1_days_assumption": 150,
+        "uniform_mae_days": 50.15,
+        "ai_mae_days": 47.05,
+        "mean_goal_high_risk_usd": 473.93,
+        "mean_goal_low_risk_usd": 234.9,
+        "uniform_longstay_budget_share": 0.2801,
+        "ai_longstay_budget_share": 0.3369,
+        "longstay_funding_uplift_pct": 20.28,
+        "shortfall_reduction_pct": 6.32
+      }
+    ],
+    "unit_economics_1000_users": {
+      "illustrative_only": true,
+      "users": 1000,
+      "assumed_conversions": {
+        "social_4_99": 30,
+        "activist_9_99": 15,
+        "guardian_19_99": 5,
+        "quick_donate_5_00": 20
+      },
+      "gross_monthly_usd": 499.5,
+      "hosting_and_ai_inference_usd": 0.0,
+      "est_payment_processing_fees_usd": 35.49,
+      "net_after_fees_usd": 464.01,
+      "est_shelter_pass_through_70pct_usd": 349.65,
+      "infra_cost_per_dollar_raised": 0.0
+    }
+  },
+  "wait_days_model": {
+    "formula": "mu0_days + p * (mu1_days - mu0_days)",
+    "mu0_days": 26.38,
+    "mu1_days": 120,
+    "mu1_is_assumption": true,
+    "daily_cost_usd_example": 5.0,
+    "daily_cost_is_example": true,
+    "source": "Empirical mean of PetFinder AdoptionSpeed<4 bracket midpoints (0=0.5d, 1=4d, 2=19d, 3=60d) on official train.csv; AdoptionSpeed==4 (>100d) has no upper bound so mu1_days=120 is a conservative assumption (sensitivity tested at 100d, 120d, and 150d in the notebook)."
+  },
+  "intercept": -0.398425,
+  "risk_tiers": {
+    "high": 0.4122,
+    "medium": 0.2799
+  },
+  "features": [
+    {
+      "name": "Age",
+      "kind": "numeric",
+      "transform": "log1p",
+      "mean": 1.784983,
+      "std": 1.020105,
+      "weight": 0.616408,
+      "label": "Age"
+    },
+    {
+      "name": "PhotoAmt",
+      "kind": "numeric",
+      "transform": "log1p",
+      "mean": 1.40398,
+      "std": 0.588511,
+      "weight": -0.299222,
+      "label": "Number of photos"
+    },
+    {
+      "name": "VideoAmt",
+      "kind": "numeric",
+      "transform": "log1p",
+      "mean": 0.032746,
+      "std": 0.174196,
+      "weight": -0.002745,
+      "label": "Has video"
+    },
+    {
+      "name": "Quantity",
+      "kind": "numeric",
+      "transform": "log1p",
+      "mean": 0.862091,
+      "std": 0.355822,
+      "weight": 0.305493,
+      "label": "Pets in the listing"
+    },
+    {
+      "name": "Fee",
+      "kind": "numeric",
+      "transform": "log1p",
+      "mean": 0.67934,
+      "std": 1.654078,
+      "weight": 0.138477,
+      "label": "Adoption fee"
+    },
+    {
+      "name": "DescWords",
+      "kind": "numeric",
+      "transform": "log1p",
+      "mean": 3.688366,
+      "std": 1.045036,
+      "weight": -0.101574,
+      "label": "Description length",
+      "compute": "wordCount",
+      "source": "Description"
+    },
+    {
+      "name": "IsMixedBreed",
+      "kind": "numeric",
+      "transform": "none",
+      "mean": 0.395318,
+      "std": 0.488919,
+      "weight": 0.843554,
+      "label": "Mixed breed",
+      "compute": "equals",
+      "source": "Breed1",
+      "value": 307
+    },
+    {
+      "name": "Type",
+      "kind": "categorical",
+      "weights": {
+        "1": -0.771694,
+        "2": 0.521552
+      },
+      "label": "Species"
+    },
+    {
+      "name": "Gender",
+      "kind": "categorical",
+      "weights": {
+        "1": -0.147314,
+        "2": 0.012723,
+        "3": -0.115551
+      },
+      "label": "Gender"
+    },
+    {
+      "name": "MaturitySize",
+      "kind": "categorical",
+      "weights": {
+        "1": 0.164284,
+        "2": 0.146819,
+        "3": 0.020975,
+        "4": -0.582219
+      },
+      "label": "Size when grown"
+    },
+    {
+      "name": "FurLength",
+      "kind": "categorical",
+      "weights": {
+        "1": 0.296046,
+        "2": 0.130587,
+        "3": -0.676775
+      },
+      "label": "Fur length"
+    },
+    {
+      "name": "Vaccinated",
+      "kind": "categorical",
+      "weights": {
+        "1": 0.005949,
+        "2": -0.129762,
+        "3": -0.126329
+      },
+      "label": "Vaccinated"
+    },
+    {
+      "name": "Dewormed",
+      "kind": "categorical",
+      "weights": {
+        "1": -0.154434,
+        "2": 0.075557,
+        "3": -0.171264
+      },
+      "label": "Dewormed"
+    },
+    {
+      "name": "Sterilized",
+      "kind": "categorical",
+      "weights": {
+        "1": 0.020844,
+        "2": -0.533495,
+        "3": 0.262509
+      },
+      "label": "Sterilized"
+    },
+    {
+      "name": "Health",
+      "kind": "categorical",
+      "weights": {
+        "1": -0.309699,
+        "2": -0.024564,
+        "3": 0.084121
+      },
+      "label": "Health"
+    }
+  ]
+}
