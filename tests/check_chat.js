@@ -14,7 +14,7 @@ async function run(lang) {
   const dom = new JSDOM(html, {
     url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
-      if (lang === 'pt') w.localStorage.setItem('autmatch.lang', 'pt');
+      if (lang !== 'en') w.localStorage.setItem('autmatch.lang', lang);
       w.fetch = () => Promise.reject(new Error('no network in tests'));
       w.addEventListener('error', e => errors.push(e.message));
     }
@@ -27,14 +27,16 @@ async function run(lang) {
   check(!$('#cbBox').hidden, `${lang}: the chat button opens the chat`);
   const say = async q => { $('#cbI').value = q; $('#cbF').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await tick(); };
   const last = () => [...d.querySelectorAll('#cbL .cbm.bot')].pop();
-  await say(lang === 'pt' ? 'Moro em apartamento e trabalho o dia todo' : 'I live in an apartment and work all day');
+  const Q = { en: ['I live in an apartment and work all day', 'I want a calm cat', 'My dog is sick, what medicine?'], pt: ['Moro em apartamento e trabalho o dia todo', 'Quero um gato calmo', 'Meu cachorro está doente, qual remédio?'], ms: ['Saya tinggal di pangsapuri dan bekerja sepanjang hari', 'Saya mahu kucing yang tenang', 'Anjing saya sakit, ubat apa?'] }[lang];
+  await say(Q[0]);
   check(last().querySelectorAll('.cbkb').length > 0, `${lang}: a breed or home question gets an entry from the written guide`);
+  if (lang === 'ms') check(/pangsapuri/.test(last().querySelector('.cbkb').textContent), 'ms: the guide entry is in Malay');
   check(last().querySelectorAll('[data-meet]').length > 0, `${lang}: it suggests pets from the shelters`);
-  await say(lang === 'pt' ? 'Quero um gato calmo' : 'I want a calm cat');
+  await say(Q[1]);
   check(d.querySelectorAll('#cbL .cbdon').length === 1, `${lang}: the donation line shows once per chat`);
   const don = $('#cbL .cbdon [data-don]');
   check(!!don, `${lang}: the donation line opens the simulated donation flow`);
-  await say(lang === 'pt' ? 'Meu cachorro está doente, qual remédio?' : 'My dog is sick, what medicine?');
+  await say(Q[2]);
   check(!last().querySelector('.cbkb') && !last().querySelector('[data-meet]'), `${lang}: a health question gets no advice, only a pointer to a vet`);
   $('[data-cbllm="ask"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await tick();
   check(!!$('.cbask'), `${lang}: smart answers ask before any download`);
@@ -47,6 +49,7 @@ async function run(lang) {
 (async () => {
   await run('en');
   await run('pt');
+  await run('ms');
   if (failed) { console.log(failed + ' check(s) failed'); process.exit(1); }
   console.log('All chat checks passed');
 })();

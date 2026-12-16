@@ -28,7 +28,8 @@ A small AI model runs inside the browser. It estimates each pet's chance of wait
 | `tests/check_trees.js` | A Node check of the tree reader in `aiModel.js` on a small hand-made model, and that broken tree files are refused. |
 | `tests/check_model.js` | A Node check that `aiModel.js` gives the notebook's numbers with `model-lgbm.json` and with `model-weights.json`. |
 | `tests/check_compute.js` | A Node check of the feature rules in `aiModel.js` (`equals`, `in`, `clip`). |
-| `tests/check_chat.js` | Opens `index.html` with no network and no WebGPU and checks the chat in English and Portuguese: answers from the written guide, pet suggestions, one donation line per chat, no advice on health questions, and the fallback when smart answers cannot run. |
+| `tests/check_chat.js` | Opens `index.html` with no network and no WebGPU and checks the chat in English, Portuguese and Malay: answers from the written guide, pet suggestions, one donation line per chat, no advice on health questions, and the fallback when smart answers cannot run. |
+| `tests/check_ms.js` | Opens `index.html` in Bahasa Melayu and checks the language page, the AI-translation note, and switching between the 3 languages with nothing left over. |
 | `tests/check_shelters.js` | Opens `index.html` with no network and checks the Shelters tab in English and Portuguese: the city filter, a shelter page with item tickets, a gift to one item, and that the item costs add up to the care fund goal. |
 | `tests/check_single_file.js` | Opens `index.html` alone (no network) and checks that the embedded models are the same as `aiModel.js`, `model-lgbm.json` and `model-weights.json`, that it gives the notebook's numbers, that a broken LightGBM file falls back to the logistic regression, and that if neither model loads the app stops with an error instead of guessing. |
 | `CHANGELOG.md` | What changed in each version. |
@@ -116,7 +117,7 @@ Open "For shelters" from Sponsor or from the judges panel. It has three tabs. Ev
   - **Goal range:** the goal is also shown with a long wait of 100 and 150 days, read from `wait_days_sensitivity` in `model-lgbm.json`, next to the central value of 120 days.
   - **Where the money goes:** example categories (food 40%, vet care and vaccines 35%, shelter space and cleaning 25%). Each shelter would publish its own.
   - **Listing checklist:** the app re-scores only things a shelter can change (photos, video, description length, fee, vaccination, deworming, sterilizing) and lists up to 3 that lower the risk. Age, species, breed and health are never suggested. These are associations the model learned from past listings, not guarantees.
-  - **Campaign text:** an editable text made from a fixed template with the listing's own details, in English or Portuguese. No sad or alarming wording.
+  - **Campaign text:** an editable text made from a fixed template with the listing's own details, in English, Portuguese or Malay. No sad or alarming wording.
 - **Score many (CSV).** Paste a CSV or load a file (up to 1 MB and 500 rows; it stays in the browser). Columns: `Type, Age, Breed1, Gender, MaturitySize, FurLength, Vaccinated, Dewormed, Sterilized, Health, Quantity, Fee, VideoAmt, PhotoAmt`, plus optional `Name` and `Description`. Rows with a value out of range are listed with the field that failed. The rest are sorted by risk, with the total care-fund goal and its range. "Use the example" loads 5 fictional rows, one of them with a deliberate error.
 - **Shelter panel.** The demo pets that need the most attention (wait risk × money still needed) and the profiles that are incomplete (fewer than 3 photos, no video, or a description under 25 words).
 
@@ -134,7 +135,7 @@ The notebook's example for 1,000 users a month: US$ 499.50 paid in, about US$ 35
 
 ## The AutMatch guide (chat)
 
-A round button at the bottom right opens a chat. People can ask which pet could fit their home, or about breeds, in English or Portuguese.
+A round button at the bottom right opens a chat. People can ask which pet could fit their home, or about breeds, in English, Portuguese or Malay.
 
 - **Quick answers (default):** come from a short pet guide written for this app (17 topics: kinds of dogs and cats, apartments, time alone, children, other pets, first pet) and from the model's scores for the demo pets. They need no download.
 - **Smart answers (optional):** after the person agrees, the browser downloads a small open model, Qwen2.5-0.5B-Instruct (Apache 2.0), once, and runs it with WebLLM (`@mlc-ai/web-llm` 0.2.89, Apache 2.0). The model only rewords the guide entries and pets that the app picked, and its text is marked as AI-generated. It needs WebGPU (for example a recent Chrome or Edge on a computer). If it cannot run, the chat keeps the quick answers. Download size and speed were not measured yet.
@@ -157,7 +158,7 @@ The bot shield (timing checks, a simple quiz and limits on points and donations)
 
 ## Accessibility
 
-Text size options, high contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation. Checked so far with automated tests in jsdom. Not yet tested: keyboard-only use and zoom at 200% and 400% in a real browser, a screen reader, and real users.
+Text size options, high contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests in jsdom. Not yet tested: keyboard-only use and zoom at 200% and 400% in a real browser, a screen reader, and real users.
 
 ## How this was made
 

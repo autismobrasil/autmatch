@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0 (2026-12-16)
+
+A Bahasa Melayu option. The model and its numbers are the same as in 2.0.0.
+
+- Settings > Language now offers English, Português and Bahasa Melayu. The Malay text was translated by AI and has not been checked by a native speaker yet, and the language page says so. Amounts keep the English number format.
+- The AutMatch guide chat answers in Malay too: the 17 guide topics have Malay text, and Malay words (kucing, anjing, pangsapuri, kanak-kanak and more) are understood. Smart answers are asked to reply in Malay.
+- Phone sign-in step: the empty space under the logo now shows two of the sample pets, and the step sits in the middle of the screen.
+- Fixed a Portuguese sentence on the item gift sheet that showed a number where the pet's name should be.
+- New `tests/check_ms.js`. `tests/check_chat.js` also runs in Malay.
+
 ## 2.2.0 (2026-12-16)
 
 A Shelters tab, and gifts to one item of a pet's care fund. The model and its numbers are the same as in 2.0.0.
