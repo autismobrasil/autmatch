@@ -2,6 +2,7 @@
   {
     "id": "pet-01",
     "name": "Bramble",
+    "RescuerPetCount": 35,
     "Type": 1,
     "Age": 96,
     "Breed1": 307,
@@ -23,14 +24,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-001",
-    "expected_probability": 0.640239,
+    "expected_probability": 0.666462,
     "expected_tier": "high",
-    "expected_wait_days": 86.3,
-    "suggested_goal_usd": 431.5
+    "expected_wait_days": 88.8,
+    "suggested_goal_usd": 444.0
   },
   {
     "id": "pet-02",
     "name": "Saffron",
+    "RescuerPetCount": 28,
     "Type": 1,
     "Age": 72,
     "Breed1": 307,
@@ -52,14 +54,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-002",
-    "expected_probability": 0.66525,
+    "expected_probability": 0.66472,
     "expected_tier": "high",
-    "expected_wait_days": 88.7,
-    "suggested_goal_usd": 443.5
+    "expected_wait_days": 88.6,
+    "suggested_goal_usd": 443.0
   },
   {
     "id": "pet-03",
     "name": "Kopi",
+    "RescuerPetCount": 20,
     "Type": 1,
     "Age": 48,
     "Breed1": 307,
@@ -81,14 +84,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-003",
-    "expected_probability": 0.652177,
+    "expected_probability": 0.69888,
     "expected_tier": "high",
-    "expected_wait_days": 87.4,
-    "suggested_goal_usd": 437.0
+    "expected_wait_days": 91.8,
+    "suggested_goal_usd": 459.0
   },
   {
     "id": "pet-04",
     "name": "Mochi",
+    "RescuerPetCount": 25,
     "Type": 2,
     "Age": 60,
     "Breed1": 266,
@@ -110,14 +114,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-004",
-    "expected_probability": 0.582669,
+    "expected_probability": 0.541438,
     "expected_tier": "high",
-    "expected_wait_days": 80.9,
-    "suggested_goal_usd": 404.5
+    "expected_wait_days": 77.1,
+    "suggested_goal_usd": 385.5
   },
   {
     "id": "pet-05",
     "name": "Taro",
+    "RescuerPetCount": 18,
     "Type": 2,
     "Age": 36,
     "Breed1": 266,
@@ -139,14 +144,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-005",
-    "expected_probability": 0.555221,
+    "expected_probability": 0.522046,
     "expected_tier": "high",
-    "expected_wait_days": 78.4,
-    "suggested_goal_usd": 392.0
+    "expected_wait_days": 75.3,
+    "suggested_goal_usd": 376.5
   },
   {
     "id": "pet-06",
     "name": "Nutmeg",
+    "RescuerPetCount": 12,
     "Type": 2,
     "Age": 30,
     "Breed1": 265,
@@ -168,14 +174,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-006",
-    "expected_probability": 0.545665,
+    "expected_probability": 0.535131,
     "expected_tier": "high",
-    "expected_wait_days": 77.5,
-    "suggested_goal_usd": 387.5
+    "expected_wait_days": 76.5,
+    "suggested_goal_usd": 382.5
   },
   {
     "id": "pet-07",
     "name": "Biscuit",
+    "RescuerPetCount": 5,
     "Type": 1,
     "Age": 14,
     "Breed1": 307,
@@ -197,14 +204,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-007",
-    "expected_probability": 0.458483,
+    "expected_probability": 0.518071,
     "expected_tier": "high",
-    "expected_wait_days": 69.3,
-    "suggested_goal_usd": 346.5
+    "expected_wait_days": 74.9,
+    "suggested_goal_usd": 374.5
   },
   {
     "id": "pet-08",
     "name": "Pebble",
+    "RescuerPetCount": 2,
     "Type": 1,
     "Age": 5,
     "Breed1": 205,
@@ -226,14 +234,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-008",
-    "expected_probability": 0.112779,
+    "expected_probability": 0.108572,
     "expected_tier": "low",
-    "expected_wait_days": 36.9,
-    "suggested_goal_usd": 184.5
+    "expected_wait_days": 36.5,
+    "suggested_goal_usd": 182.5
   },
   {
     "id": "pet-09",
     "name": "Sunny",
+    "RescuerPetCount": 1,
     "Type": 1,
     "Age": 3,
     "Breed1": 109,
@@ -255,14 +264,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-009",
-    "expected_probability": 0.057096,
+    "expected_probability": 0.170641,
     "expected_tier": "low",
-    "expected_wait_days": 31.7,
-    "suggested_goal_usd": 158.5
+    "expected_wait_days": 42.4,
+    "suggested_goal_usd": 212.0
   },
   {
     "id": "pet-10",
     "name": "Lychee",
+    "RescuerPetCount": 6,
     "Type": 2,
     "Age": 24,
     "Breed1": 265,
@@ -284,14 +294,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-010",
-    "expected_probability": 0.423398,
+    "expected_probability": 0.384917,
     "expected_tier": "medium",
-    "expected_wait_days": 66.0,
-    "suggested_goal_usd": 330.0
+    "expected_wait_days": 62.4,
+    "suggested_goal_usd": 312.0
   },
   {
     "id": "pet-11",
     "name": "Milo",
+    "RescuerPetCount": 2,
     "Type": 2,
     "Age": 4,
     "Breed1": 285,
@@ -313,14 +324,15 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-011",
-    "expected_probability": 0.09433,
+    "expected_probability": 0.106524,
     "expected_tier": "low",
-    "expected_wait_days": 35.2,
-    "suggested_goal_usd": 176.0
+    "expected_wait_days": 36.4,
+    "suggested_goal_usd": 182.0
   },
   {
     "id": "pet-12",
     "name": "Clover",
+    "RescuerPetCount": 1,
     "Type": 2,
     "Age": 2,
     "Breed1": 266,
@@ -342,9 +354,9 @@
     "fictional": true,
     "ai_generated_image": true,
     "PetID": "FICT-012",
-    "expected_probability": 0.069196,
+    "expected_probability": 0.186631,
     "expected_tier": "low",
-    "expected_wait_days": 32.9,
-    "suggested_goal_usd": 164.5
+    "expected_wait_days": 43.9,
+    "suggested_goal_usd": 219.5
   }
 ]

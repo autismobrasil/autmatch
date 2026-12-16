@@ -16,11 +16,12 @@
       "Fee": 0,
       "VideoAmt": 0,
       "PhotoAmt": 1,
-      "Description": "Gentle senior mixed-breed dog who enjoys quiet naps and slow morning walks."
+      "Description": "Gentle senior mixed-breed dog who enjoys quiet naps and slow morning walks.",
+      "RescuerPetCount": 35
     },
-    "expected_probability": 0.640239,
+    "expected_probability": 0.666462,
     "expected_tier": "high",
-    "expected_wait_days": 86.3
+    "expected_wait_days": 88.8
   },
   {
     "case": "medium_risk_fictional_dog",
@@ -39,11 +40,12 @@
       "Fee": 0,
       "VideoAmt": 0,
       "PhotoAmt": 4,
-      "Description": "Playful young dog who loves fetch, learns new tricks fast, and gets along with friendly dogs at the park."
+      "Description": "Playful young dog who loves fetch, learns new tricks fast, and gets along with friendly dogs at the park.",
+      "RescuerPetCount": 5
     },
-    "expected_probability": 0.458483,
+    "expected_probability": 0.518071,
     "expected_tier": "high",
-    "expected_wait_days": 69.3
+    "expected_wait_days": 74.9
   },
   {
     "case": "medium_risk_fictional_cat",
@@ -62,11 +64,12 @@
       "Fee": 0,
       "VideoAmt": 0,
       "PhotoAmt": 4,
-      "Description": "Sociable ginger cat who enjoys chasing feather toys and curling up beside people while they read or work."
+      "Description": "Sociable ginger cat who enjoys chasing feather toys and curling up beside people while they read or work.",
+      "RescuerPetCount": 6
     },
-    "expected_probability": 0.423398,
+    "expected_probability": 0.384917,
     "expected_tier": "medium",
-    "expected_wait_days": 66.0
+    "expected_wait_days": 62.4
   },
   {
     "case": "low_risk_fictional_kitten",
@@ -85,10 +88,11 @@
       "Fee": 0,
       "VideoAmt": 1,
       "PhotoAmt": 9,
-      "Description": "Tiny tuxedo kitten rescued with clean health check, super friendly, loves climbing cat trees and sleeping on laps."
+      "Description": "Tiny tuxedo kitten rescued with clean health check, super friendly, loves climbing cat trees and sleeping on laps.",
+      "RescuerPetCount": 1
     },
-    "expected_probability": 0.069196,
+    "expected_probability": 0.186631,
     "expected_tier": "low",
-    "expected_wait_days": 32.9
+    "expected_wait_days": 43.9
   }
 ]

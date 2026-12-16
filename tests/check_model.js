@@ -1,7 +1,9 @@
 // Checks that aiModel.js gives the probabilities, risk levels and wait days the Kaggle
-// notebook expects, for the 4 test cases and the 12 demo pets, with both model files:
-//   model-lgbm.json    (LightGBM, used by the app)         against data/test_pets.json and data/pets-sample.json
-//   model-weights.json (logistic regression, the fallback) against data/logreg/test_pets.json and data/logreg/pets-sample.json
+// notebook expects, for the 4 test cases and the 12 demo pets (16 cases), with all three model files:
+//   model-lgbm.json         (LightGBM v2.2.0, used by the app)      against data/test_pets.json and data/pets-sample.json
+//   model-lgbm-v2.0.1.json  (LightGBM v2.0.1, first fallback)       against data/v2.0.1/
+//   model-weights.json      (logistic regression, last fallback)    against data/logreg/
+// v2.2.0 uses calibration "none": the expected numbers are sigmoid(raw tree sum), with no Platt step.
 // Run from the repository root: node tests/check_model.js
 const path = require('path');
 const fs = require('fs');
@@ -41,5 +43,7 @@ function run(weightsFile, dataDir) {
   return 0;
 }
 
-const failed = run('model-lgbm.json', 'data') + run('model-weights.json', path.join('data', 'logreg'));
+const v22 = read('model-lgbm.json');
+if (!(v22.model_version === '2.2.0' && v22.calibration && v22.calibration.method === 'none')) { console.error('FAIL: model-lgbm.json should be v2.2.0 with calibration "none"'); process.exit(1); }
+const failed = run('model-lgbm.json', 'data') + run('model-lgbm-v2.0.1.json', path.join('data', 'v2.0.1')) + run('model-weights.json', path.join('data', 'logreg'));
 process.exit(failed ? 1 : 0);

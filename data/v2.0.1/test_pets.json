@@ -1,0 +1,94 @@
+[
+  {
+    "case": "high_risk_fictional_dog",
+    "pet": {
+      "Type": 1,
+      "Age": 96,
+      "Breed1": 307,
+      "Gender": 1,
+      "MaturitySize": 3,
+      "FurLength": 1,
+      "Vaccinated": 1,
+      "Dewormed": 1,
+      "Sterilized": 1,
+      "Health": 2,
+      "Quantity": 1,
+      "Fee": 0,
+      "VideoAmt": 0,
+      "PhotoAmt": 1,
+      "Description": "Gentle senior mixed-breed dog who enjoys quiet naps and slow morning walks."
+    },
+    "expected_probability": 0.640239,
+    "expected_tier": "high",
+    "expected_wait_days": 86.3
+  },
+  {
+    "case": "medium_risk_fictional_dog",
+    "pet": {
+      "Type": 1,
+      "Age": 14,
+      "Breed1": 307,
+      "Gender": 1,
+      "MaturitySize": 2,
+      "FurLength": 2,
+      "Vaccinated": 1,
+      "Dewormed": 1,
+      "Sterilized": 2,
+      "Health": 1,
+      "Quantity": 1,
+      "Fee": 0,
+      "VideoAmt": 0,
+      "PhotoAmt": 4,
+      "Description": "Playful young dog who loves fetch, learns new tricks fast, and gets along with friendly dogs at the park."
+    },
+    "expected_probability": 0.458483,
+    "expected_tier": "high",
+    "expected_wait_days": 69.3
+  },
+  {
+    "case": "medium_risk_fictional_cat",
+    "pet": {
+      "Type": 2,
+      "Age": 24,
+      "Breed1": 265,
+      "Gender": 1,
+      "MaturitySize": 2,
+      "FurLength": 2,
+      "Vaccinated": 1,
+      "Dewormed": 1,
+      "Sterilized": 2,
+      "Health": 1,
+      "Quantity": 1,
+      "Fee": 0,
+      "VideoAmt": 0,
+      "PhotoAmt": 4,
+      "Description": "Sociable ginger cat who enjoys chasing feather toys and curling up beside people while they read or work."
+    },
+    "expected_probability": 0.423398,
+    "expected_tier": "medium",
+    "expected_wait_days": 66.0
+  },
+  {
+    "case": "low_risk_fictional_kitten",
+    "pet": {
+      "Type": 2,
+      "Age": 2,
+      "Breed1": 266,
+      "Gender": 2,
+      "MaturitySize": 1,
+      "FurLength": 1,
+      "Vaccinated": 2,
+      "Dewormed": 2,
+      "Sterilized": 2,
+      "Health": 1,
+      "Quantity": 1,
+      "Fee": 0,
+      "VideoAmt": 1,
+      "PhotoAmt": 9,
+      "Description": "Tiny tuxedo kitten rescued with clean health check, super friendly, loves climbing cat trees and sleeping on laps."
+    },
+    "expected_probability": 0.069196,
+    "expected_tier": "low",
+    "expected_wait_days": 32.9
+  }
+]

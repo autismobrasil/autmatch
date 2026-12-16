@@ -1,0 +1,67 @@
+// Checks the shelter listing volume input (RescuerPetCount) on every screen that shows it, in English, Portuguese and Malay.
+// Run from the repository root: npm install && node tests/check_rpc.js
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+
+// A small test hook lets the checks read the demo state. It is added here only, not in the app.
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
+  .replace('const S={', 'window.__ev=s=>eval(s);const S={');
+let failed = 0;
+const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failed++; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// English strings that must show in English and must not show in the other languages.
+const EN = ['listings so far', 'Listings so far', 'In past data, pets from shelters', 'Smaller shelters with fewer',
+  'Shelter listing volume', 'small rescuers', 'pattern in past listings', 'Pets this shelter has listed',
+  'RescuerPetCount is optional', 'how many pets the shelter has listed'];
+const LOCAL = { pt: ['anúncios até agora', 'Volume de anúncios do abrigo', 'pequenos resgatadores'],
+  ms: ['iklan setakat ini', 'Jumlah iklan rumah perlindungan', 'penyelamat kecil'] };
+
+async function run(lang) {
+  const errors = [];
+  const dom = new JSDOM(html, {
+    url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w) {
+      if (lang !== 'en') w.localStorage.setItem('autmatch.lang', lang);
+      w.fetch = () => Promise.reject(new Error('no network in tests'));
+      w.addEventListener('error', e => errors.push(e.message));
+    }
+  });
+  const w = dom.window, d = w.document;
+  await wait(40);
+  w.__ev("document.getElementById('splash').hidden=true;S.entered=true;S.user={n:'Test Guest',h:'@test',av:'#FF5A5F',city:'Penang'};S.email='guest@example.test';try{close()}catch(e){}");
+  const seen = [];
+  const open = async (code, label) => {
+    try { w.__ev(code); } catch (e) { errors.push(label + ': ' + e.message); }
+    await wait(60);
+    const c = d.body.cloneNode(true);
+    c.querySelectorAll('script,style').forEach(e => e.remove());
+    seen.push(c.textContent.replace(/\s+/g, ' '));
+  };
+  await open("show('v-shelters')", 'shelters');
+  await open("shPage('lw')", 'shelter page');
+  await open("modelCard()", 'model card');
+  await open("S.setPage='data';show('v-set');renderSet()", 'data page');
+  await open("tpSheet('new')", 'new pet form');
+  await open("tpSheet('csv')", 'CSV form');
+  const all = seen.join(' ');
+  check(errors.length === 0, `${lang}: no script errors on the screens with shelter listing volume` + (errors.length ? ' ' + errors.join('; ') : ''));
+  if (lang === 'en') {
+    for (const k of EN) check(all.includes(k), `en: "${k}" shows`);
+    check(/46 listings so far/.test(all) && /Listings so far: 4 \(sample\)/.test(all), 'en: shelter cards and pages show their listing counts');
+    const bad = w.__ev("(()=>{const out=[];for(const p of pets){const s=shelters.find(x=>x.id===p.sh);if(s&&p.RescuerPetCount!==s.listed)out.push(p.id)}return out.concat(pets.filter(p=>p.sh).length?[]:['no shelter pets'])})()");
+    check(Array.isArray(bad) && bad.length === 0, 'en: each shelter pet uses its shelter\'s listing count as RescuerPetCount');
+    check(!!d.querySelector('[data-tpn="RescuerPetCount"],#tp-RescuerPetCount,[name="RescuerPetCount"]') || /Pets this shelter has listed/.test(all), 'en: the new pet form has a shelter listing volume field');
+  } else {
+    for (const k of EN) check(!all.includes(k), `${lang}: "${k}" is translated`);
+    for (const k of LOCAL[lang]) check(all.includes(k), `${lang}: "${k}" shows`);
+  }
+  w.close();
+}
+
+(async () => {
+  for (const lang of ['en', 'pt', 'ms']) await run(lang);
+  console.log(failed ? `${failed} check(s) failed` : 'All shelter listing volume checks passed');
+  process.exit(failed ? 1 : 0);
+})();

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.4.0 (2026-12-16)
+
+A newer model that also reads how many pets the shelter has listed.
+
+- The app now uses LightGBM 2.2.0: 200 trees on 16 inputs, the 15 listing inputs plus the shelter's listing volume (`RescuerPetCount`, 1 to 100). Test AUC on new shelters 0.768 (was 0.747), and the top 20% of pets hold 43.0% of long waits (was 41.6%). No calibration step: the notebook chose "none" because it had the lowest calibration error in grouped cross-validation.
+- All 16 notebook test cases (4 test pets and 12 demo pets) match in the browser to within 5e-7, with the same risk levels.
+- Fallbacks: if `model-lgbm.json` cannot load, the app uses LightGBM 2.0.1 (`model-lgbm-v2.0.1.json`), then the logistic regression. The model card says which one is in use.
+- Each sample shelter shows how many pets it has listed (sample numbers), and its pets use that count. The Shelters tab and each shelter page explain that pets from shelters with few listings waited longer in past data, so AutMatch shows them first.
+- The model card has a "Shelter listing volume" section with the held-out results by shelter size, and the validation table lists the new model.
+- For shelters: the new pet form has a "Pets this shelter has listed" field, and the CSV takes an optional `RescuerPetCount` column (empty means the number of pets in the file).
+- The data page in Settings lists the new input and says that `RescuerID` is used only to count listings.
+- New `tests/check_rpc.js`. `tests/check_model.js` and `tests/check_single_file.js` now check both LightGBM models and the fallback order.
+
 ## 2.3.0 (2026-12-16)
 
 A Bahasa Melayu option. The model and its numbers are the same as in 2.0.0.
