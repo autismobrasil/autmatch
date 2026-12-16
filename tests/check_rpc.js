@@ -14,7 +14,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // English strings that must show in English and must not show in the other languages.
 const EN = ['listings so far', 'Listings so far', 'In past data, pets from shelters', 'Smaller shelters with fewer',
   'Shelter listing volume', 'small rescuers', 'pattern in past listings', 'Pets this shelter has listed',
-  'RescuerPetCount is optional', 'how many pets the shelter has listed', 'Rescuer size', 'Independent rescuer', 'one round number of listings'];
+  'RescuerPetCount is optional', 'how many pets the shelter has listed', 'Rescuer size', 'Independent rescuer', 'typical number of listings'];
 const LOCAL = { pt: ['Porte do protetor ou abrigo', 'anúncios até agora', 'Volume de anúncios do abrigo', 'pequenos resgatadores'],
   ms: ['Saiz penyelamat', 'iklan setakat ini', 'Jumlah iklan rumah perlindungan', 'penyelamat kecil'] };
 
@@ -52,7 +52,7 @@ async function run(lang) {
   check(!!(sel && num) && sel.value === 'ind' && num.value === '5', `${lang}: the new pet form has a rescuer size picker that matches the count (5 = independent)`);
   if (sel && num) {
     sel.value = 'small'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
-    check(num.value === '15', `${lang}: picking "small shelter" sets 15 listings`);
+    check(num.value === '12', `${lang}: picking "small shelter" sets 12 listings (median in the training data)`);
     sel.value = 'large'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
     w.__ev('tpRun()'); await wait(40);
     const r = w.__ev("Math.round(AI.predictLongStay(S.tp)*100)"), shown = d.querySelector('#tpOut') && d.querySelector('#tpOut').textContent;
