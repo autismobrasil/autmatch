@@ -14,9 +14,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // English strings that must show in English and must not show in the other languages.
 const EN = ['listings so far', 'Listings so far', 'In past data, pets from shelters', 'Smaller shelters with fewer',
   'Shelter listing volume', 'small rescuers', 'pattern in past listings', 'Pets this shelter has listed',
-  'RescuerPetCount is optional', 'how many pets the shelter has listed'];
-const LOCAL = { pt: ['anúncios até agora', 'Volume de anúncios do abrigo', 'pequenos resgatadores'],
-  ms: ['iklan setakat ini', 'Jumlah iklan rumah perlindungan', 'penyelamat kecil'] };
+  'RescuerPetCount is optional', 'how many pets the shelter has listed', 'Rescuer size', 'Independent rescuer', 'one round number of listings'];
+const LOCAL = { pt: ['Porte do protetor ou abrigo', 'anúncios até agora', 'Volume de anúncios do abrigo', 'pequenos resgatadores'],
+  ms: ['Saiz penyelamat', 'iklan setakat ini', 'Jumlah iklan rumah perlindungan', 'penyelamat kecil'] };
 
 async function run(lang) {
   const errors = [];
@@ -45,7 +45,23 @@ async function run(lang) {
   await open("S.setPage='data';show('v-set');renderSet()", 'data page');
   await open("tpSheet('new')", 'new pet form');
   await open("tpSheet('csv')", 'CSV form');
-  const all = seen.join(' ');
+  let all = seen.join(' ');
+  // Rescuer size picker on the new pet form: picking a size sets the count, typing a count picks the size.
+  w.__ev("tpSheet('new')"); await wait(40);
+  const f = d.querySelector('#tpF'), sel = f && f.elements.rsz, num = f && f.elements.RescuerPetCount;
+  check(!!(sel && num) && sel.value === 'ind' && num.value === '5', `${lang}: the new pet form has a rescuer size picker that matches the count (5 = independent)`);
+  if (sel && num) {
+    sel.value = 'small'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+    check(num.value === '15', `${lang}: picking "small shelter" sets 15 listings`);
+    sel.value = 'large'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+    w.__ev('tpRun()'); await wait(40);
+    const r = w.__ev("Math.round(AI.predictLongStay(S.tp)*100)"), shown = d.querySelector('#tpOut') && d.querySelector('#tpOut').textContent;
+    check(num.value === '100' && w.__ev('S.tp.RescuerPetCount') === 100 && shown && shown.includes(r + '%'), `${lang}: picking "large shelter" scores the pet with 100 listings (${r}%)`);
+    num.value = '80'; num.dispatchEvent(new w.Event('input', { bubbles: true }));
+    check(sel.value === 'med', `${lang}: typing 80 picks "medium shelter"`);
+    seen.push(f.textContent.replace(/\s+/g, ' '));
+  }
+  all = seen.join(' ');
   check(errors.length === 0, `${lang}: no script errors on the screens with shelter listing volume` + (errors.length ? ' ' + errors.join('; ') : ''));
   if (lang === 'en') {
     for (const k of EN) check(all.includes(k), `en: "${k}" shows`);

@@ -161,7 +161,9 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   const bars = why ? [...why.querySelectorAll('.xbar > i')] : [];
   check(bars.length >= 1 && bars.every(i => /width:\d/.test(i.getAttribute('style')) && /background:var\(--(coral|green)\)/.test(i.getAttribute('style'))) && !d.querySelector('.xb .b'), 'why panel: ' + bars.length + ' bars, each with a width and a raise/lower colour, none on the chat-bubble class');
   check(/\.xb \.xbar\{height:12px[^}]*background:#E2E8F0/.test(html) && why && why.querySelector('.xleg'), 'why panel: visible track and a colour legend');
-  const wt = why ? why.textContent : '';
+  // The exact-numbers table (.fx) lists every input by name, so the wording check skips it.
+  const wt = why ? (c => { c.querySelectorAll('.fx').forEach(x => x.remove()); return c.textContent; })(why.cloneNode(true)) : '';
+  check(!!(why && why.querySelector('.fx .fxt')), 'why panel: has the exact-numbers table for all inputs');
   check(!/explain\(\)|aiModel\.js|Sterilized/.test(wt) && /Calculated on your device/.test(wt) && /not causes/.test(wt), 'why panel: plain wording, no code names, no example that contradicts the bars');
 
   // 5f. Visit request: says where it goes before sending, button stays in view, errors in the app's language.

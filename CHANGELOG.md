@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.5.0 (2026-12-16)
+
+Fixes from the 16 December review, and clearer explanations. The model and its numbers are the same as in 2.4.0.
+
+- Each "why this pet" panel now has a table of exact numbers for all inputs. The bars come from the model itself (the Saabas method on the 200 trees), and the table shows that the start value plus every push equals the model's score.
+- For shelters: the new pet form has a rescuer size picker (independent, small, medium, large), and each pet sheet has "Try a better listing", which scores the pet again with more photos, a video or a fuller description. It says so when the model's trees give the same estimate.
+- Videos: the demo, AI image and bot shield badges sit in one stack under the top tabs, so nothing covers them. "Watched: +2 points earned" is translated, and a dark shade at the top and bottom keeps the text readable on light photos.
+- Stories: a live account shows a red ring and a round live badge with a broadcast icon, with no word over the name. Unseen stories have a colored ring, which turns grey once watched, and this is remembered.
+- Communities are open on every plan, Visitor included: reading, joining and posting. Paid plans can also create a community, and their posts get a plan badge and a highlight.
+- Plans: the green example line and check marks on the dark Guardian card are easier to read.
+- Donations: the split bar has its labels in a legend under it, so no label is cut off in any language.
+- The logo in the header goes back to the home screen.
+- New `tests/check_explain.js` and `tests/check_fixes.js`. `tests/check_rpc.js` checks the rescuer size picker.
+
 ## 2.4.0 (2026-12-16)
 
 A newer model that also reads how many pets the shelter has listed.
