@@ -212,7 +212,7 @@ async function run(lang) {
   ev('close()', 'close reg');
   check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('button[data-don]')), `${lang}: shelter cards use RM bold over US$, with Donate under the text`);
   // round amounts have no decimals; the badge opens a note
-  check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,728 of RM 22,000') && ev("moneyOf(1.5,5)","m2").includes('US$ 1.50'), `${lang}: round amounts show no decimals`);
+  check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,728 of RM 22,000') && ev("moneyOf(1.5,5.2)","m2").includes('US$ 2 of US$ 5'), `${lang}: round amounts show no decimals`);
   {
     ev('renderShelters()','shtab'); await wait(20);
     const vs = w.document.querySelector('#v-shelters');

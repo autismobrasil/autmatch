@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.7 (2026-12-16)
+
+More phone fixes.
+
+- Communities are always on for everyone. The on/off switch left Settings and the "For judges" panel.
+- Care funds show whole amounts on both lines ("RM 339 of RM 1,892", "US$ 77 of US$ 430"), "About N days in care (AI estimate)", and a smaller Sponsor button on the same line as "How is it calculated?". Breed and shelter stay on one line.
+- Match card: a shorter photo, smaller name, breed and shelter on one line, the AI badge on one line, smaller action buttons shifted left of the chat button, and the active-tab mark inside the bottom bar.
+- "Why the AI flagged this pet": a one-line legend, each reason as a name with an arrow and a thin bar, one short line, the rest under "How is it calculated?". The exact numbers show as a compact 3-column list (the table could look empty on phones). Tips for the shelter are compact rows with a green "54% → 42%" tag.
+- "About the pet": green "Interested" and red "Not interested" side by side, facts on one line, reasons on one line, smaller description.
+- "Your home and lifestyle": the 3 choices in a grid with small labels, and the 4 options as compact toggles, 2 per row.
+- Notifications: at most 2 lines each, smaller text, avatars and buttons.
+
 ## 2.5.6 (2026-12-16)
 
 Phone fixes from a test on a 360 px Android screen.

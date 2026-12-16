@@ -37,14 +37,14 @@ for (const [file, dir] of [['model-lgbm.json', 'data'], ['model-lgbm-v2.0.1.json
     const w = dom.window, d = w.document;
     await wait(40);
     w.__ev("document.getElementById('splash').hidden=true;S.entered=true;S.user={n:'Test Guest',h:'@test',av:'#FF5A5F',city:'Penang'};S.email='guest@example.test';try{close()}catch(e){}");
-    const tables = () => [...d.querySelectorAll('.fxt')];
+    const tables = () => [...d.querySelectorAll('.fxg')];
     const nb = x => +x.replace('−', '-').replace(',', '.');
-    const sumOk = t => { const pushes = [...t.querySelectorAll('tbody td:last-child')].map(td => nb(td.textContent));
-      const ft = [...t.querySelectorAll('tfoot td')].map(td => td.textContent); const b = nb(ft[0]), z = nb(ft[1]);
+    const sumOk = t => { const pushes = [...t.querySelectorAll(':scope > div:not(.fxh):not(.fxf) > span:last-child')].map(td => nb(td.textContent));
+      const ft = [...t.querySelectorAll(':scope > .fxf > span:last-child')].map(td => td.textContent); const b = nb(ft[0]), z = nb(ft[1]);
       return Math.abs(b + pushes.reduce((a, x) => a + x, 0) - z) < 0.01 * (pushes.length + 1) && /%$/.test(ft[2]); };
     w.__ev("show('v-match')"); await wait(60);
     const t1 = tables();
-    check(t1.length >= 1 && t1[0].querySelectorAll('tbody tr').length === 16 && sumOk(t1[0]), `${lang}: the match card has the 16-input table, and its numbers add up`);
+    check(t1.length >= 1 && t1[0].querySelectorAll(':scope > div:not(.fxh):not(.fxf)').length === 16 && sumOk(t1[0]), `${lang}: the match card has the 16-input table, and its numbers add up`);
     w.__ev("tpSheet('new')"); await wait(60);
     w.__ev('tpRun()'); await wait(60);
     const t2 = tables().filter(t => d.querySelector('#sheetIn').contains(t));
