@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.2 (2026-12-17)
+
+- Plan prices show RM in bold on top and "US$ X/mo" smaller below, on the onboarding plan step and the plan cards.
+
 ## 2.6.1 (2026-12-17)
 - Plan cards and the donation split show RM on top and the approximate US$ amount below; the reference-rate line is on both plan screens.
 

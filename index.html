@@ -2243,7 +2243,7 @@ const checked=fn=>(p,...a)=>{const bad=petIssues(p);if(bad.length)throw new Erro
 const AI=Object.assign({},AI0,{predictLongStay:checked(AI0.predictLongStay),explain:checked(AI0.explain),compatibility:checked(AI0.compatibility)});
 const SKIPPED=[];
 /* Amounts are kept in US$ and shown in Malaysian ringgit first. FX_RM is a reference rate for December 2026 (about 4.18 on 16 Dec 2026), fixed in this prototype, not a live one. */
-const APP_VER='2.6.1';const FX_RM=4.20;/* All money shows whole numbers (no cents), RM and US$. */
+const APP_VER='2.6.2';const FX_RM=4.20;/* All money shows whole numbers (no cents), RM and US$. */
 const fmt2=x=>{x=+x||0;const a=Math.abs(x);return a>0&&a<0.995?x.toFixed(2):Math.round(x).toLocaleString('en-US')};
 /* US$ next to RM: a whole-dollar amount (or one below 1, with cents) is exact. Any other amount, for example US$ 3.18 shown
    as US$ 3 next to RM 14, carries "≈" so a rounded sum never looks wrong. Parts of a split and the
@@ -2273,7 +2273,7 @@ const COVER_IMG=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
 let COVER=(()=>{try{const v=localStorage.getItem('autmatch.cover')||'';return COVER_IMG.test(v)||COVERS.some(c=>c[0]===v)?v:'rainbow'}catch(e){return 'rainbow'}})();
 const coverAttr=()=>COVER_IMG.test(COVER)?`class="cover img" style="background-image:url(${COVER})"`:`class="cover" style="background:${(COVERS.find(c=>c[0]===COVER)||COVERS[0])[2]}"`;
 const setCover=v=>{COVER=v;let kept=true;try{localStorage.setItem('autmatch.cover',v)}catch(e){kept=false}return kept};
-const priceHTML=n=>{n=+n||0;return n?`<span class="pp"><span class="nw">US$ ${fmt2(n)}/mo</span> <span class="nw usd">RM ${fmt2(n*FX_RM)}</span></span>`:'<span class="pp">Free</span>'};
+const priceHTML=n=>{n=+n||0;return n?`<span class="pp"><b class="nw">RM ${fmt2(n*FX_RM)}</b> <span class="nw usd">US$ ${fmt2(n)}/mo</span></span>`:'<span class="pp">Free</span>'};
 const FX_NOTE=()=>`<p class="mut fxn">Reference rate Dec 2026: US$ 1 = RM ${FX_RM.toFixed(2)}, fixed in this prototype.</p>`;
 const k=n=>n>=1000?(n/1000).toFixed(n>=1e4?0:1).replace('.0','')+'k':String(n);
 

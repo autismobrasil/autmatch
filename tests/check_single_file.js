@@ -119,7 +119,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     const h = pl.querySelector('h3'), k = h && h.querySelector('.pk'), pp = h && h.querySelector('.pp');
     if (!k || !pp || [...h.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
     const parts = [...pp.querySelectorAll('.nw')].map(x => x.textContent);
-    return pp.textContent === 'Free' ? parts.length === 0 : parts.length === 2 && /^US\$ (5|10|20)\/mo$/.test(parts[0]) && /^RM [\d,]+$/.test(parts[1]);
+    return pp.textContent === 'Free' ? parts.length === 0 : parts.length === 2 && /^RM [\d,]+$/.test(parts[0]) && /^US\$ (5|10|20)\/mo$/.test(parts[1]);
   });
   check(planOk, 'plan cards: name and price on separate lines, price in 2 unbreakable pieces (' + plans.map(pl => pl.querySelector('h3').textContent).join(' | ') + ')');
   check(/\.plan\{min-width:0\}/.test(html) && /\.nw\{white-space:nowrap\}/.test(html) && (html.match(/priceHTML\(p\.price\)/g) || []).length === 2, 'plan cards may shrink in the grid; both plan lists (sheet and sign-up) use the same price layout');
