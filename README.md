@@ -60,7 +60,7 @@ The training data (`train.csv`) is **not** in this repository. The app never use
 
 Download the repository and open `index.html` in any modern browser. No server, build step or install is needed.
 
-**For judges:** on the first screen, under **Next**, tap **Judge mode** (a bordered button with the line "Evaluation demo · No subscription or payment"; it is also under **Continue as guest** on the sign-in screen). It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with 4 things to try in order: AI match, Why this pet?, model card and Adopt. Every welcome screen also has **Skip**. On the plans screen you can switch to the free Visitor plan to see the locks, then back; in the demo this only unlocks features, with no subscription, card or payment.
+**For judges:** on the first screen, under **Continue as guest**, tap **Quick tour for judges · 2 min** (a bordered button with the line "Evaluation demo · No subscription or payment"; it is also under **Continue as guest** on the sign-in screen). It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with 4 things to try in order: AI match, Why this pet?, model card and Adopt. Every welcome screen also has **Skip**. On the plans screen you can switch to the free Visitor plan to see the locks, then back; in the demo this only unlocks features, with no subscription, card or payment.
 
 To serve it locally instead:
 
