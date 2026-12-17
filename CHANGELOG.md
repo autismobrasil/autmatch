@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.5.12 (2026-12-17)
+
+Second AI review and phone fixes.
+
+- Money: no cents on round amounts; plans US$ 5, 10 and 20; the shelter share is always called an example.
+- Model text: neutral data-terms line in the app and README, plain risk-band explanation, subgroup names in plain words, listing volume in "How the AI decides".
+- Header: logo button goes to the home screen; search, plans, notifications, Messenger and Settings are round icon buttons of the same size.
+- Phones (360 px): sort and filters on one line, smaller risk badge, compact comments sheet, compact course cards, profile stats and shortcuts fit, @handle and city on one line, small Donate buttons with a border next to the progress bar, smaller chat button.
+- Club: "Level: Pup" title, two-line level cards, badges two per row.
+- Fixes: "undefined" before "Upload photo", typed sign-up data kept on Skip, untranslated strings in Portuguese and Malay.
+- Accessibility: text at least 12 px, 44 px touch areas, no separate text-size option (earlier text-size choices are reset).
+- Community mode is off by default, with a switch in Settings.
+
 ## 2.5.11 (2026-12-17)
 - Portuguese and Malay: the sign-in row and the "N on" counts read correctly; small gender fix in Portuguese; exchange-rate note, medium-hair breed, shelter share and ledger note translated.
 

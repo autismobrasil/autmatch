@@ -23,13 +23,11 @@ const inlined = a < 0 ? '' : html.slice(a + HEAD.length, b);
 check(inlined === repoModel, 'inlined aiModel.js equals repository aiModel.js (sha256 ' + sha(repoModel).slice(0, 12) + ')');
 check(!/DEFAULT_WEIGHTS|WDM_FALLBACK|DAILY_COST\s*=\s*4\b/.test(html + repoModel), 'no placeholder weights or fallback constants in the code');
 
-// 2. One source for each model: TRAINED_W equals model-lgbm.json (v2.2.0), TRAINED_W0 equals model-lgbm-v2.0.1.json, TRAINED_LR equals model-weights.json.
+// 2. One source for each model: TRAINED_W equals model-lgbm.json (v2.2.0), TRAINED_LR equals model-weights.json.
 const line = html.split('\n').find(l => l.startsWith('const TRAINED_W='));
 const embedded = line ? JSON.parse(line.slice('const TRAINED_W='.length).replace(/;\s*$/, '')) : null;
 check(JSON.stringify(embedded) === JSON.stringify(repoWeights), 'embedded TRAINED_W equals model-lgbm.json (sha256 ' + sha(JSON.stringify(repoWeights)).slice(0, 12) + ')');
-const lineW0 = html.split('\n').find(l => l.startsWith('const TRAINED_W0='));
-const embeddedW0 = lineW0 ? JSON.parse(lineW0.slice('const TRAINED_W0='.length).replace(/;\s*$/, '')) : null;
-check(JSON.stringify(embeddedW0) === JSON.stringify(repoW0), 'embedded TRAINED_W0 (first fallback) equals model-lgbm-v2.0.1.json');
+check(!/const TRAINED_W0=/.test(html) && repoW0.model_version === '2.0.1', 'LightGBM v2.0.1 stays in the repo (model-lgbm-v2.0.1.json) but is no longer embedded in index.html');
 check(repoWeights.model_version === '2.2.0' && repoWeights.calibration.method === 'none' && repoWeights.features.some(f => f.name === 'RescuerPetCount'), 'model-lgbm.json is v2.2.0, calibration none, with RescuerPetCount');
 const lineLR = html.split('\n').find(l => l.startsWith('const TRAINED_LR='));
 const embeddedLR = lineLR ? JSON.parse(lineLR.slice('const TRAINED_LR='.length).replace(/;\s*$/, '')) : null;
@@ -187,24 +185,13 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   check(!!r.d.querySelector('.mfail') && !r.w.AutMatchAI, 'aiModel.js missing: error banner, no model');
   const vis = r.d.body.cloneNode(true); vis.querySelectorAll('script,style').forEach(x => x.remove());
   check(!/chance of 100\+ day wait|% match/.test(vis.textContent), 'aiModel.js missing: no wait-risk or match numbers on screen');
-  const setW = (src, w, lr, w0) => src.replace(line, 'const TRAINED_W=' + JSON.stringify(w) + ';').replace(lineW0, 'const TRAINED_W0=' + JSON.stringify(w0 === undefined ? null : w0) + ';').replace(lineLR, 'const TRAINED_LR=' + JSON.stringify(lr) + ';');
+  const setW = (src, w, lr, w0) => src.replace(line, 'const TRAINED_W=' + JSON.stringify(w) + ';').replace(lineLR, 'const TRAINED_LR=' + JSON.stringify(lr) + ';');
   // Both models missing: error banner and no guessing.
   r = await boot(setW(html, null, null));
   check(!!r.d.querySelector('.mfail'), 'both models missing: error banner');
   let threw = false; try { r.w.AutMatchAI.predictLongStay(cases[0].pet); } catch (e) { threw = /not loaded/.test(e.message); }
   check(threw, 'both models missing: predictLongStay throws instead of guessing');
   r.w.close();
-  // v2.2.0 broken: the app uses LightGBM v2.0.1 and says so in the model card.
-  const w0Cases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'v2.0.1', 'test_pets.json'), 'utf8'));
-  {
-    const bad22 = JSON.parse(JSON.stringify(repoWeights)); delete bad22.trees;
-    r = await boot(setW(html, bad22, repoLR, repoW0));
-    const fi = r.w.AutMatchAI.info(), pr = r.w.AutMatchAI.predictLongStay(w0Cases[0].pet);
-    check(!r.d.querySelector('.mfail') && fi.model === 'lightgbm' && fi.loadedFrom === 'embedded TRAINED_W0' && Math.abs(pr - w0Cases[0].expected_probability) < 1e-6, 'v2.2.0 without trees: falls back to LightGBM v2.0.1 with its own numbers');
-    const mcb = r.d.createElement('button'); mcb.dataset.mcard = ''; r.d.body.appendChild(mcb); click(r.w, mcb);
-    check(/The newest LightGBM model could not load/.test(r.d.querySelector('#sheetIn').textContent), 'v2.2.0 without trees: model card says the earlier LightGBM is in use');
-    await new Promise(res => setTimeout(res, 30)); r.w.close();
-  }
   // Both LightGBM files broken: the app uses the logistic regression and says so in the model card.
   const lrCases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'logreg', 'test_pets.json'), 'utf8'));
   const noTrees = JSON.parse(JSON.stringify(repoWeights)); delete noTrees.trees;

@@ -8,9 +8,12 @@ A small AI model runs inside the browser. It estimates each pet's chance of wait
 
 ## Links
 
-- Live prototype: https://claude.ai/artifact/8iXnCeKiRQh5mkyCWvTT72
-- GitHub Pages copy (after Pages is turned on for this repository): https://autismobrasil.github.io/autmatch/
-- Kaggle notebook (model training): https://www.kaggle.com/code/fernandogiovannelli/autmatch-longstay-v1
+- Live prototype: https://autismobrasil.github.io/autmatch/ (add `?w=360` to preview it at phone width on a computer)
+- Mirror of the same file: https://claude.ai/artifact/8iXnCeKiRQh5mkyCWvTT72
+- Kaggle notebook (model 2.2.0 training): https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22
+- Earlier notebook (logistic regression baseline): https://www.kaggle.com/code/fernandogiovannelli/autmatch-longstay-v1
+
+AutMatch is an independent entry. It is not made by, endorsed by or affiliated with PetFinder.my or Kaggle.
 
 ## What is in this repository
 
@@ -72,7 +75,7 @@ File fingerprints for this version (SHA-256): `model-lgbm.json` df526a999b20…d
 Model version 2.2.0. Every number below comes from `model-lgbm.json` and `autmatch_report_v2.2.json`, exported by the Kaggle notebook. The earlier 2.0.1 numbers are in `autmatch_report.json`.
 
 - **Task:** will a pet wait more than 100 days (PetFinder `AdoptionSpeed` = 4)? About 28 in 100 listings did.
-- **Data:** `petfinder-adoption-prediction/train/train.csv`, 14,993 listings from 5,595 shelters, from the Kaggle competition `petfinder-ai-fur-good` (the notebook's only data source). No scraping. The training data is not in this repository. Still to confirm: that the official AI Fur Good rules allow this file.
+- **Data:** `petfinder-adoption-prediction/train/train.csv`, 14,993 listings from 5,595 shelters, from the Kaggle competition `petfinder-ai-fur-good` (the notebook's only data source). No scraping. The training data is not in this repository. Data terms: used under the competition rules (being confirmed).
 - **Model:** LightGBM, 200 small decision trees (up to 15 leaves each), on 16 inputs: 15 from the listing (age capped at 48 months, photo and video counts, quantity, fee, description length, mixed or domestic breed, type, gender, size, fur length, vaccinated, dewormed, sterilized, health) and the shelter's listing volume (`RescuerPetCount`: how many pets the shelter has listed, counting this one, capped at 1 to 100). "Mixed or domestic breed" is 1 when `Breed1` is 307 (mixed-breed dog), 265 or 266 (domestic cats). `RescuerID` is used only to count each shelter's listings; names, description text, photos and sentiment files are not used. The trees run in the browser (`aiModel.js`).
 - **Calibration:** none. The probability is the sigmoid of the trees' sum. In grouped cross-validation this had the lowest calibration error (0.026, against 0.031 with Platt scaling and 0.032 with isotonic regression).
 - **Split:** by shelter (`RescuerID`). 80% for training with 5-fold cross-validation, also grouped by shelter, and 20% held out for the final test: 2,529 pets from shelters the model never saw. Random seed 42. This is closer to a new shelter joining AutMatch than a random split.
@@ -115,9 +118,9 @@ Goal = estimated days in care × a **sample** cost of RM 22 (about US$ 5) a day.
 
 In this prototype, card fees come off first. Of what is left, an **example** share of about 70% goes to shelters, and the other ~30% is an **estimated operating cost**: fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. Donations always go to shelters, never to other users.
 
-Amounts are shown in Malaysian ringgit with US dollars in brackets, for example RM 22.00 (US$ 5.00), at an **estimated** rate of US$ 1 = RM 4.40. It is not a live exchange rate.
+Amounts are shown in Malaysian ringgit with US dollars in brackets, for example RM 22 (US$ 5), at an **estimated** rate of US$ 1 = RM 4.40. It is not a live exchange rate.
 
-Paid plans are optional. Requesting an adoption visit is free on every plan.
+Round amounts are shown without cents; only amounts under 1 show decimals. Plans cost US$ 5, US$ 10 and US$ 20 a month (simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
 
 ## For shelters (demo)
 
@@ -137,9 +140,9 @@ Settings and the judges panel open a model card. Every number on it is read from
 
 ## Honest economics
 
-The notebook's example for 1,000 users a month: US$ 499.50 paid in, about US$ 35.49 in card fees, US$ 464.01 left, of which about US$ 324.81 (70%) would go to shelters and US$ 139.20 (30%) to running costs. The judges panel also shows what would come in if 1%, 3% or 7% of users chose a plan. These are illustrations, not forecasts.
+The notebook's example for 1,000 users a month: about US$ 500 paid in, about US$ 35 in card fees and about US$ 464 left, of which about US$ 325 (an example share of 70%) would go to shelters and about US$ 139 (30%) to running costs. The notebook still uses the earlier plan prices (US$ 4.99, 9.99 and 19.99); the app uses US$ 5, 10 and 20. The judges panel also shows what would come in if 1%, 3% or 7% of users chose a plan. These are illustrations, not forecasts.
 
-- The notebook sets hosting and AI cost to zero because the model runs in the browser. A real app would pay for a server, storage, payments and moderation.
+- The notebook sets hosting and AI cost to zero because the model runs in the browser. That is not a real cost estimate: a real app would pay for a server, storage, payments and moderation.
 - "More money for long-wait pets" comes from an **offline simulation** on past labels of the held-out shelters: with a long wait of 120 days, pets who really waited 100+ days get 33.2% of the budget against 27.9% for an even split (+19.2%; +16.9% at 100 days, +21.8% at 150 days). It is not a measured result: no real money was given to any pet.
 - **How we would measure real impact (plan, not done yet):** with partner shelters, show half of the visitors the AI order and half a random order for 8 weeks. Main measure: the share of donations that reaches pets who go on to wait 100+ days. Also watch the days to adoption for high-risk pets.
 
@@ -160,7 +163,7 @@ Each pet's care fund goal still comes from the model (estimated days in care × 
 
 ## Community mode
 
-Feed, videos, stories, lives, Messenger, courses and communities sit behind Community mode, which is off by default. With it off, the app shows Sponsor, Match, Adopt, Shelters and Profile.
+Feed, videos, stories, lives, Messenger, courses and communities sit behind Community mode, which is off by default. With it off, the app shows Sponsor, Match, Adopt, Shelters and Profile. Turn it on in Settings.
 
 ## Abuse protection
 
@@ -168,11 +171,11 @@ Abuse protection (timing checks, a simple quiz and limits on points and donation
 
 ## Accessibility
 
-Text size options, high contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests in jsdom. Not yet tested: keyboard-only use and zoom at 200% and 400% in a real browser, a screen reader, and real users.
+Text is at least 12 px and the main controls have touch areas of at least 44 px, so there is no separate text-size option; the phone's own zoom still works. High contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests in jsdom. Not yet tested: keyboard-only use and zoom at 200% and 400% in a real browser, a screen reader, and real users.
 
 ## How this was made
 
-The app code and the README were written with help from AI tools, and the pet photos are AI-generated images. The model was trained in the Kaggle notebook linked above.
+The app code and the README were written with help from AI tools, and the pet photos are AI-generated images (made with Google's Nano Banana image model). Functional in this prototype: the model, its explanations, Match, Adopt, the shelter tools and the CSV scoring. Demo only: sign-in, plans, payments, chat calls, social features and the server-side parts. Roadmap: the items below. `package-lock.json` pins the test dependencies; the QR code and PDF libraries for certificates load from a CDN with subresource integrity hashes. The model was trained in the Kaggle notebook linked above.
 
 ## Roadmap (not in this version)
 

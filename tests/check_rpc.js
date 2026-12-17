@@ -49,16 +49,18 @@ async function run(lang) {
   // Rescuer size picker on the new pet form: picking a size sets the count, typing a count picks the size.
   w.__ev("tpSheet('new')"); await wait(40);
   const f = d.querySelector('#tpF'), sel = f && f.elements.rsz, num = f && f.elements.RescuerPetCount;
-  check(!!(sel && num) && sel.value === 'ind' && num.value === '5', `${lang}: the new pet form has a rescuer size picker that matches the count (5 = independent)`);
+  check(!!(sel && num) && sel.value === 'small' && num.value === '5', `${lang}: the new pet form has a rescuer size picker that matches the count (5 = small shelter, 3 to 10)`);
   if (sel && num) {
-    sel.value = 'small'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
-    check(num.value === '12', `${lang}: picking "small shelter" sets 12 listings (median in the training data)`);
+    sel.value = 'med'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+    check(num.value === '18', `${lang}: picking "medium shelter" sets 18 listings (middle of the notebook band 11 to 30)`);
     sel.value = 'large'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
     w.__ev('tpRun()'); await wait(40);
     const r = w.__ev("Math.round(AI.predictLongStay(S.tp)*100)"), shown = d.querySelector('#tpOut') && d.querySelector('#tpOut').textContent;
-    check(num.value === '100' && w.__ev('S.tp.RescuerPetCount') === 100 && shown && shown.includes(r + '%'), `${lang}: picking "large shelter" scores the pet with 100 listings (${r}%)`);
-    num.value = '80'; num.dispatchEvent(new w.Event('input', { bubbles: true }));
-    check(sel.value === 'med', `${lang}: typing 80 picks "medium shelter"`);
+    check(num.value === '60' && w.__ev('S.tp.RescuerPetCount') === 60 && shown && shown.includes(r + '%'), `${lang}: picking "large shelter" scores the pet with 60 listings (${r}%)`);
+    num.value = '25'; num.dispatchEvent(new w.Event('input', { bubbles: true }));
+    check(sel.value === 'med', `${lang}: typing 25 picks "medium shelter"`);
+    num.value = '2'; num.dispatchEvent(new w.Event('input', { bubbles: true }));
+    check(sel.value === 'ind', `${lang}: typing 2 picks "independent rescuer"`);
     seen.push(f.textContent.replace(/\s+/g, ' '));
   }
   all = seen.join(' ');

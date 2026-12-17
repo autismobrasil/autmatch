@@ -36,9 +36,10 @@ async function run(lang) {
   // 1. Video badges sit in one stack, nothing positioned on its own at the top.
   ev("show('reels')", 'reels'); await wait(60);
   const reels = [...d.querySelectorAll('#reels .reel[data-reel]')];
-  check(reels.length > 0 && reels.every(r => r.querySelector('.rbad .wl') && r.querySelector('.rbad .rtags .simtag') && r.querySelector('.rbad .rtags .shieldtag')),
-    `${lang}: every video has its badges in one stack (${reels.length} videos)`);
-  check(reels.every(r => !r.querySelector(':scope > .simtag, :scope > .wl, :scope > .shieldtag')), `${lang}: no video badge is placed on its own`);
+  check(reels.length > 0 && reels.every(r => !r.querySelector('.wl, .simtag, .shieldtag, .rtags')),
+    `${lang}: videos have no badge strip over the picture (${reels.length} videos)`);
+  check(reels.every(r => !r.querySelector('.pet.phf') || r.querySelector('.aud .aimini')), `${lang}: videos with an AI photo say so in the sound line`);
+  check(reels.every(r => !r.querySelector('.side [data-cc]')), `${lang}: captions are in the video menu, not in the side column`);
   const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
   check(!/\.reel \.genb\{top/.test(css) && !/\.reel \.simtag\{position:absolute/.test(css), `${lang}: the old overlapping badge positions are gone`);
   check(/\.reel::before\{[^}]*linear-gradient/.test(css), `${lang}: the top of each video has a dark shade so the badges and tabs stay readable`);
@@ -224,7 +225,7 @@ async function run(lang) {
   shs.querySelector('[data-shapprove]').click(); await wait(20);
   check(!!shs.querySelector('.regd .vbad') && shs.querySelectorAll('.rstp li.dn').length === 3 && !!shs.querySelector('[data-tpv="panel"]'), `${lang}: Approve shows the Verified badge and the shelter tools`);
   ev("S.shApp=null;saveShApp();close()", 'close reg');
-  check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('button[data-don]')), `${lang}: shelter cards use RM bold over US$, with Donate under the text`);
+  check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('.shpr') && c.lastElementChild.lastElementChild.matches('button.dsm[data-don]')), `${lang}: shelter cards use RM bold over US$, with a small Donate beside the progress bar`);
   // round amounts have no decimals; the badge opens a note
   check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,728 of RM 22,000') && ev("moneyOf(1.5,5.2)","m2").includes('US$ 2 of US$ 5'), `${lang}: round amounts show no decimals`);
   {
@@ -342,7 +343,7 @@ async function run(lang) {
   await wait(60);
   check(d.querySelector('#t-sponsor').getAttribute('aria-selected') === 'true', `${lang}: clicking the logo opens the first tab`);
   const lab = brand && brand.getAttribute('aria-label');
-  check(lang === 'en' ? lab === 'AutMatch, back to the home screen' : lab && lab !== 'AutMatch, back to the home screen', `${lang}: the logo has a translated label (${lab})`);
+  check(lang === 'en' ? lab === 'Home screen' : lab && lab !== 'Home screen', `${lang}: the logo has a translated label (${lab})`);
 
   check(errors.length === 0, `${lang}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
   w.close();
