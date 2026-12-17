@@ -4,6 +4,7 @@
 - Text size is back in Settings > Accessibility: A- and A+ buttons set 90%, 100%, 110% or 120%. The choice is saved on the device and applies to the whole app in English, Portuguese and Malay.
 - Accessibility row in Settings now says "Text size, motion, contrast", so a search for text or size finds it.
 - Pet details line wraps between items instead of cutting a word; the "Why this pet" factor names wrap instead of being cut.
+- At 110% and 120%, the buttons on pet cards wrap onto two lines instead of being cut.
 
 ## 2.6.3 (2026-12-17)
 - Approximate US$ amounts (≈) now come from the RM shown, so RM 27 reads ≈ US$ 6.
