@@ -1,6 +1,10 @@
 # AutMatch
 
+![AutMatch logo: a paw whose pad is the infinity symbol](brand/autmatch-logo.png)
+
 **AutMatch: AI that finds the pets who wait longest**
+
+The name: "Aut" because AutMatch was made by an autistic creator, and "Match" for the moment a pet and a family find each other. The infinity symbol in the paw is the neurodiversity symbol.
 
 AutMatch is a prototype app for the Kaggle **PetFinder.my "AI Fur Good"** contest. It helps animal shelters raise money and find homes for the pets most likely to wait a long time.
 

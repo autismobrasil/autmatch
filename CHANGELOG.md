@@ -8,7 +8,7 @@ New layout, closer to the social apps people already use.
 - The app opens on Home: long-stay pets to sponsor come first, then stories and the demo feed with For you, Following and Near me. See all opens the full Sponsor list.
 - Shorter post cards: name, badge and time on one line, the text above the photo, and one row with like, comment, share, save and a small Donate.
 - New profile: photo and the four numbers side by side, a short bio, Edit profile and Share profile buttons, and tabs with icons. Saved pets show as a grid.
-- The logo sits in the middle of the top bar on a phone.
+- New logo: a navy paw whose pad is the infinity symbol of neurodiversity, in a teal to coral gradient, with the AutMatch name. It sits in the middle of the top bar on a phone, on the welcome screen and as the browser tab icon, and turns light in dark mode. Files in `brand/`.
 - Slogan "AutMatch: AI that finds the pets who wait longest" under the logo on the welcome screen, at the top of the judges guide and of this README (Portuguese and Bahasa Malaysia too).
 - Shorter texts so nothing is cut at 360 px: Profile menu captions, the "listed" date on pet cards, and the post header (the time hides when Follow shows).
 - Dark mode: Settings › Display › Theme, with Light, Dark and Automatic (follows the phone). Light is the default. The choice is saved on the device, and Reset demo clears it.

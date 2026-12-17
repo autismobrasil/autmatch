@@ -346,6 +346,8 @@ async function run(lang) {
   await wait(60);
   check(d.querySelector('#t-home').getAttribute('aria-selected') === 'true' && !d.querySelector('#v-feed').hidden, `${lang}: clicking the logo opens Home`);
   check(/header \.brand\{position:absolute!important;left:50%/.test(css), `${lang}: the logo sits in the middle of the top bar on a phone`);
+  check(!!d.querySelector('header .brand svg.amlogo path[stroke="url(#amgG)"]') && !!d.getElementById('amgG') && (d.querySelector('header .brand .wm') || {}).textContent === 'AutMatch', `${lang}: the top bar shows the new paw and infinity logo with the AutMatch name`);
+  check(/^data:image\/svg\+xml,/.test((d.querySelector('link[rel=icon]') || {}).getAttribute ? d.querySelector('link[rel=icon]').getAttribute('href') : ''), `${lang}: the tab icon is the new logo`);
 
   // 6b. 2.6.0: Home first, profile buttons and bio, and the theme setting.
   ev("show('v-feed')", 'home'); await wait(30);
