@@ -1758,8 +1758,10 @@ header .srchb{min-height:0!important;height:38px!important;width:38px!important}
 :root.dark{--logo-ink:#E8ECF7}
 .amlogo{color:var(--logo-ink);flex:none;display:block}
 .wm{font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",Inter,system-ui,sans-serif;font-weight:800;color:var(--logo-ink);letter-spacing:-.01em}
-:root header .brand.brand,:root.bigger header .brand.brand{font-size:1.02rem!important;gap:4px;align-items:center}
-header .brand .amlogo{width:30px;height:30px}
+
+header .brand .amlogo{width:36px;height:36px}
+header .brand .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(min-width:1024px){html:where(:not(.asphone)) header .brand .wm{position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:1.25rem}}
 header .brand .wm{white-space:nowrap}
 .logo .amlogo{width:36px;height:36px}
 .obside .logo .amlogo{width:48px;height:48px;border-radius:12px;background:#fff;padding:4px;color:#0F2156}
