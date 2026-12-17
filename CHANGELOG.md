@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.5.11 (2026-12-17)
-- Portuguese and Malay: the sign-in row and the "N on" counts read correctly; small gender fix in Portuguese.
+- Portuguese and Malay: the sign-in row and the "N on" counts read correctly; small gender fix in Portuguese; exchange-rate note, medium-hair breed, shelter share and ledger note translated.
 
 ## 2.5.10 (2026-12-16)
 
