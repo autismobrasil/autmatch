@@ -10,6 +10,10 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
 let failed = 0;
 const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failed++; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+const mjson = fs.readFileSync(path.join(__dirname, '..', 'model-lgbm.json'), 'utf8');
+check(!/being confirmed|em confirmação|sedang disahkan|Rule 4b|explicitly provided/.test(html + readme + mjson), 'data terms: no "being confirmed" or old rule quote in the app, README or model file');
+check(/Section 4 \(4\.a, 4\.b\)/.test(readme) && /non-commercial/.test(readme) && /Section 4 \(4\.a, 4\.b\)/.test(mjson) && /non-commercial/.test(html), 'data terms: Section 4 (4.a, 4.b), non-commercial use, in the app, README and model file');
 
 const WANT = {
   en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', photo: 'Upload a photo', photoNote: 'stays on this device only', earn: 'How to earn points', spShort: 'The AI shows which pets may wait longest.', how: 'How is it calculated?', riskW: 'risk of', about: 'About' },

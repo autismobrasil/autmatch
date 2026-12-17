@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2.6.0 (2026-12-17)
+- Data terms now follow the official competition rules, Section 4 (4.a, 4.b): non-commercial use for this competition only, with no redistribution of the data. "Being confirmed" is gone from the app and README in all 3 languages.
 
 New layout, closer to the social apps people already use.
 

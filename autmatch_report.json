@@ -15,7 +15,7 @@
     "unique_rescuers": 5595,
     "dataset_download_date": "2026-12-16",
     "dataset_version": "Kaggle competition petfinder-ai-fur-good (bundled petfinder-adoption-prediction/train/train.csv, Kaggle file timestamp 2026-12-07T15:59:43Z, 14,993 rows)",
-    "competition_data_rule_citation": "PetFinder.my 'AI Fur Good' Competition Rules (Data / External Data & Starter Datasets): Official starter datasets bundled in the competition input directory (/kaggle/input/competitions/petfinder-ai-fur-good, including PetFinder Adoption Prediction train.csv) are explicitly provided and permitted for model training and evaluation. Scraping or automated access to the live PetFinder.my website is strictly prohibited. To comply with Rule 4b (no redistribution of real competition pet listings/photos), all 12 demo pets shown in AutMatch are 100% fictional (FICT-001..012).",
+    "competition_data_rule_citation": "Official competition rules, Section 4 (4.a, 4.b), https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules: the competition data is used only for non-commercial purposes (taking part in this competition) and is not redistributed or published. No scraping of the live PetFinder.my site. All 12 demo pets in AutMatch are fictional (FICT-001..012) with AI-generated photos, and the public model file keeps only the tree parameters, with no training rows.",
     "random_seed": 42,
     "std_ddof": 1,
     "model_version": "2.0.1",
