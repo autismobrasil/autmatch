@@ -182,6 +182,23 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     check(!d.querySelector('#avN-err') && !d.querySelector('#avN').hasAttribute('aria-invalid'), 'visit form: the error clears once the name is typed');
   }
 
+  // 2.6.6: the Match card keeps the two numbers apart, and the 3 "how it works" pages link to each other.
+  {
+    const r0 = await boot(html);
+    const mn = r0.d.querySelector('#v-ai .mnote');
+    check(!!mn && /Match %/.test(mn.textContent) && /Wait risk/.test(mn.textContent) && /LightGBM v2\.2\.0/.test(mn.textContent) && /never a pet’s worth/.test(mn.textContent), 'Match card: one note separates Match % from the LightGBM v2.2.0 wait risk');
+    const mcb = r0.d.createElement('button'); mcb.dataset.mcard = ''; r0.d.body.appendChild(mcb); click(r0.w, mcb);
+    const sx = r0.d.querySelector('#sheetIn .xlk');
+    check(!!sx && !!sx.querySelector('[data-setpg="ai"]') && !!sx.querySelector('[data-setpg="data"]') && !sx.querySelector('[data-mcard]'), 'model card links to How the AI decides and Data and privacy');
+    click(r0.w, sx.querySelector('[data-setpg="data"]'));
+    const vs = r0.d.querySelector('#v-set');
+    check(r0.d.querySelector('#sheet').hidden && /Dataset/.test(vs.textContent) && !!vs.querySelector('.xlk [data-setpg="ai"]') && !!vs.querySelector('.xlk [data-mcard]'), 'model card link opens Data and privacy, which links to the other two');
+    click(r0.w, vs.querySelector('.xlk [data-setpg="ai"]'));
+    check(/Your match score\./.test(vs.textContent) && !!vs.querySelector('.xlk [data-setpg="data"]') && !!vs.querySelector('.xlk [data-mcard]'), 'How the AI decides links to the model card and Data and privacy');
+    click(r0.w, vs.querySelector('.xlk [data-mcard]'));
+    check(!r0.d.querySelector('#sheet').hidden && /What it predicts/.test(r0.d.querySelector('#sheetIn').textContent), 'How the AI decides opens the model card');
+    await new Promise(res => setTimeout(res, 30)); r0.w.close();
+  }
   // 6. Failure cases: the app stops with a visible error and makes no prediction.
   const noModel = html.slice(0, a) + '<script>' + html.slice(b);
   let r = await boot(noModel);

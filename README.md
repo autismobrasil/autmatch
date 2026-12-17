@@ -6,6 +6,8 @@
 
 The name: "Aut" because AutMatch was made by an autistic creator, and "Match" for the moment a pet and a family find each other. The infinity symbol in the paw is the neurodiversity symbol.
 
+> **Code freeze:** version 2.6.6 is the final contest build. The app code is frozen, and the model is frozen at LightGBM v2.2.0. Only fixes for broken features would change it.
+
 AutMatch is a prototype app for the Kaggle **PetFinder.my "AI Fur Good"** contest. It helps animal shelters raise money and find homes for the pets most likely to wait a long time.
 
 A small AI model runs inside the browser. It estimates each pet's chance of waiting more than 100 days for adoption, and AutMatch uses that estimate to give long-wait pets more visibility and a larger care-fund goal.

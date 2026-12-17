@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.6 (2026-12-17), code freeze
+- Match card: one short note under the card keeps the two numbers apart. Match % = fit with your home (your answers and likes). Wait risk = LightGBM v2.2.0: need for support, never a pet's worth. In English, Portuguese and Malay.
+- "How the AI decides", the model card and "Data and privacy" now link to each other with buttons, so each page leads to the other two. No new screen.
+- This is the final contest build. The app code is frozen at 2.6.6 and the model is frozen at LightGBM v2.2.0.
+
 ## 2.6.5 (2026-12-17)
 - Quicker entry for judges: the "Skip" button on every onboarding screen is now a clear bordered button that goes straight to Home.
 - On the sign-in screen, "Continue as guest" is the first and main button and opens Home directly. The simulated login and email options stay below it.
