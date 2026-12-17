@@ -11,7 +11,7 @@ Second AI review and phone fixes.
 - Club: "Level: Pup" title, two-line level cards, badges two per row.
 - Fixes: "undefined" before "Upload photo", typed sign-up data kept on Skip, untranslated strings in Portuguese and Malay.
 - Accessibility: text at least 12 px, 44 px touch areas, no separate text-size option (earlier text-size choices are reset).
-- Community mode is off by default, with a switch in Settings.
+- Community features (feed, videos, stories, lives, Messenger, courses) are always on, with no switch, as a demo saved on this device.
 
 ## 2.5.11 (2026-12-17)
 - Portuguese and Malay: the sign-in row and the "N on" counts read correctly; small gender fix in Portuguese; exchange-rate note, medium-hair breed, shelter share and ledger note translated.

@@ -161,9 +161,9 @@ The Shelters tab lists the 4 sample partner shelters, with a filter by city (Kua
 
 Each pet's care fund goal still comes from the model (estimated days in care × the sample daily cost). The app splits that goal into items: a vet check-up, then vaccines, deworming and neutering when the pet's listing says they are not done, and food and daily care for the rest. The item costs are samples. A person can give to one item. After card fees, the shelter share (example ~70%) goes to that item, and anything above its cost goes to the pet's food and daily care. Payments are simulated.
 
-## Community mode
+## Community features
 
-Feed, videos, stories, lives, Messenger, courses and communities sit behind Community mode, which is off by default. With it off, the app shows Sponsor, Match, Adopt, Shelters and Profile. Turn it on in Settings.
+Feed, videos, stories, lives, Messenger, courses and communities are always on. They are a browser demo: posts, chats and photos are saved on this device only, with no server.
 
 ## Abuse protection
 
