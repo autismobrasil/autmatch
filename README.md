@@ -30,15 +30,15 @@ On a phone the app has five tabs: **Home**, **Match**, **Videos**, **Adopt** and
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole app in one file (HTML, CSS, JS). `aiModel.js`, the trained weights, the QR code library (qrcode-generator 1.4.4, MIT) and the 12 small pet photos are embedded. Only the PDF certificate needs the internet (jsPDF from a CDN); without it, the app offers to print the certificate instead. |
+| `index.html` | The whole app in one file (HTML, CSS, JS). `aiModel.js`, the trained weights (LightGBM 2.2.0 and the logistic regression fallback), the QR code library (qrcode-generator 1.4.4, MIT) and the 12 small pet photos are embedded. Only the PDF certificate needs the internet (jsPDF from a CDN); without it, the app offers to print the certificate instead. |
 | `aiModel.js` | The AI module: reads the LightGBM trees (or the earlier logistic regression) for the long-wait risk, a rule-based compatibility score, and explanations. No dependencies. |
 | `model-lgbm.json` | The model the app uses: LightGBM, 200 small decision trees on 16 inputs (the 15 listing inputs plus the shelter's listing volume), with its metrics, exported by the Kaggle notebook (schema `autmatch.longstay.v2`, model version 2.2.0, no calibration step). The app copy adds a few fields from 2.0.1 that the app reads (the data source, the baseline and the money example); `app_copy_note` in the file lists them. |
-| `model-lgbm-v2.0.1.json` | The earlier LightGBM model (15 inputs, model version 2.0.1). The app uses it only if `model-lgbm.json` cannot be read, and the model card then says so. |
-| `model-weights.json` | The earlier logistic regression (schema `autmatch.longstay.v1`, model version 1.1.0). The app uses it only if neither LightGBM file can be read. |
+| `model-lgbm-v2.0.1.json` | The earlier LightGBM model (15 inputs, model version 2.0.1). Kept in the repository as a reference and checked by the tests. It is **not** embedded in `index.html`, so the app never uses it. |
+| `model-weights.json` | The earlier logistic regression (schema `autmatch.longstay.v1`, model version 1.1.0). Embedded in `index.html` as the only fallback: the app uses it only if LightGBM 2.2.0 cannot be read, and the model card then says so. |
 | `data/pets-sample.json` | The 12 fictional demo pets, with their shelter listing volume and the probability, tier, wait days and goal the notebook expects from the LightGBM 2.2.0 model. |
 | `data/test_pets.json` | 4 fictional test cases used to check the browser model against the notebook. |
-| `data/v2.0.1/` | The same pets and cases with the numbers the notebook expects from LightGBM 2.0.1, to check the first fallback. |
-| `data/logreg/` | The same pets and cases with the numbers the notebook expects from the logistic regression, to check the last fallback. |
+| `data/v2.0.1/` | The same pets and cases with the numbers the notebook expects from LightGBM 2.0.1, to check the reference model file. |
+| `data/logreg/` | The same pets and cases with the numbers the notebook expects from the logistic regression, to check the fallback. |
 | `autmatch_report_v2.2.json` | The notebook's report for model 2.2.0: calibration choice, cross-validation per fold, risk levels, results by shelter size and by group, and the test cases. |
 | `autmatch_report.json` | The notebook's full report for model 2.0.1: both validation schemes, metrics, groups, calibration, assumptions and the test cases. |
 | `photos/` | The 12 AI-generated pet images (also embedded in `index.html`). |
@@ -51,7 +51,7 @@ On a phone the app has five tabs: **Home**, **Match**, **Videos**, **Adopt** and
 | `tests/check_explain.js` | Checks that the explanation of every pet adds up to the model score (start value plus all pushes) for the 3 models, and that the table of exact numbers shows and is translated. |
 | `tests/check_fixes.js` | Checks the 16 December fixes in English, Portuguese and Malay: video badges, the donation split legend, open communities, live and story rings, and the logo button. |
 | `tests/check_rpc.js` | Opens `index.html` in English, Portuguese and Malay and checks the shelter listing volume on every screen that shows it (shelter cards and pages, model card, data page, new pet form, CSV), and that each sample pet uses its shelter's listing count. |
-| `tests/check_single_file.js` | Opens `index.html` alone (no network) and checks that the embedded models are the same as `aiModel.js`, `model-lgbm.json`, `model-lgbm-v2.0.1.json` and `model-weights.json`, that it gives the notebook's numbers, that a broken LightGBM 2.2.0 file falls back to LightGBM 2.0.1, that a broken LightGBM file falls back to the logistic regression, and that if neither model loads the app stops with an error instead of guessing. |
+| `tests/check_single_file.js` | Opens `index.html` alone (no network) and checks that the embedded models are the same as `aiModel.js`, `model-lgbm.json` and `model-weights.json`, that LightGBM 2.0.1 is not embedded, that it gives the notebook's numbers, that a broken LightGBM 2.2.0 model falls back to the logistic regression, and that if neither model loads the app stops with an error instead of guessing. |
 | `CHANGELOG.md` | What changed in each version. |
 
 The training data (`train.csv`) is **not** in this repository. The app never uses real listings.
@@ -59,6 +59,8 @@ The training data (`train.csv`) is **not** in this repository. The app never use
 ## How to open it
 
 Download the repository and open `index.html` in any modern browser. No server, build step or install is needed.
+
+**For judges:** tap **Judge mode (one tap)** on the first screen. It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with a short list of what to try: AI match, model card and Adopt. Every welcome screen also has **Skip**, and the sign-in screen starts with **Continue as guest**. On the plans screen you can switch to the free Visitor plan to see the locks, then back.
 
 To serve it locally instead:
 
@@ -77,7 +79,7 @@ npm install
 npm test
 ```
 
-`npm test` runs ten checks. `check_trees.js` checks the tree reader on a small hand-made model. `check_model.js` loads `aiModel.js` with `model-lgbm.json`, scores the 4 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6, with the same risk level and wait days (largest difference 4.9e-7). It does the same for the two fallbacks, `model-lgbm-v2.0.1.json` against `data/v2.0.1/` and `model-weights.json` against `data/logreg/`. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_chat.js` checks the chat, `check_shelters.js` checks the Shelters tab and gifts to one item, `check_ms.js` checks Malay, `check_rpc.js` checks the shelter listing volume screens and the rescuer size picker, `check_explain.js` checks that the explanation bars and the table of exact numbers add up to the model score, and `check_fixes.js` checks the fixes from the 16 December review. The checks that open `index.html` need `jsdom` (installed by `npm install`).
+`npm test` runs ten checks. `check_trees.js` checks the tree reader on a small hand-made model. `check_model.js` loads `aiModel.js` with `model-lgbm.json`, scores the 4 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6, with the same risk level and wait days (largest difference 4.9e-7). It does the same for the logistic regression fallback (`model-weights.json` against `data/logreg/`) and for the reference file `model-lgbm-v2.0.1.json` against `data/v2.0.1/`. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_chat.js` checks the chat, `check_shelters.js` checks the Shelters tab and gifts to one item, `check_ms.js` checks Malay, `check_rpc.js` checks the shelter listing volume screens and the rescuer size picker, `check_explain.js` checks that the explanation bars and the table of exact numbers add up to the model score, and `check_fixes.js` checks the fixes from the 16 December review. The checks that open `index.html` need `jsdom` (installed by `npm install`).
 
 File fingerprints for this version (SHA-256): `model-lgbm.json` 64934cb475c1…7c4a, `model-lgbm-v2.0.1.json` 160bbff51fcd…5db4, `model-weights.json` 60b117f36150…644d, `aiModel.js` 932e855d736c…89da.
 
@@ -102,6 +104,21 @@ Model version 2.2.0. Every number below comes from `model-lgbm.json` and `autmat
 
 **Focus on the pets who wait longest:** the 20% of test pets the model ranks highest hold 43.0% of all the pets who really waited 100+ days, 2.15 times what a random 20% would hold.
 
+### Model selection (v2.1 to v2.5)
+
+Model 2.2.0 is frozen. Before the last round of tests we fixed a rule: a variant replaces 2.2.0 only if (a) its grouped CV AUC is better by more than the spread between folds, or with a 95% CI fully above zero, (b) no subgroup drops by more than 0.01, (c) the browser JSON stays at or under 220 KB, and (d) Brier score and ECE are equal or better. The choice is made on CV only. The 5 grouped folds are bit-for-bit the same in v2.2, v2.4 and v2.5. 95% CIs use a bootstrap over rescuers (`RescuerID`, B = 2,000).
+
+| Variant | CV AUC (80%) | Test AUC (20%, new shelters) | Decision |
+| --- | --- | --- | --- |
+| **v2.2.0 (used in the app)** | **0.7606 ± 0.0190** | **0.7681 [0.7384, 0.7953]** | Kept. Brier 0.1638, ECE 0.0319 on the test; about 197 KB. |
+| v2.1, photo features | | +0.003 over the base | Rejected: small gain, much heavier app. |
+| v2.4a, tuned regularization, no text | 0.7616 | 0.7717 | Rejected: JSON 333 KB (+71%). |
+| v2.4b to v2.4d, plus description text | 0.7643 to 0.7666 | 0.7567 to 0.7677 | Rejected: lower on new shelters and subgroup drops over 0.01 (seniors up to −0.036, large shelters −0.023). |
+| Text only | 0.6335 | 0.6074 | Text style does not carry over to new shelters. |
+| v2.5e, mixed-breed dog and domestic cat split, plus monotone limits on shelter volume and photo count | 0.7654 ± 0.0211 (+0.0048, CI [+0.0009, +0.0098]) | Not opened | Rejected by the rule: ECE 0.0271 against 0.0264 (+0.0007). Brier 0.1664 (better), 193 KB, 6 of 7 subgroups better. Next step after the contest. |
+
+The 20% test set was also reported for v2.1 to v2.4, but no variant was chosen from it, and from v2.5 on it stays closed. The CI of a difference (paired, same folds and rescuers) is much narrower than the spread between folds, because it compares the two models on the same pets.
+
 ### Shelter listing volume
 
 Pets from shelters with few listings waited longer in the past data. On the held-out test, 39% of pets from small rescuers (1 or 2 listings) waited 100+ days, against 11% at shelters with 31 or more. So the model gives pets from small rescuers a higher risk, and AutMatch shows them first for donations. This is a pattern in past listings, not a judgment of any shelter. The model is least accurate for very large shelters (31+ listings): it predicts 16% where 11% really waited, 295 pets.
@@ -110,8 +127,8 @@ Pets from shelters with few listings waited longer in the past data. On the held
 
 | Model | Split by shelter: CV AUC | Split by shelter: test AUC | Split by shelter: long waits in top 20% |
 | --- | --- | --- | --- |
-| Logistic regression 1.1.0 (last fallback) | 0.713 ± 0.016 | 0.718 | 39.3% (1.97x) |
-| LightGBM 2.0.1, 15 inputs (first fallback) | 0.740 ± 0.010 | 0.747 | 41.6% (2.08x) |
+| Logistic regression 1.1.0 (fallback in the app) | 0.713 ± 0.016 | 0.718 | 39.3% (1.97x) |
+| LightGBM 2.0.1, 15 inputs (reference, not in the app) | 0.740 ± 0.010 | 0.747 | 41.6% (2.08x) |
 | **LightGBM 2.2.0, 16 inputs (used in the app)** | **0.761 ± 0.019** | **0.768** | **43.0% (2.15x)** |
 | LightGBM plus description words (reference only) | 0.740 ± 0.010 | 0.735 | 40.1% (2.01x) |
 
