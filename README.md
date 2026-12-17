@@ -60,7 +60,7 @@ The training data (`train.csv`) is **not** in this repository. The app never use
 
 Download the repository and open `index.html` in any modern browser. No server, build step or install is needed.
 
-**For judges:** tap **Judge mode (one tap)** on the first screen. It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with a short list of what to try: AI match, model card and Adopt. Every welcome screen also has **Skip**, and the sign-in screen starts with **Continue as guest**. On the plans screen you can switch to the free Visitor plan to see the locks, then back.
+**For judges:** tap **Judge mode** at the top of the first screen. It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with a short list of what to try: AI match, model card and Adopt. Every welcome screen also has **Skip**, and the sign-in screen starts with **Continue as guest**. On the plans screen you can switch to the free Visitor plan to see the locks, then back.
 
 To serve it locally instead:
 
