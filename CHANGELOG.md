@@ -3,6 +3,7 @@
 ## 2.6.6 (2026-12-17), code freeze
 - Match card: one short note under the card keeps the two numbers apart. Match % = fit with your home (your answers and likes). Wait risk = LightGBM v2.2.0: need for support, never a pet's worth. In English, Portuguese and Malay.
 - "How the AI decides", the model card and "Data and privacy" now link to each other with buttons, so each page leads to the other two. No new screen.
+- Portuguese and Malay: fixed a few model-card and data-page lines that stayed in English or showed a stray dot after a number (the two-parts note, the shelter-size limit line, the age cap line, the breed codes, the download date and the list of signals).
 - This is the final contest build. The app code is frozen at 2.6.6 and the model is frozen at LightGBM v2.2.0.
 
 ## 2.6.5 (2026-12-17)
