@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.5.11 (2026-12-17)
+- Portuguese and Malay: the sign-in row and the "N on" counts read correctly; small gender fix in Portuguese.
+
 ## 2.5.10 (2026-12-16)
 
 Portuguese and Malay on small phones.
