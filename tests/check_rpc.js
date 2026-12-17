@@ -14,7 +14,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // English strings that must show in English and must not show in the other languages.
 const EN = ['listings so far', 'Listings so far', 'In past data, pets from shelters', 'Smaller shelters with fewer',
   'Shelter listing volume', 'small rescuers', 'pattern in past listings', 'Pets this shelter has listed',
-  'RescuerPetCount is optional', 'how many pets the shelter has listed', 'Rescuer size', 'Independent rescuer', 'typical number of listings'];
+  'RescuerPetCount is optional', 'how many pets the shelter has listed', 'Rescuer size', 'Small rescuer', 'example number of listings'];
 const LOCAL = { pt: ['Porte do protetor ou abrigo', 'anúncios até agora', 'Volume de anúncios do abrigo', 'pequenos resgatadores'],
   ms: ['Saiz penyelamat', 'iklan setakat ini', 'Jumlah iklan rumah perlindungan', 'penyelamat kecil'] };
 

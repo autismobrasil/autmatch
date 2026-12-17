@@ -234,7 +234,7 @@ async function run(lang) {
   ev("S.shApp=null;saveShApp();close()", 'close reg');
   check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('.shpr') && c.lastElementChild.lastElementChild.matches('button.dsm[data-don]')), `${lang}: shelter cards use RM bold over US$, with a small Donate beside the progress bar`);
   // round amounts have no decimals; the badge opens a note
-  check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,728 of RM 22,000') && ev("moneyOf(1.5,5.2)","m2").includes('US$ 2 of US$ 5'), `${lang}: round amounts show no decimals`);
+  check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,104 of RM 21,000') && ev("moneyOf(1.5,5.2)","m2").includes('US$ 2 of US$ 5'), `${lang}: round amounts show no decimals`);
   {
     ev('renderShelters()','shtab'); await wait(20);
     const vs = w.document.querySelector('#v-shelters');
@@ -371,7 +371,7 @@ async function run(lang) {
   check(radios.map(r => r.value).join() === 'light,dark,auto' && radios[0].checked, `${lang}: Theme offers Light, Dark and Automatic, Light by default`);
   radios[1].checked = true; radios[1].dispatchEvent(new w.Event('change', { bubbles: true })); await wait(30);
   check(d.documentElement.classList.contains('dark') && w.localStorage.getItem('autmatch.theme') === 'dark', `${lang}: Dark turns on dark mode and is saved on this device`);
-  check(/:root\.dark\{color-scheme:dark;--bg:/.test(css), `${lang}: dark mode uses CSS colour variables`);
+  check(/:root\.dark\{color-scheme:dark;(--err:[^;]+;)?--bg:/.test(css), `${lang}: dark mode uses CSS colour variables`);
   ev("setTheme('light')", 'light'); await wait(20);
   check(!d.documentElement.classList.contains('dark'), `${lang}: Light turns dark mode off`);
   const lab = brand && brand.getAttribute('aria-label');

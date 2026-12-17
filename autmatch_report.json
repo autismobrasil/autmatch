@@ -906,29 +906,7 @@
       "simulated_shortfall_reduction_pct": 7.54
     }
   ],
-  "unit_economics_1000_users": {
-    "illustrative_assumption": true,
-    "is_offline_simulation": true,
-    "users": 1000,
-    "total_conversion_rate_pct": 7.0,
-    "conversion_rate_source": "Illustrative assumption (not measured live traffic): 3.0% Social ($4.99) + 1.5% Activist ($9.99) + 0.5% Guardian ($19.99) + 2.0% one-time $5 quick donation.",
-    "assumed_conversions": {
-      "social_4_99": 30,
-      "activist_9_99": 15,
-      "guardian_19_99": 5,
-      "quick_donate_5_00": 20
-    },
-    "gross_monthly_usd": 499.5,
-    "hosting_and_ai_inference_usd": 0.0,
-    "payment_fee_model": "Illustrative standard card processing assumption: 2.9% + $0.30 per transaction (Stripe/PayPal US baseline), yielding ~7.1% effective fee on small tickets.",
-    "effective_payment_fee_pct": 7.1,
-    "est_payment_processing_fees_usd": 35.49,
-    "net_after_fees_usd": 464.01,
-    "est_shelter_pass_through_70pct_of_net_usd": 324.81,
-    "est_platform_ops_30pct_of_net_usd": 139.2,
-    "shelter_pass_through_basis": "70% of net revenue after payment processing fees (illustrative assumption)",
-    "infra_cost_per_dollar_raised": 0.0
-  },
+  "unit_economics_1000_users": {"illustrative_assumption": true, "is_offline_simulation": true, "users": 1000, "total_conversion_rate_pct": 7.0, "conversion_rate_source": "Illustrative assumption (not measured live traffic): 3.0% Social ($5) + 1.5% Activist ($10) + 0.5% Guardian ($20) + 2.0% one-time $5 quick donation.", "assumed_conversions": {"social_5": 30, "activist_10": 15, "guardian_20": 5, "quick_donate_5": 20}, "gross_monthly_usd": 500.0, "hosting_and_ai_inference_usd": 0.0, "payment_fee_model": "Illustrative standard card processing assumption: 2.9% + $0.30 per transaction (Stripe/PayPal US baseline), yielding ~7.1% effective fee on small tickets.", "effective_payment_fee_pct": 7.1, "est_payment_processing_fees_usd": 35.5, "net_after_fees_usd": 464.5, "est_shelter_pass_through_70pct_of_net_usd": 325.15, "est_platform_ops_30pct_of_net_usd": 139.35, "shelter_pass_through_basis": "70% of net revenue after payment processing fees (illustrative assumption)", "infra_cost_per_dollar_raised": 0.0},
   "verification_test_pets": [
     {
       "case": "high_risk_fictional_dog",

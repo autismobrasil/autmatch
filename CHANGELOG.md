@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.6.1 (2026-12-17)
+
+Fixes from the third round of reviews (Antigravity, Gemini, GPT, Muse and Claude) of 2.6.0.
+
+- Money: reference rate for December 2026, US$ 1 = RM 4.20, fixed in this prototype (it was 4.40; the market rate was about 4.18 on 16 December). Plans are now RM 21, 42 and 84. A dollar amount that is not a whole number (the part of a plan that goes to shelters, the parts of a donation, estimates) shows as "≈ US$", so a rounded sum never looks wrong.
+- Model card: the last "Pending from the notebook" notes are gone. The data note cites the rules (Section 4), the cost of a wrong flag is a scope note, and the cat breed codes 265 and 266 were checked in the notebook.
+- Rescuer size picker: the four bands and their names follow the notebook v2.2 shelter-size groups (1-2, 3-10, 11-30, 31+). The number each band fills in is an example.
+- Notebook JSON: the 1,000-user estimate uses the US$ 5, 10 and 20 plans (US$ 500 a month paid in), and the status lines no longer say "calibrated via none" or "senior-calibrated". The trees are unchanged.
+- README: the simulated extra money for long-wait pets uses the v2.2 report (33.99% against 27.88%, +21.94% at 120 days).
+- Dark mode: the risk label on pet cards, the Match buttons, the sign-in button, tab labels, review labels and error messages now follow the theme.
+- The chat guide shows the AutMatch paw instead of an empty circle.
+- Reset demo keeps language, accessibility and theme, as its message says.
+- Focus goes back to the button that opened a story, video or call when it closes, also with Esc.
+- Meet buttons are 44 px tall, and the verified badges use 12 px text.
+- Settings no longer marks Profile in the tab bar.
+- Removed unused code: the community mode gate and card, and the text size options that had no control.
+
 ## 2.6.0 (2026-12-17)
 - Data terms now follow the official competition rules, Section 4 (4.a, 4.b): non-commercial use for this competition only, with no redistribution of the data. "Being confirmed" is gone from the app and README in all 3 languages.
 
@@ -12,7 +29,7 @@ New layout, closer to the social apps people already use.
 - New logo: a navy paw whose pad is the infinity symbol of neurodiversity, in a teal to coral gradient, with the AutMatch name. It sits in the middle of the top bar on a phone, on the welcome screen and as the browser tab icon, and turns light in dark mode. Files in `brand/`.
 - Slogan "AutMatch: AI that finds the pets who wait longest" under the logo on the welcome screen, at the top of the judges guide and of this README (Portuguese and Bahasa Malaysia too).
 - Shorter texts so nothing is cut at 360 px: Profile menu captions, the "listed" date on pet cards, and the post header (the time hides when Follow shows).
-- Dark mode: Settings › Display › Theme, with Light, Dark and Automatic (follows the phone). Light is the default. The choice is saved on the device, and Reset demo clears it.
+- Dark mode: Settings › Display › Theme, with Light, Dark and Automatic (follows the phone). Light is the default. The choice is saved on the device and stays after Reset demo.
 
 ## 2.5.13 (2026-12-17)
 

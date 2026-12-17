@@ -3,7 +3,7 @@
   "model_version": "1.1.0",
   "task": "Probability that a shelter pet waits more than 100 days (PetFinder AdoptionSpeed == 4)",
   "trained": true,
-  "status": "TRAINED v1.1.0 on official Kaggle PetFinder train.csv (14,993 pets; 80/20 zero-leakage holdout + 5-fold CV validated, senior-calibrated, species-aware mixed/domestic breeds).",
+  "status": "TRAINED v1.1.0 on official Kaggle PetFinder train.csv (14,993 pets; 80/20 zero-leakage holdout + 5-fold CV validated, with an age adjustment for senior pets, species-aware mixed/domestic breeds).",
   "source_notebook": "https://www.kaggle.com/code/fernandogiovannelli/autmatch-longstay-v1",
   "data_provenance": {
     "competition": "petfinder-ai-fur-good",
@@ -340,24 +340,7 @@
         "shortfall_reduction_pct": 5.07
       }
     ],
-    "unit_economics_1000_users": {
-      "illustrative_only": true,
-      "users": 1000,
-      "assumed_conversions": {
-        "social_4_99": 30,
-        "activist_9_99": 15,
-        "guardian_19_99": 5,
-        "quick_donate_5_00": 20
-      },
-      "gross_monthly_usd": 499.5,
-      "hosting_and_ai_inference_usd": 0.0,
-      "est_payment_processing_fees_usd": 35.49,
-      "net_after_fees_usd": 464.01,
-      "est_shelter_pass_through_70pct_of_net_usd": 324.81,
-      "est_platform_ops_30pct_of_net_usd": 139.2,
-      "shelter_pass_through_basis": "70% of net revenue after payment processing fees",
-      "infra_cost_per_dollar_raised": 0.0
-    }
+    "unit_economics_1000_users": {"illustrative_only": true, "users": 1000, "assumed_conversions": {"social_5": 30, "activist_10": 15, "guardian_20": 5, "quick_donate_5": 20}, "gross_monthly_usd": 500.0, "hosting_and_ai_inference_usd": 0.0, "est_payment_processing_fees_usd": 35.5, "net_after_fees_usd": 464.5, "est_shelter_pass_through_70pct_of_net_usd": 325.15, "est_platform_ops_30pct_of_net_usd": 139.35, "infra_cost_per_dollar_raised": 0.0, "shelter_pass_through_basis": "70% of net revenue after payment processing fees"}
   },
   "wait_days_model": {
     "formula": "mu0_days + p * (mu1_days - mu0_days)",

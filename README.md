@@ -79,7 +79,7 @@ npm test
 
 `npm test` runs ten checks. `check_trees.js` checks the tree reader on a small hand-made model. `check_model.js` loads `aiModel.js` with `model-lgbm.json`, scores the 4 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6, with the same risk level and wait days (largest difference 4.9e-7). It does the same for the two fallbacks, `model-lgbm-v2.0.1.json` against `data/v2.0.1/` and `model-weights.json` against `data/logreg/`. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_chat.js` checks the chat, `check_shelters.js` checks the Shelters tab and gifts to one item, `check_ms.js` checks Malay, `check_rpc.js` checks the shelter listing volume screens and the rescuer size picker, `check_explain.js` checks that the explanation bars and the table of exact numbers add up to the model score, and `check_fixes.js` checks the fixes from the 16 December review. The checks that open `index.html` need `jsdom` (installed by `npm install`).
 
-File fingerprints for this version (SHA-256): `model-lgbm.json` df526a999b20…d90c, `model-lgbm-v2.0.1.json` 678f75b2bbc5…25ec, `model-weights.json` 79945296c1a1…88a4, `aiModel.js` 932e855d736c…89da.
+File fingerprints for this version (SHA-256): `model-lgbm.json` 64934cb475c1…7c4a, `model-lgbm-v2.0.1.json` 160bbff51fcd…5db4, `model-weights.json` 60b117f36150…644d, `aiModel.js` 932e855d736c…89da.
 
 ## The model
 
@@ -123,13 +123,13 @@ An AUC of 0.77 is **moderate**: the model ranks pets better than chance, but it 
 
 ### Care-fund goal
 
-Goal = estimated days in care × a **sample** cost of RM 22 (about US$ 5) a day. The days are an expected value built from group averages, not a forecast for one pet. The 120 days used for a long wait is an assumption, and the app also shows the goal with 100 and 150 days.
+Goal = estimated days in care × a **sample** cost of RM 21 (US$ 5) a day. The days are an expected value built from group averages, not a forecast for one pet. The 120 days used for a long wait is an assumption, and the app also shows the goal with 100 and 150 days.
 
 ## Money flow (simulated)
 
 In this prototype, card fees come off first. Of what is left, an **example** share of about 70% goes to shelters, and the other ~30% is an **estimated operating cost**: fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. Donations always go to shelters, never to other users.
 
-Amounts are shown in Malaysian ringgit with US dollars in brackets, for example RM 22 (US$ 5), at an **estimated** rate of US$ 1 = RM 4.40. It is not a live exchange rate.
+Amounts are shown in Malaysian ringgit with US dollars in brackets, for example RM 21 (US$ 5), at a **reference rate for December 2026** of US$ 1 = RM 4.20 (the market rate was about 4.18 on 16 December 2026), fixed in this prototype. It is not a live exchange rate. When a dollar amount is not a whole number, for example the part of a plan that goes to shelters or the parts of a donation, the rounded US$ value carries "≈" so the sum never looks wrong.
 
 Round amounts are shown without cents; only amounts under 1 show decimals. Plans cost US$ 5, US$ 10 and US$ 20 a month (simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
 
@@ -154,7 +154,7 @@ Settings and the judges panel open a model card. Every number on it is read from
 The notebook's example for 1,000 users a month: about US$ 500 paid in, about US$ 35 in card fees and about US$ 464 left, of which about US$ 325 (an example share of 70%) would go to shelters and about US$ 139 (30%) to running costs. The notebook still uses the earlier plan prices (US$ 4.99, 9.99 and 19.99); the app uses US$ 5, 10 and 20. The judges panel also shows what would come in if 1%, 3% or 7% of users chose a plan. These are illustrations, not forecasts.
 
 - The notebook sets hosting and AI cost to zero because the model runs in the browser. That is not a real cost estimate: a real app would pay for a server, storage, payments and moderation.
-- "More money for long-wait pets" comes from an **offline simulation** on past labels of the held-out shelters: with a long wait of 120 days, pets who really waited 100+ days get 33.2% of the budget against 27.9% for an even split (+19.2%; +16.9% at 100 days, +21.8% at 150 days). It is not a measured result: no real money was given to any pet.
+- "More money for long-wait pets" comes from an **offline simulation** on past labels of the held-out shelters: with a long wait of 120 days, pets who really waited 100+ days get 33.99% of the budget against 27.88% for an even split (+21.94%; +19.39% at 100 days, +24.86% at 150 days; source: `autmatch_report_v2.2.json`, `wait_days_sensitivity`). It is not a measured result: no real money was given to any pet.
 - **How we would measure real impact (plan, not done yet):** with partner shelters, show half of the visitors the AI order and half a random order for 8 weeks. Main measure: the share of donations that reaches pets who go on to wait 100+ days. Also watch the days to adoption for high-risk pets.
 
 ## The AutMatch guide (chat)
