@@ -9,6 +9,8 @@ New layout, closer to the social apps people already use.
 - Shorter post cards: name, badge and time on one line, the text above the photo, and one row with like, comment, share, save and a small Donate.
 - New profile: photo and the four numbers side by side, a short bio, Edit profile and Share profile buttons, and tabs with icons. Saved pets show as a grid.
 - The logo sits in the middle of the top bar on a phone.
+- Slogan "AutMatch: AI that finds the pets who wait longest" under the logo on the welcome screen, at the top of the judges guide and of this README (Portuguese and Bahasa Malaysia too).
+- Shorter texts so nothing is cut at 360 px: Profile menu captions, the "listed" date on pet cards, and the post header (the time hides when Follow shows).
 - Dark mode: Settings › Display › Theme, with Light, Dark and Automatic (follows the phone). Light is the default. The choice is saved on the device, and Reset demo clears it.
 
 ## 2.5.13 (2026-12-17)

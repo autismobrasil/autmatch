@@ -13,7 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 const WANT = {
   en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Most relevant|Newest listings|Oldest listings', listed: 'days ago', local: 'worked out on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', photo: 'Upload a photo', photoNote: 'stays on this device only', earn: 'How to earn points', spShort: 'The AI shows which pets may wait longest.', how: 'How is it calculated?', riskW: 'risk of', about: 'About' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'Anunciado há', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', photo: 'Enviar foto', photoNote: 'fica só neste aparelho', earn: 'Como ganhar pontos', spShort: 'A IA mostra quem corre mais risco de esperar muito.', how: 'Como é calculado?', riskW: 'risco de', about: 'Cerca de' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'há ', local: 'calculada no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', photo: 'Enviar foto', photoNote: 'fica só neste aparelho', earn: 'Como ganhar pontos', spShort: 'A IA mostra quem corre mais risco de esperar muito.', how: 'Como é calculado?', riskW: 'risco de', about: 'Cerca de' },
   ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Paling relevan|Iklan terbaru|Iklan terlama', listed: 'hari lalu', local: 'dikira pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', photo: 'Muat naik foto', photoNote: 'kekal di peranti ini sahaja', earn: 'Cara memperoleh mata', spShort: 'AI menunjukkan haiwan yang mungkin paling lama menunggu.', how: 'Bagaimana ia dikira?', riskW: 'risiko', about: 'Kira-kira' }
 };
 
@@ -370,6 +370,10 @@ async function run(lang) {
   check(!d.documentElement.classList.contains('dark'), `${lang}: Light turns dark mode off`);
   const lab = brand && brand.getAttribute('aria-label');
   check(lang === 'en' ? lab === 'Home screen' : lab && lab !== 'Home screen', `${lang}: the logo has a translated label (${lab})`);
+  ev("judgeSheet()", 'judges'); await wait(40);
+  const slg = d.querySelector('#sheet .jslog');
+  const st = slg ? slg.textContent.trim() : '';
+  check(lang === 'en' ? st === 'AutMatch: AI that finds the pets who wait longest' : st.startsWith('AutMatch: ') && !/wait longest/.test(st), `${lang}: the judges guide opens with the slogan (${st})`);
 
   check(errors.length === 0, `${lang}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
   w.close();
