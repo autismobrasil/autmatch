@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.3 (2026-12-17)
+- Approximate US$ amounts (≈) now come from the RM shown, so RM 27 reads ≈ US$ 6.
+- Donation card says the shares are of what is left after card fees (about 7%).
+- AI-generated image badge moved to the left on Adopt cards, clear of the chat button.
+- Shorter sort labels (Relevant, Newest, Oldest) so nothing is cut at 360 px.
+- Pet descriptions show in full, no mid-word cuts.
+- Dark mode: onboarding dots and login button borders have more contrast.
+
 ## 2.6.2 (2026-12-17)
 
 - Plan prices show RM in bold on top and "US$ X/mo" smaller below, on the onboarding plan step and the plan cards.
