@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.5 (2026-12-17)
+- Quicker entry for judges: the "Skip" button on every onboarding screen is now a clear bordered button that goes straight to Home.
+- On the sign-in screen, "Continue as guest" is the first and main button and opens Home directly. The simulated login and email options stay below it.
+- The demo starts on the top plan (Guardian, RM 84) so every feature is open without subscribing. A small "Demo: full plan active, no charge" notice shows on Home, Match and Sponsor. The plans screen is unchanged and no payment is ever asked.
+
 ## 2.6.4 (2026-12-17)
 - Text size is back in Settings > Accessibility: A- and A+ buttons set 90%, 100%, 110% or 120%. The choice is saved on the device and applies to the whole app in English, Portuguese and Malay.
 - Accessibility row in Settings now says "Text size, motion, contrast", so a search for text or size finds it.
