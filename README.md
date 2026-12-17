@@ -12,6 +12,7 @@ A small AI model runs inside the browser. It estimates each pet's chance of wait
 - Mirror of the same file: https://claude.ai/artifact/8iXnCeKiRQh5mkyCWvTT72
 - Kaggle notebook (model 2.2.0 training): https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22
 - Earlier notebook (logistic regression baseline): https://www.kaggle.com/code/fernandogiovannelli/autmatch-longstay-v1
+- Model 2.3 was trained and tested but not adopted, because it failed the subgroup check. The app stays on 2.2.0.
 
 AutMatch is an independent entry. It is not made by, endorsed by or affiliated with PetFinder.my or Kaggle.
 

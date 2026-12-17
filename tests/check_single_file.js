@@ -26,7 +26,10 @@ check(!/DEFAULT_WEIGHTS|WDM_FALLBACK|DAILY_COST\s*=\s*4\b/.test(html + repoModel
 // 2. One source for each model: TRAINED_W equals model-lgbm.json (v2.2.0), TRAINED_LR equals model-weights.json.
 const line = html.split('\n').find(l => l.startsWith('const TRAINED_W='));
 const embedded = line ? JSON.parse(line.slice('const TRAINED_W='.length).replace(/;\s*$/, '')) : null;
-check(JSON.stringify(embedded) === JSON.stringify(repoWeights), 'embedded TRAINED_W equals model-lgbm.json (sha256 ' + sha(JSON.stringify(repoWeights)).slice(0, 12) + ')');
+// The trees are stored with short keys; expand them the same way the app does and compare value for value.
+const xT = n => 'w' in n ? { leaf_value: n.w } : { feature: n.f, threshold: n.t, decision_type: '<=', default_left: n.d, missing_type: 'None', internal_value: n.v, left_child: xT(n.l), right_child: xT(n.r) };
+const expandW = w => w && Array.isArray(w.trees) && w.trees[0] && 'f' in w.trees[0] ? Object.assign({}, w, { trees: w.trees.map(xT) }) : w;
+check(JSON.stringify(expandW(embedded)) === JSON.stringify(repoWeights), 'embedded TRAINED_W (short keys, expanded) equals model-lgbm.json (sha256 ' + sha(JSON.stringify(repoWeights)).slice(0, 12) + ')');
 check(!/const TRAINED_W0=/.test(html) && repoW0.model_version === '2.0.1', 'LightGBM v2.0.1 stays in the repo (model-lgbm-v2.0.1.json) but is no longer embedded in index.html');
 check(repoWeights.model_version === '2.2.0' && repoWeights.calibration.method === 'none' && repoWeights.features.some(f => f.name === 'RescuerPetCount'), 'model-lgbm.json is v2.2.0, calibration none, with RescuerPetCount');
 const lineLR = html.split('\n').find(l => l.startsWith('const TRAINED_LR='));

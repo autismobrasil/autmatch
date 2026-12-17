@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.13 (2026-12-17)
+
+Fixes from the Antigravity review of 2.5.11.
+
+- The embedded LightGBM 2.2.0 model uses short keys for its trees, so index.html is about 300 KB smaller. The app expands it back to the exact model-lgbm.json, and a test checks every value.
+- "Skip to main content" link for keyboard and screen reader users.
+- The chat and the judge guide say plainly that the core AI is the LightGBM model and the chat's smart answers are an optional extra.
+- README notes that model 2.3 was tested and not adopted.
+
 ## 2.5.12 (2026-12-17)
 
 Second AI review and phone fixes.
