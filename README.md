@@ -16,6 +16,10 @@ A small AI model runs inside the browser. It estimates each pet's chance of wait
 
 AutMatch is an independent entry. It is not made by, endorsed by or affiliated with PetFinder.my or Kaggle.
 
+## Layout
+
+On a phone the app has five tabs: **Home**, **Match**, **Videos**, **Adopt** and **Profile**. Home opens first, with long-stay pets to sponsor and then the demo feed. Shelters, Learn, Communities and Club are in the menu inside Profile; on a computer they are in the side bar. Settings › Display › Theme switches between Light, Dark and Automatic.
+
 ## What is in this repository
 
 | File | What it is |
@@ -125,7 +129,7 @@ Round amounts are shown without cents; only amounts under 1 show decimals. Plans
 
 ## For shelters (demo)
 
-Open "For shelters" from Sponsor or from the judges panel. It has three tabs. Everything there is a demonstration with fictional pets: nothing is saved on a server or posted anywhere.
+Open "For shelters" from the Sponsor list (Home › See all) or from the judges panel. It has three tabs. Everything there is a demonstration with fictional pets: nothing is saved on a server or posted anywhere.
 
 - **Test a new pet.** Type a listing with the 16 fields the model reads, including how many pets the shelter has listed. Each field must be a whole number in its range, or the app says which field is wrong. The app shows the chance of a 100+ day wait, the risk level, 3 reasons in plain words, the expected days in care and the care-fund goal, using the same `predictLongStay` and `explain` as the rest of the app.
   - **Goal range:** the goal is also shown with a long wait of 100 and 150 days, read from `wait_days_sensitivity` in `model-lgbm.json`, next to the central value of 120 days.
@@ -158,7 +162,7 @@ A round button at the bottom right opens a chat. People can ask which pet could 
 
 ## Shelters tab and gifts to one item
 
-The Shelters tab lists the 4 sample partner shelters, with a filter by city (Kuala Lumpur, Petaling Jaya, Shah Alam). The shelter names are made up. A shelter page shows its pets, most at risk of a long wait first, and how many pets the shelter has listed (sample numbers). The model reads that count: in past data, pets from shelters with few listings waited longer, so the app shows them first.
+The Shelters screen (in the Profile menu on a phone, in the side bar on a computer) lists the 4 sample partner shelters, with a filter by city (Kuala Lumpur, Petaling Jaya, Shah Alam). The shelter names are made up. A shelter page shows its pets, most at risk of a long wait first, and how many pets the shelter has listed (sample numbers). The model reads that count: in past data, pets from shelters with few listings waited longer, so the app shows them first.
 
 Each pet's care fund goal still comes from the model (estimated days in care × the sample daily cost). The app splits that goal into items: a vet check-up, then vaccines, deworming and neutering when the pet's listing says they are not done, and food and daily care for the rest. The item costs are samples. A person can give to one item. After card fees, the shelter share (example ~70%) goes to that item, and anything above its cost goes to the pet's food and daily care. Payments are simulated.
 

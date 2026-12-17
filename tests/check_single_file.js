@@ -134,7 +134,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   // 5c. Profile cover: text sits below the cover; the cover can be changed and is kept on this device.
   click(w, [...d.querySelectorAll('nav [role=tab]')].find(t => /Profile/.test(t.textContent)));
   const me = d.querySelector('#v-me');
-  check(me.querySelector('.pf > .pfx h1') && !me.querySelector('.cover h1, .cover .mut'), 'profile: name and details are in the block below the cover, not on it');
+  check(me.querySelector('.pfid h1') && !me.querySelector('.cover h1, .cover .mut'), 'profile: name and details are in the block below the cover, not on it');
   const cb = me.querySelector('.covbtn');
   check(cb && cb.textContent.trim() === 'Change cover' && cb.tagName === 'BUTTON', 'profile: a labelled "Change cover" button');
   click(w, cb);

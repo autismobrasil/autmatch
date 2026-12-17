@@ -122,31 +122,34 @@ async function run(lang) {
   d.querySelector('#qR [data-gopost]').click(); await wait(20);
   check(d.querySelector('#sheet').hidden && !d.querySelector('#v-feed').hidden && !!d.querySelector('#v-feed .post.flash'), `${lang}: a post result opens the feed at that post`);
 
-  // 2g. Communities has its own tab on desktop; on a phone it sits in "More".
-  const tc = d.querySelector('nav #t-com'), tm = d.querySelector('nav #t-more');
-  check(!!tc && tc.textContent.trim() === W.com && !!tm && tm.textContent.trim() === W.more, `${lang}: the menu has "${W.com}" and, on phones, "${W.more}"`);
-  check(/#t-learn,#t-com,#t-club,#t-shelters\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club,html:where\(:not\(\.asphone\)\) #t-shelters\{display:flex\}\n html:where\(:not\(\.asphone\)\) #t-more\{display:none\}/.test(css),
-    `${lang}: Learn and Communities show in the side menu on wide screens, and in More on phones`);
+  // 2g. Communities has its own tab on desktop; on a phone it sits in the menu inside Profile (2.6.0).
+  const tc = d.querySelector('nav #t-com'), tme = d.querySelector('nav #t-me');
+  const openMenu = async () => { ev("show('v-me')", 'me'); await wait(30); d.querySelector('#v-me [data-memenu]').click(); await wait(20); };
+  const phoneTabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id).filter(id => !['t-learn', 't-com', 't-club', 't-shelters'].includes(id));
+  check(!!tc && tc.textContent.trim() === W.com && !d.querySelector('nav #t-more'), `${lang}: the side menu has "${W.com}" and there is no More tab`);
+  check(phoneTabs.join() === 't-home,t-match,t-reels,t-adopt,t-me', `${lang}: the phone bar has 5 tabs: Home, Match, Videos, Adopt, Profile (${phoneTabs.join()})`);
+  check(/#t-learn,#t-com,#t-club,#t-shelters\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club,html:where\(:not\(\.asphone\)\) #t-shelters\{display:flex\}/.test(css),
+    `${lang}: Learn and Communities show in the side menu on wide screens, and in the Profile menu on phones`);
   tc.click(); await wait(20);
   check(!d.querySelector('#v-com').hidden && tc.getAttribute('aria-selected') === 'true' && !d.querySelector('#v-com .seg[aria-label="Learn"]'), `${lang}: the Communities tab opens communities on its own`);
-  tm.click(); await wait(20);
-  check(!!d.querySelector('#sheetIn [data-go="v-com"]') && !!d.querySelector('#sheetIn [data-go="v-courses"]'), `${lang}: More lists Communities and Learn`);
-  check(!!d.querySelector('#sheetIn [data-go="v-shelters"]') && d.querySelector('#sheetIn .srow').dataset.go === 'v-shelters', `${lang}: on the phone, Shelters moved into More, so the bottom bar has 6 items`);
+  await openMenu();
+  check(!!d.querySelector('#sheetIn [data-go="v-com"]') && !!d.querySelector('#sheetIn [data-go="v-courses"]'), `${lang}: the Profile menu lists Communities and Learn`);
+  check(!!d.querySelector('#sheetIn [data-go="v-shelters"]') && d.querySelector('#sheetIn .srow').dataset.go === 'v-shelters', `${lang}: Shelters comes first in the Profile menu`);
   d.querySelector('#sheetIn [data-go="v-courses"]').click(); await wait(20);
-  check(!d.querySelector('#v-courses').hidden && tm.getAttribute('aria-selected') === 'true', `${lang}: More shows as selected while in Learn`);
+  check(!d.querySelector('#v-courses').hidden && d.querySelector('#sheet').hidden && tme.getAttribute('aria-selected') === 'true', `${lang}: Profile shows as selected while in Learn`);
   ev("show('v-sponsor')", 'home');
 
-  // 2h. Club: its own tab before Profile on wide screens and in More on phones, with points, levels, badges and coupons.
+  // 2h. Club: its own tab before Profile on wide screens and in the Profile menu on phones, with points, levels, badges and coupons.
   const tabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id);
   check(tabs.indexOf('t-club') === tabs.indexOf('t-com') + 1 && tabs.indexOf('t-club') < tabs.indexOf('t-me'), `${lang}: Club sits after Communities and before Profile`);
   const tcl = d.querySelector('nav #t-club');
   check(!!tcl && tcl.textContent.trim() === W.club, `${lang}: the menu item reads "${W.club}"`);
-  tm.click(); await wait(20);
+  await openMenu();
   const mc = d.querySelector('#sheetIn [data-go="v-club"]');
-  check(!!mc, `${lang}: More lists the Club`);
+  check(!!mc, `${lang}: the Profile menu lists the Club`);
   mc.click(); await wait(30);
   const vc = d.querySelector('#v-club');
-  check(!vc.hidden && d.querySelector('#sheet').hidden && tm.getAttribute('aria-selected') === 'true', `${lang}: More opens the Club and shows as selected`);
+  check(!vc.hidden && d.querySelector('#sheet').hidden && tme.getAttribute('aria-selected') === 'true', `${lang}: the Profile menu opens the Club, and Profile shows as selected`);
   check(vc.textContent.includes(W.earn) && !!vc.querySelector('.meter') && vc.querySelectorAll('.clbad .chip').length === 4 && !!vc.querySelector('[data-coupon]') && !!vc.querySelector('[data-redeempts]'), `${lang}: the Club shows points, levels, badges, coupons and redeem`);
   check(!d.querySelector('#v-me .seg [data-mev="club"]'), `${lang}: the Club is no longer hidden inside Profile`);
   vc.querySelector('[data-setgo="shield"]').click(); await wait(30);
@@ -341,7 +344,30 @@ async function run(lang) {
   ev("show('v-com')", 'away'); await wait(40);
   if (brand) brand.click();
   await wait(60);
-  check(d.querySelector('#t-sponsor').getAttribute('aria-selected') === 'true', `${lang}: clicking the logo opens the first tab`);
+  check(d.querySelector('#t-home').getAttribute('aria-selected') === 'true' && !d.querySelector('#v-feed').hidden, `${lang}: clicking the logo opens Home`);
+  check(/header \.brand\{position:absolute!important;left:50%/.test(css), `${lang}: the logo sits in the middle of the top bar on a phone`);
+
+  // 6b. 2.6.0: Home first, profile buttons and bio, and the theme setting.
+  ev("show('v-feed')", 'home'); await wait(30);
+  const hf = d.querySelector('#v-feed');
+  check(hf.firstElementChild && !!hf.querySelector('.hsp') && hf.querySelectorAll('.hspc').length === 6 && !!hf.querySelector('.hsp [data-go="v-sponsor"]'), `${lang}: Home starts with 6 pets to sponsor and a See all button`);
+  check(hf.querySelectorAll('.htabs [role=tab], .htabs button').length === 3, `${lang}: Home has For you, Following and Near me`);
+  check([...hf.querySelectorAll('.post')].every(p => !!p.querySelector('.pa2')) && !!hf.querySelector('.post .pdon'), `${lang}: post cards have one action row with a small Donate`);
+  ev("show('v-me')", 'me'); await wait(30);
+  const meV = d.querySelector('#v-me');
+  check(!!meV.querySelector('.pf2 .pfst') && !!meV.querySelector('.pfb3 [data-editme]') && !!meV.querySelector('.pfb3 [data-shareme]') && !!meV.querySelector('.pfb3 [data-memenu]') && meV.querySelectorAll('.ptabs [data-mev]').length === 3, `${lang}: profile has the numbers beside the photo, Edit, Share, the menu and 3 icon tabs`);
+  check([...meV.querySelectorAll('.ptabs [data-mev]')].every(b => b.getAttribute('aria-label')), `${lang}: icon-only profile tabs have labels`);
+  ev("S.setPage='account';show('v-set');renderSet()", 'account'); await wait(30);
+  const bioF = d.querySelector('#accB');
+  check(!!bioF && bioF.maxLength === 90, `${lang}: Account center has a bio field (90 characters)`);
+  ev("S.setPage='theme';show('v-set');renderSet()", 'theme'); await wait(30);
+  const radios = [...d.querySelectorAll('#v-set input[name="theme"]')];
+  check(radios.map(r => r.value).join() === 'light,dark,auto' && radios[0].checked, `${lang}: Theme offers Light, Dark and Automatic, Light by default`);
+  radios[1].checked = true; radios[1].dispatchEvent(new w.Event('change', { bubbles: true })); await wait(30);
+  check(d.documentElement.classList.contains('dark') && w.localStorage.getItem('autmatch.theme') === 'dark', `${lang}: Dark turns on dark mode and is saved on this device`);
+  check(/:root\.dark\{color-scheme:dark;--bg:/.test(css), `${lang}: dark mode uses CSS colour variables`);
+  ev("setTheme('light')", 'light'); await wait(20);
+  check(!d.documentElement.classList.contains('dark'), `${lang}: Light turns dark mode off`);
   const lab = brand && brand.getAttribute('aria-label');
   check(lang === 'en' ? lab === 'Home screen' : lab && lab !== 'Home screen', `${lang}: the logo has a translated label (${lab})`);
 

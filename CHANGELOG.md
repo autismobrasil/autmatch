@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.6.0 (2026-12-17)
+
+New layout, closer to the social apps people already use.
+
+- Five tabs on a phone: Home, Match, Videos, Adopt, Profile. Shelters, Learn, Communities and Club move to a menu inside Profile (on a computer they stay in the side bar).
+- The app opens on Home: long-stay pets to sponsor come first, then stories and the demo feed with For you, Following and Near me. See all opens the full Sponsor list.
+- Shorter post cards: name, badge and time on one line, the text above the photo, and one row with like, comment, share, save and a small Donate.
+- New profile: photo and the four numbers side by side, a short bio, Edit profile and Share profile buttons, and tabs with icons. Saved pets show as a grid.
+- The logo sits in the middle of the top bar on a phone.
+- Dark mode: Settings › Display › Theme, with Light, Dark and Automatic (follows the phone). Light is the default. The choice is saved on the device, and Reset demo clears it.
+
 ## 2.5.13 (2026-12-17)
 
 Fixes from the Antigravity review of 2.5.11.
