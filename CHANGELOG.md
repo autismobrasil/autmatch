@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2.6.1 (2026-12-17)
+- Plan cards and the donation split show RM on top and the approximate US$ amount below; the reference-rate line is on both plan screens.
 
 Fixes from the third round of reviews (Antigravity, Gemini, GPT, Muse and Claude) of 2.6.0.
 
