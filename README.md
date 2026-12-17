@@ -60,7 +60,7 @@ The training data (`train.csv`) is **not** in this repository. The app never use
 
 Download the repository and open `index.html` in any modern browser. No server, build step or install is needed.
 
-**For judges:** tap **Judge mode** at the top of the first screen. It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with a short list of what to try: AI match, model card and Adopt. Every welcome screen also has **Skip**, and the sign-in screen starts with **Continue as guest**. On the plans screen you can switch to the free Visitor plan to see the locks, then back.
+**For judges:** on the first screen, under **Next**, tap **Judge mode** (a bordered button with the line "Evaluation demo · No subscription or payment"; it is also under **Continue as guest** on the sign-in screen). It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with 4 things to try in order: AI match, Why this pet?, model card and Adopt. Every welcome screen also has **Skip**. On the plans screen you can switch to the free Visitor plan to see the locks, then back; in the demo this only unlocks features, with no subscription, card or payment.
 
 To serve it locally instead:
 
@@ -90,12 +90,14 @@ Model version 2.2.0. Every number below comes from `model-lgbm.json` and `autmat
 - **Task:** will a pet wait more than 100 days (PetFinder `AdoptionSpeed` = 4)? About 28 in 100 listings did.
 - **Data:** `petfinder-adoption-prediction/train/train.csv`, 14,993 listings from 5,595 shelters, from the Kaggle competition `petfinder-ai-fur-good` (the notebook's only data source). No scraping. The training data is not in this repository. Data terms: [official competition rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), Section 4 (4.a, 4.b): the competition data is used only for non-commercial purposes (this competition) and is not redistributed. Demo pets are fictional with AI-generated photos, and the public model file keeps only the tree parameters.
 - **Model:** LightGBM, 200 small decision trees (up to 15 leaves each), on 16 inputs: 15 from the listing (age capped at 48 months, photo and video counts, quantity, fee, description length, mixed or domestic breed, type, gender, size, fur length, vaccinated, dewormed, sterilized, health) and the shelter's listing volume (`RescuerPetCount`: how many pets the shelter has listed, counting this one, capped at 1 to 100). "Mixed or domestic breed" is 1 when `Breed1` is 307 (mixed-breed dog), 265 or 266 (domestic cats). `RescuerID` is used only to count each shelter's listings; names, description text, photos and sentiment files are not used. The trees run in the browser (`aiModel.js`).
+- **Two separate parts:** the match % on a pet (how well it fits your home) is a rule-based compatibility score in `aiModel.js` that also learns from your likes and passes; it is not trained on PetFinder data and is not the LightGBM model. LightGBM only estimates the chance of a 100+ day wait. The Match order combines both.
+- **Backup model:** if the LightGBM file cannot be read, the app switches to the logistic regression model and says so in a yellow "Backup model in use" bar on Home, Match and Sponsor and at the top of the model card. It never switches silently.
 - **Calibration:** none. The probability is the sigmoid of the trees' sum. In grouped cross-validation this had the lowest calibration error (0.026, against 0.031 with Platt scaling and 0.032 with isotonic regression).
-- **Split:** by shelter (`RescuerID`). 80% for training with 5-fold cross-validation, also grouped by shelter, and 20% held out for the final test: 2,529 pets from shelters the model never saw. Random seed 42. This is closer to a new shelter joining AutMatch than a random split.
+- **Split:** by rescuer group (`RescuerID`, the account that listed the pets; most are shelters or rescuers, but it is not a verified shelter ID). 80% for training with 5-fold cross-validation, also grouped by `RescuerID`, and 20% held out for the final test: 2,529 pets from 1,119 rescuer groups the model never saw (0 overlap). Random seed 42. This is closer to a new shelter joining AutMatch than a random split.
 
-### Results (split by shelter, main numbers)
+### Results (split by rescuer group, main numbers)
 
-| Metric | 20% held-out test (2,529 pets, new shelters) | 5-fold CV on the training part (mean ± spread) | Always guess the average |
+| Metric | 20% held-out test (2,529 pets, new rescuer groups) | 5-fold CV on the training part (mean ± spread) | Always guess the average |
 | --- | --- | --- | --- |
 | AUC | 0.768 | 0.761 ± 0.019 | 0.5 |
 | Log loss | 0.497 | 0.504 ± 0.038 | 0.592 |
@@ -108,7 +110,7 @@ Model version 2.2.0. Every number below comes from `model-lgbm.json` and `autmat
 
 Model 2.2.0 is frozen. Before the last round of tests we fixed a rule: a variant replaces 2.2.0 only if (a) its grouped CV AUC is better by more than the spread between folds, or with a 95% CI fully above zero, (b) no subgroup drops by more than 0.01, (c) the browser JSON stays at or under 220 KB, and (d) Brier score and ECE are equal or better. The choice is made on CV only. The 5 grouped folds are bit-for-bit the same in v2.2, v2.4 and v2.5. 95% CIs use a bootstrap over rescuers (`RescuerID`, B = 2,000).
 
-| Variant | CV AUC (80%) | Test AUC (20%, new shelters) | Decision |
+| Variant | CV AUC (80%) | Test AUC (20%, new rescuer groups) | Decision |
 | --- | --- | --- | --- |
 | **v2.2.0 (used in the app)** | **0.7606 ± 0.0190** | **0.7681 [0.7384, 0.7953]** | Kept. Brier 0.1638, ECE 0.0319 on the test; about 197 KB. |
 | v2.1, photo features | | +0.003 over the base | Rejected: small gain, much heavier app. |

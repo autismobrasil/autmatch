@@ -6,8 +6,10 @@
 - The demo starts on the top plan (Guardian, RM 84) so every feature is open without subscribing. A small "Demo: full plan unlocked · no payment" notice shows on Home, Match and Sponsor, next to the plan on the profile and at the top of the plans screen. The plans screen is unchanged and no payment is ever asked.
 - Profile plan card: the plan name and the monthly shelter line wrap instead of being cut at larger text sizes.
 - The third welcome slide is translated again in Portuguese and Malay.
-- New "Judge mode" button at the top of every welcome screen, next to Skip: it skips the welcome, signs in as a guest judge with the full plan (simulated) and opens Home with the For judges panel, which now starts with 3 things to try (AI match, model card, Adopt). The normal way in stays the same.
-- On the plans screen, judges can switch to the free Visitor plan to see the locks work, then switch back to Guardian. The trial summary now shows "RM 0" with no cents.
+- New "Judge mode" button on the first screen, a bordered button under Next (and under "Continue as guest" on the sign-in screen), with the line "Evaluation demo · No subscription or payment". It skips the welcome, signs in as a guest judge with the full plan (simulated) and opens Home with the For judges panel, which starts with 4 things to try in order: AI match, Why this pet?, model card, Adopt. The normal way in stays the same.
+- On the plans screen, judges can switch to the free Visitor plan to see the locks work, then switch back. In the demo, switching shows "Switch plan (demo)" with the price after launch and a note that no subscription is created and nothing is charged, instead of a free trial and a subscription receipt. Outside the demo the trial summary shows "RM 0" with no cents.
+- If LightGBM 2.2.0 cannot load, a yellow "Backup model in use" bar shows on Home, Match, Sponsor and the model card. It never falls back silently.
+- Model card: says that the match % (rules and your likes) and the long-wait risk (LightGBM) are separate parts. The test split is described as rescuer groups (`RescuerID`, 1,119 in the test), not as verified shelters, in the app and the README.
 
 ## 2.6.4 (2026-12-17)
 - Text size is back in Settings > Accessibility: A- and A+ buttons set 90%, 100%, 110% or 120%. The choice is saved on the device and applies to the whole app in English, Portuguese and Malay.

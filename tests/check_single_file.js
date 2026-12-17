@@ -204,8 +204,9 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     const fi = r.w.AutMatchAI.info();
     const pr = r.w.AutMatchAI.predictLongStay(lrCases[0].pet);
     check(!r.d.querySelector('.mfail') && fi.model === 'logistic regression' && fi.loadedFrom === 'embedded TRAINED_LR' && Math.abs(pr - lrCases[0].expected_probability) < 1e-6, what + ': falls back to the logistic regression with its own numbers');
+    check(!!r.d.querySelector('#v-feed .fbbar, #v-ai .fbbar'), what + ': a "Backup model in use" bar shows in the app, never silently');
     const mcb = r.d.createElement('button'); mcb.dataset.mcard = ''; r.d.body.appendChild(mcb); click(r.w, mcb);
-    check(/The LightGBM model could not load/.test(r.d.querySelector('#sheetIn').textContent), what + ': model card says the fallback is in use');
+    check(/Backup model in use: LightGBM 2\.2\.0 did not load/.test(r.d.querySelector('#sheetIn').textContent), what + ': model card says the fallback is in use');
     await new Promise(res => setTimeout(res, 30)); r.w.close();
   }
   // Neither model usable: error banner.
