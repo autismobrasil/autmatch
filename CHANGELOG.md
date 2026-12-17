@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.6.4 (2026-12-17)
+- Text size is back in Settings > Accessibility: A- and A+ buttons set 90%, 100%, 110% or 120%. The choice is saved on the device and applies to the whole app in English, Portuguese and Malay.
+
 ## 2.6.3 (2026-12-17)
 - Approximate US$ amounts (≈) now come from the RM shown, so RM 27 reads ≈ US$ 6.
 - Donation card says the shares are of what is left after card fees (about 7%).

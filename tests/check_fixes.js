@@ -233,6 +233,21 @@ async function run(lang) {
   check(!!shs.querySelector('.regd .vbad') && shs.querySelectorAll('.rstp li.dn').length === 3 && !!shs.querySelector('[data-tpv="panel"]'), `${lang}: Approve shows the Verified badge and the shelter tools`);
   ev("S.shApp=null;saveShApp();close()", 'close reg');
   check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('.shpr') && c.lastElementChild.lastElementChild.matches('button.dsm[data-don]')), `${lang}: shelter cards use RM bold over US$, with a small Donate beside the progress bar`);
+  // text size: A- and A+ in Settings > Accessibility, saved and applied app-wide
+  {
+    ev("S.setPage='a11y';show('v-set')",'ts open'); await wait(20);
+    const vs = d.querySelector('#v-set'), up = vs.querySelector('[data-ts="1"]'), dn = vs.querySelector('[data-ts="-1"]');
+    check(!!up && !!dn && up.textContent.trim() === 'A+' && dn.textContent.trim() === 'A-' && vs.querySelector('#tsOut').textContent.trim() === '100%', `${lang}: Accessibility shows A- and A+ with the size at 100%`);
+    up.click(); await wait(20); up && d.querySelector('#v-set [data-ts="1"]').click(); await wait(20);
+    const saved = JSON.parse(w.localStorage.getItem(ev('A11Y_KEY','tskey')) || '{}');
+    check(d.documentElement.classList.contains('ts3') && d.querySelector('#tsOut').textContent.trim() === '120%' && d.querySelector('#v-set [data-ts="1"]').disabled && saved.ts === 3, `${lang}: A+ grows the text to 120%, stops there and is saved`);
+    ev("document.documentElement.classList.remove('ts3');a11yApply()",'ts reload');
+    check(d.documentElement.classList.contains('ts3'), `${lang}: the saved text size comes back on the next visit`);
+    for (let k = 0; k < 4; k++) { const b = d.querySelector('#v-set [data-ts="-1"]'); if (b && !b.disabled) { b.click(); await wait(20); } }
+    check(d.documentElement.classList.contains('ts0') && d.querySelector('#tsOut').textContent.trim() === '90%', `${lang}: A- goes down to 90%`);
+    d.querySelector('#v-set [data-ts="1"]').click(); await wait(20);
+    check(!/ts[0-3]/.test(d.documentElement.className) && JSON.parse(w.localStorage.getItem(ev('A11Y_KEY','tskey2'))).ts === 1, `${lang}: back to 100% clears the size class`);
+  }
   // round amounts have no decimals; the badge opens a note
   check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,104 of RM 21,000') && ev("moneyOf(1.5,5.2)","m2").includes('≈ US$ 1 of US$ 5'), `${lang}: round amounts show no decimals`);
   {
