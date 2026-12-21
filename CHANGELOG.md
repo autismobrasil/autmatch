@@ -1,5 +1,43 @@
 # Changelog
 
+## 2.6.7 (2026-12-21)
+
+The model does not change: LightGBM 2.2.0, same file, same scores.
+
+**Money and donations**
+- The parts of a gift always add up to the gift, in RM and in US$, with the same names and the same order on the review, the receipt and the Shelters page.
+- RM is in bold on top and US$ smaller below on every amount, including the gift buttons for one item. "US$" never splits from its number.
+- Sheets open at the top. The receipt is centred, the shelter goal is a progress bar, and "Turn 100 points into a gift" works.
+
+**Match and AI**
+- Pass, Donate and Like show without scrolling, with the same spacing. The wait risk is a small pill with a word (high, medium, low) and the average next to it, and one line explains each number.
+- Long-stay pets are sorted from the highest risk to the lowest.
+- "Score this pet" and "Score many" scroll to the result. Results are cards, with no side scrolling.
+- The photo note is a small "AI" mark in the corner. Tap it to read the full text.
+
+**Feed, videos and courses**
+- Back from a video, also the phone's own Back button, returns to where the person was.
+- Likes work on posts inside a profile, saved posts show in the Saved tab, and pet owners have a Follow button.
+- Course videos start only when the person asks, with Play and Skip.
+- Tapping the logo on Home goes back to the top. Hashtags are small pills. The four adopted pets have their own photos.
+
+**Screens**
+- The app fits the visible part of the phone, with no outer scrolling. Landscape uses the full width, and the phone frame on a computer uses the full height.
+- The chat button no longer covers controls. Notices show at the top and cover nothing. Text at 120% does not break the layout.
+- The welcome explains the care fund, has the language choice on its first slide and fits without scrolling.
+- Accessibility opens as a full page and Back returns to where the person was. Sign out closes the open sheet.
+- Tables are cards on small screens. Notes and running text are aligned to the left and are not cut with an ellipsis.
+- The chat guide has 4 fixed topics (donate, breeds, who waits longest, which pet fits me).
+- The 4 fictional shelters have their own AI-made logos.
+- Better contrast in dark mode, and Portuguese and Malay texts that were still in English.
+
+**Repository and safety**
+- jsPDF, qrcode-generator and WebLLM are fixed copies in `vendor/`, checked with integrity hashes. The app loads nothing from a CDN.
+- Communities saved on the device are checked before they are shown.
+- New: `SECURITY.md`, checks on GitHub on every push, and a browser check at 360 px in 3 languages.
+- Files are in folders: `model/`, `docs/`, `data/`, `photos/`, `brand/`, `vendor/`, `tests/`. `index.html` stays at the root.
+- New link preview, README with the video and a short part for judges, and `docs/IMAGES.md` with the origin of the 24 AI images.
+
 ## 2.6.6 (2026-12-17), code freeze
 - Match card: one short note under the card keeps the two numbers apart. Match % = fit with your home (your answers and likes). Wait risk = LightGBM v2.2.0: need for support, never a pet's worth. In English, Portuguese and Malay.
 - "How the AI decides", the model card and "Data and privacy" now link to each other with buttons, so each page leads to the other two. No new screen.
