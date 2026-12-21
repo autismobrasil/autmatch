@@ -1,13 +1,15 @@
 {
   "name": "autmatch",
-  "version": "2.6.5",
+  "version": "2.6.7",
   "private": true,
   "description": "AutMatch prototype for the PetFinder.my AI Fur Good competition",
   "license": "MIT",
   "scripts": {
-    "test": "node tests/check_trees.js && node tests/check_model.js && node tests/check_compute.js && node tests/check_single_file.js && node tests/check_chat.js && node tests/check_shelters.js && node tests/check_ms.js && node tests/check_rpc.js && node tests/check_explain.js && node tests/check_fixes.js"
+    "test": "node tests/check_trees.js && node tests/check_model.js && node tests/check_compute.js && node tests/check_single_file.js && node tests/check_chat.js && node tests/check_shelters.js && node tests/check_ms.js && node tests/check_rpc.js && node tests/check_explain.js && node tests/check_fixes.js",
+    "test:browser": "node tests/browser.js"
   },
   "devDependencies": {
-    "jsdom": "^24.0.0"
+    "jsdom": "^24.0.0",
+    "playwright-core": "1.63.0"
   }
 }
