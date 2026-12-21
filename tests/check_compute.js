@@ -2,7 +2,7 @@
 // compute 'equals', compute 'in' (list of values), clip, and an unknown compute.
 'use strict';
 const assert = require('assert');
-const AI = require('../aiModel.js');
+const AI = require('../model/aiModel.js');
 const base = {
   schema: 'autmatch.longstay.v1',
   intercept: 0,

@@ -5,7 +5,7 @@
 // which compares model-lgbm.json with the notebook's expected probabilities in data/.
 // Run from the repository root: node tests/check_trees.js
 const path = require('path');
-const AI = require(path.join(__dirname, '..', 'aiModel.js'));
+const AI = require(path.join(__dirname, '..', 'model', 'aiModel.js'));
 
 let failed = 0, maxDiff = 0, n = 0;
 const ok = (cond, what) => { if (!cond) { failed++; console.log('FAIL ' + what); } };
@@ -108,7 +108,7 @@ bad.forEach(([name, edit, re]) => {
 });
 
 // The logistic regression file (v1) still loads as the documented baseline.
-const v1 = require(path.join(__dirname, '..', 'model-weights.json'));
+const v1 = require(path.join(__dirname, '..', 'model', 'model-weights.json'));
 AI.useWeights(clone(v1), 'v1 baseline');
 ok(AI.info().model === 'logistic regression', 'model-weights.json (v1, logistic regression) still loads');
 

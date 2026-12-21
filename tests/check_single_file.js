@@ -7,10 +7,10 @@ const { JSDOM } = require('jsdom');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const repoModel = fs.readFileSync(path.join(root, 'aiModel.js'), 'utf8');
-const repoWeights = JSON.parse(fs.readFileSync(path.join(root, 'model-lgbm.json'), 'utf8'));
-const repoLR = JSON.parse(fs.readFileSync(path.join(root, 'model-weights.json'), 'utf8'));
-const repoW0 = JSON.parse(fs.readFileSync(path.join(root, 'model-lgbm-v2.0.1.json'), 'utf8'));
+const repoModel = fs.readFileSync(path.join(root, 'model', 'aiModel.js'), 'utf8');
+const repoWeights = JSON.parse(fs.readFileSync(path.join(root, 'model', 'model-lgbm.json'), 'utf8'));
+const repoLR = JSON.parse(fs.readFileSync(path.join(root, 'model', 'model-weights.json'), 'utf8'));
+const repoW0 = JSON.parse(fs.readFileSync(path.join(root, 'model', 'model-lgbm-v2.0.1.json'), 'utf8'));
 const cases = JSON.parse(fs.readFileSync(path.join(root, 'data', 'test_pets.json'), 'utf8'));
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 let failed = 0;

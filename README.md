@@ -6,16 +6,23 @@
 
 The name: "Aut" because AutMatch was made by an autistic creator, and "Match" for the moment a pet and a family find each other. The infinity symbol in the paw is the neurodiversity symbol.
 
-> **Code freeze:** version 2.6.6 is the final contest build. The app code is frozen, and the model is frozen at LightGBM v2.2.0. Only fixes for broken features would change it.
+## For judges, in 5 lines
+
+1. **Problem:** about 28 in 100 PetFinder.my listings waited more than 100 days for a home, and those pets get the least attention.
+2. **AI:** a small LightGBM model (16 inputs, AUC 0.768 on rescuer groups it never saw) runs inside the browser and estimates each pet's chance of a long wait, with the reasons in plain words.
+3. **Fundraising:** the higher the chance, the more visibility the pet gets and the larger its care fund. People give in Malaysian ringgit and see where every part goes.
+4. **Try it (2 minutes):** open the [live prototype](https://autismobrasil.github.io/autmatch/) and tap **Quick tour for judges**. No account, no card, nothing to install.
+5. **Check it:** [demo video](https://youtu.be/KRrxsvqfUKc), [training notebook](https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22), and `npm test` in this repository.
 
 AutMatch is a prototype app for the Kaggle **PetFinder.my "AI Fur Good"** contest. It helps animal shelters raise money and find homes for the pets most likely to wait a long time.
 
 A small AI model runs inside the browser. It estimates each pet's chance of waiting more than 100 days for adoption, and AutMatch uses that estimate to give long-wait pets more visibility and a larger care-fund goal.
 
-> **Demo only.** All pets, shelters and people in the app are fictional. Pet photos are AI-generated images. Donations, plans and payments are simulated, and no real money moves. The sign-in is simulated too: no Google or other account is used.
+> **Demo only.** All pets, shelters and people in the app are fictional. Pet photos and shelter logos are AI-generated images (see [`docs/IMAGES.md`](docs/IMAGES.md)). Donations, plans and payments are simulated, and no real money moves. The sign-in is simulated too: no Google or other account is used.
 
 ## Links
 
+- Demo video: https://youtu.be/KRrxsvqfUKc
 - Live prototype: https://autismobrasil.github.io/autmatch/ (add `?w=360` to preview it at phone width on a computer)
 - Mirror of the same file: https://claude.ai/artifact/8iXnCeKiRQh5mkyCWvTT72
 - Kaggle notebook (model 2.2.0 training): https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22
@@ -30,37 +37,48 @@ On a phone the app has five tabs: **Home**, **Match**, **Videos**, **Adopt** and
 
 ## What is in this repository
 
+```
+index.html        the whole app: HTML, CSS and JavaScript in one file
+model/            the AI module and the model files
+data/             fictional demo pets and test cases, no real listings
+docs/             notebook reports and the origin of every image
+photos/           AI-generated pet photos and shelter logos
+brand/            AutMatch logo, icon and link preview image
+vendor/           the 3 open-source libraries, with their licences
+tests/            automatic checks
+.github/          runs the checks on every push
+```
+
 | File | What it is |
 | --- | --- |
-| `index.html` | The whole app in one file (HTML, CSS, JS). `aiModel.js`, the trained weights (LightGBM 2.2.0 and the logistic regression fallback), the QR code library (qrcode-generator 1.4.4, MIT) and the 12 small pet photos are embedded. Only the PDF certificate needs the internet (jsPDF from a CDN); without it, the app offers to print the certificate instead. |
-| `aiModel.js` | The AI module: reads the LightGBM trees (or the earlier logistic regression) for the long-wait risk, a rule-based compatibility score, and explanations. No dependencies. |
-| `model-lgbm.json` | The model the app uses: LightGBM, 200 small decision trees on 16 inputs (the 15 listing inputs plus the shelter's listing volume), with its metrics, exported by the Kaggle notebook (schema `autmatch.longstay.v2`, model version 2.2.0, no calibration step). The app copy adds a few fields from 2.0.1 that the app reads (the data source, the baseline and the money example); `app_copy_note` in the file lists them. |
-| `model-lgbm-v2.0.1.json` | The earlier LightGBM model (15 inputs, model version 2.0.1). Kept in the repository as a reference and checked by the tests. It is **not** embedded in `index.html`, so the app never uses it. |
-| `model-weights.json` | The earlier logistic regression (schema `autmatch.longstay.v1`, model version 1.1.0). Embedded in `index.html` as the only fallback: the app uses it only if LightGBM 2.2.0 cannot be read, and the model card then says so. |
-| `data/pets-sample.json` | The 12 fictional demo pets, with their shelter listing volume and the probability, tier, wait days and goal the notebook expects from the LightGBM 2.2.0 model. |
-| `data/test_pets.json` | 4 fictional test cases used to check the browser model against the notebook. |
-| `data/v2.0.1/` | The same pets and cases with the numbers the notebook expects from LightGBM 2.0.1, to check the reference model file. |
-| `data/logreg/` | The same pets and cases with the numbers the notebook expects from the logistic regression, to check the fallback. |
-| `autmatch_report_v2.2.json` | The notebook's report for model 2.2.0: calibration choice, cross-validation per fold, risk levels, results by shelter size and by group, and the test cases. |
-| `autmatch_report.json` | The notebook's full report for model 2.0.1: both validation schemes, metrics, groups, calibration, assumptions and the test cases. |
-| `photos/` | The 12 AI-generated pet images (also embedded in `index.html`). |
-| `tests/check_trees.js` | A Node check of the tree reader in `aiModel.js` on a small hand-made model, and that broken tree files are refused. |
-| `tests/check_model.js` | A Node check that `aiModel.js` gives the notebook's numbers with `model-lgbm.json` and with `model-weights.json`. |
-| `tests/check_compute.js` | A Node check of the feature rules in `aiModel.js` (`equals`, `in`, `clip`). |
-| `tests/check_chat.js` | Opens `index.html` with no network and no WebGPU and checks the chat in English, Portuguese and Malay: answers from the written guide, pet suggestions, one donation line per chat, no advice on health questions, and the fallback when smart answers cannot run. |
-| `tests/check_ms.js` | Opens `index.html` in Bahasa Melayu and checks the language page, the AI-translation note, and switching between the 3 languages with nothing left over. |
-| `tests/check_shelters.js` | Opens `index.html` with no network and checks the Shelters tab in English and Portuguese: the city filter, a shelter page with item tickets, a gift to one item, and that the item costs add up to the care fund goal. |
-| `tests/check_explain.js` | Checks that the explanation of every pet adds up to the model score (start value plus all pushes) for the 3 models, and that the table of exact numbers shows and is translated. |
-| `tests/check_fixes.js` | Checks the 16 December fixes in English, Portuguese and Malay: video badges, the donation split legend, open communities, live and story rings, and the logo button. |
-| `tests/check_rpc.js` | Opens `index.html` in English, Portuguese and Malay and checks the shelter listing volume on every screen that shows it (shelter cards and pages, model card, data page, new pet form, CSV), and that each sample pet uses its shelter's listing count. |
-| `tests/check_single_file.js` | Opens `index.html` alone (no network) and checks that the embedded models are the same as `aiModel.js`, `model-lgbm.json` and `model-weights.json`, that LightGBM 2.0.1 is not embedded, that it gives the notebook's numbers, that a broken LightGBM 2.2.0 model falls back to the logistic regression, and that if neither model loads the app stops with an error instead of guessing. |
-| `CHANGELOG.md` | What changed in each version. |
+| `index.html` | The app. The AI module, the trained weights and the images are embedded, so the file also opens on its own. It stays at the root because GitHub Pages serves it from there. |
+| `model/aiModel.js` | The AI module: reads the LightGBM trees (or the earlier logistic regression) for the long-wait risk, a rule-based compatibility score, and explanations. No dependencies. |
+| `model/model-lgbm.json` | The model the app uses: LightGBM 2.2.0, 200 small decision trees on 16 inputs, with its metrics, exported by the Kaggle notebook (schema `autmatch.longstay.v2`, no calibration step). The app copy adds a few fields from 2.0.1 that the app reads (the data source, the baseline and the money example); `app_copy_note` in the file lists them. |
+| `model/model-weights.json` | The earlier logistic regression (schema `autmatch.longstay.v1`, model version 1.1.0). Embedded in the app as the only fallback, used only if LightGBM 2.2.0 cannot be read. |
+| `model/model-lgbm-v2.0.1.json` | The earlier LightGBM model (15 inputs). A reference for the tests. It is **not** in the app. |
+| `data/pets-sample.json`, `data/test_pets.json` | 12 fictional demo pets and 4 test cases, with the probability, risk level, wait days and goal the notebook expects from 2.2.0. `data/v2.0.1/` and `data/logreg/` hold the same for the two earlier models. |
+| `docs/autmatch_report_v2.2.json` | The notebook's report for 2.2.0: calibration choice, cross-validation per fold, risk levels, results by shelter size and by group, and the test cases. |
+| `docs/autmatch_report.json` | The notebook's report for 2.0.1, with both validation schemes. |
+| `docs/IMAGES.md` | Origin of the 24 AI-generated images: 16 pets and 8 shelter logos. |
+| `vendor/` | jsPDF 2.5.1 (MIT), qrcode-generator 1.4.4 (MIT) and WebLLM 0.2.89 (Apache 2.0). They load only when needed. |
+| `CHANGELOG.md`, `SECURITY.md` | What changed in each version, and how to report a security problem. |
+
+### Model size
+
+| What | Size | Compressed (gzip) |
+| --- | --- | --- |
+| Model as embedded in the app (short keys, same values) | 228 KB | 39 KB |
+| Trees alone, as embedded | 216 KB | |
+| `model/model-lgbm.json` (readable export) | 535 KB | 43 KB |
+| Whole app, `index.html` | 1.5 MB | 540 KB |
 
 The training data (`train.csv`) is **not** in this repository. The app never uses real listings.
 
 ## How to open it
 
 Download the repository and open `index.html` in any modern browser. No server, build step or install is needed.
+
+**Internet:** the app loads nothing from other sites. The AI match, the donations and the shelter tools also work offline. The PDF certificate and the QR codes use the copies in `vendor/`; if `index.html` is opened without that folder, the app offers to print the certificate instead. The one download from outside is optional: the language model for "Smart answers" in the chat, and only after the person agrees.
 
 **For judges:** on the first screen, under **Continue as guest**, tap **Quick tour for judges · 2 min** (a bordered button with the line "Evaluation demo · No subscription or payment"; it is also under **Continue as guest** on the sign-in screen). It skips the welcome, enters as a guest with the full plan (simulated, no payment) and opens Home with 4 things to try in order: AI match, Why this pet?, model card and Adopt. Every welcome screen also has **Skip**. On the plans screen you can switch to the free Visitor plan to see the locks, then back; in the demo this only unlocks features, with no subscription, card or payment.
 
@@ -72,27 +90,44 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
-## How to test the model
+## How to test
 
-With Node.js installed, from the repository root:
+With Node.js 20 or newer, from the repository root:
 
 ```
 npm install
 npm test
+npm run test:browser
 ```
 
-`npm test` runs ten checks. `check_trees.js` checks the tree reader on a small hand-made model. `check_model.js` loads `aiModel.js` with `model-lgbm.json`, scores the 4 fictional test pets and the 12 demo pets, and checks that every probability matches the notebook to within 1e-6, with the same risk level and wait days (largest difference 4.9e-7). It does the same for the logistic regression fallback (`model-weights.json` against `data/logreg/`) and for the reference file `model-lgbm-v2.0.1.json` against `data/v2.0.1/`. `check_compute.js` checks the feature rules (`equals`, `in` with a list of values, `clip`) on a small made-up model, and that unknown rules are refused. `check_chat.js` checks the chat, `check_shelters.js` checks the Shelters tab and gifts to one item, `check_ms.js` checks Malay, `check_rpc.js` checks the shelter listing volume screens and the rescuer size picker, `check_explain.js` checks that the explanation bars and the table of exact numbers add up to the model score, and `check_fixes.js` checks the fixes from the 16 December review. The checks that open `index.html` need `jsdom` (installed by `npm install`).
+The same checks run on GitHub on every push (`.github/workflows/tests.yml`).
 
-File fingerprints for this version (SHA-256): `model-lgbm.json` 64934cb475c1…7c4a, `model-lgbm-v2.0.1.json` 160bbff51fcd…5db4, `model-weights.json` 60b117f36150…644d, `aiModel.js` 932e855d736c…89da.
+**`npm test`** runs these files and prints the total:
+
+| File | What it checks |
+| --- | --- |
+| `check_model.js` | Every probability matches the notebook to within 1e-6, with the same risk level and wait days, for the 3 models (largest difference 4.9e-7). |
+| `check_trees.js`, `check_compute.js` | The tree reader and the feature rules on small made-up models, and that broken files and unknown rules are refused. |
+| `check_single_file.js` | `index.html` alone, with no network, holds the same models as `model/`, gives the notebook's numbers, falls back to the logistic regression if LightGBM is broken, and stops with an error if neither loads. |
+| `check_explain.js` | The explanation of every pet adds up to the model score. |
+| `check_chat.js` | The chat in 3 languages: written guide, pet suggestions, one donation line, no health advice. |
+| `check_ms.js` | Bahasa Melayu, and switching between the 3 languages with nothing left over. |
+| `check_shelters.js` | The Shelters tab, gifts to one item, and that item costs add up to the goal. |
+| `check_rpc.js` | The shelter's listing count on every screen that shows it. |
+| `check_fixes.js` | Fixes from earlier reviews, so they do not come back. |
+
+**`npm run test:browser`** opens the app in real Chrome at 360 px, in English, Portuguese and Malay, in light at 100% text size and in dark at 120%. It checks that no screen is wider than the phone, that a donation reaches its receipt, that nothing is requested from other sites and that there are no errors.
+
+File fingerprints for this version (SHA-256): `model/model-lgbm.json` 64934cb475c1…7c4a, `model/model-lgbm-v2.0.1.json` 160bbff51fcd…5db4, `model/model-weights.json` 60b117f36150…644d, `model/aiModel.js` 932e855d736c…89da.
 
 ## The model
 
-Model version 2.2.0. Every number below comes from `model-lgbm.json` and `autmatch_report_v2.2.json`, exported by the Kaggle notebook. The earlier 2.0.1 numbers are in `autmatch_report.json`.
+Model version 2.2.0. Every number below comes from `model/model-lgbm.json` and `docs/autmatch_report_v2.2.json`, exported by the Kaggle notebook. The earlier 2.0.1 numbers are in `docs/autmatch_report.json`.
 
 - **Task:** will a pet wait more than 100 days (PetFinder `AdoptionSpeed` = 4)? About 28 in 100 listings did.
 - **Data:** `petfinder-adoption-prediction/train/train.csv`, 14,993 listings from 5,595 shelters, from the Kaggle competition `petfinder-ai-fur-good` (the notebook's only data source). No scraping. The training data is not in this repository. Data terms: [official competition rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), Section 4 (4.a, 4.b): the competition data is used only for non-commercial purposes (this competition) and is not redistributed. Demo pets are fictional with AI-generated photos, and the public model file keeps only the tree parameters.
-- **Model:** LightGBM, 200 small decision trees (up to 15 leaves each), on 16 inputs: 15 from the listing (age capped at 48 months, photo and video counts, quantity, fee, description length, mixed or domestic breed, type, gender, size, fur length, vaccinated, dewormed, sterilized, health) and the shelter's listing volume (`RescuerPetCount`: how many pets the shelter has listed, counting this one, capped at 1 to 100). "Mixed or domestic breed" is 1 when `Breed1` is 307 (mixed-breed dog), 265 or 266 (domestic cats). `RescuerID` is used only to count each shelter's listings; names, description text, photos and sentiment files are not used. The trees run in the browser (`aiModel.js`).
-- **Two separate parts:** the match % on a pet (how well it fits your home) is a rule-based compatibility score in `aiModel.js` that also learns from your likes and passes; it is not trained on PetFinder data and is not the LightGBM model. LightGBM only estimates the chance of a 100+ day wait. The Match order combines both.
+- **Model:** LightGBM, 200 small decision trees (up to 15 leaves each), on 16 inputs: 15 from the listing (age capped at 48 months, photo and video counts, quantity, fee, description length, mixed or domestic breed, type, gender, size, fur length, vaccinated, dewormed, sterilized, health) and the shelter's listing volume (`RescuerPetCount`: how many pets the shelter has listed, counting this one, capped at 1 to 100). "Mixed or domestic breed" is 1 when `Breed1` is 307 (mixed-breed dog), 265 or 266 (domestic cats). `RescuerID` is used only to count each shelter's listings; names, description text, photos and sentiment files are not used. The trees run in the browser (`model/aiModel.js`).
+- **Two separate parts:** the match % on a pet (how well it fits your home) is a rule-based compatibility score in `model/aiModel.js` that also learns from your likes and passes; it is not trained on PetFinder data and is not the LightGBM model. LightGBM only estimates the chance of a 100+ day wait. The Match order combines both.
 - **Backup model:** if the LightGBM file cannot be read, the app switches to the logistic regression model and says so in a yellow "Backup model in use" bar on Home, Match and Sponsor and at the top of the model card. It never switches silently.
 - **Calibration:** none. The probability is the sigmoid of the trees' sum. In grouped cross-validation this had the lowest calibration error (0.026, against 0.031 with Platt scaling and 0.032 with isotonic regression).
 - **Split:** by rescuer group (`RescuerID`, the account that listed the pets; most are shelters or rescuers, but it is not a verified shelter ID). 80% for training with 5-fold cross-validation, also grouped by `RescuerID`, and 20% held out for the final test: 2,529 pets from 1,119 rescuer groups the model never saw (0 overlap). Random seed 42. This is closer to a new shelter joining AutMatch than a random split.
@@ -110,11 +145,11 @@ Model version 2.2.0. Every number below comes from `model-lgbm.json` and `autmat
 
 ### Model selection (v2.1 to v2.5)
 
-Model 2.2.0 is frozen. Before the last round of tests we fixed a rule: a variant replaces 2.2.0 only if (a) its grouped CV AUC is better by more than the spread between folds, or with a 95% CI fully above zero, (b) no subgroup drops by more than 0.01, (c) the browser JSON stays at or under 220 KB, and (d) Brier score and ECE are equal or better. The choice is made on CV only. The 5 grouped folds are bit-for-bit the same in v2.2, v2.4 and v2.5. 95% CIs use a bootstrap over rescuers (`RescuerID`, B = 2,000).
+Model 2.2.0 is frozen. Before the last round of tests we fixed a rule: a variant replaces 2.2.0 only if (a) its grouped CV AUC is better by more than the spread between folds, or with a 95% CI fully above zero, (b) no subgroup drops by more than 0.01, (c) the trees stay at or under 220 KB in the notebook's compact JSON format, and (d) Brier score and ECE are equal or better. The choice is made on CV only. The 5 grouped folds are bit-for-bit the same in v2.2, v2.4 and v2.5. 95% CIs use a bootstrap over rescuers (`RescuerID`, B = 2,000).
 
 | Variant | CV AUC (80%) | Test AUC (20%, new rescuer groups) | Decision |
 | --- | --- | --- | --- |
-| **v2.2.0 (used in the app)** | **0.7606 ± 0.0190** | **0.7681 [0.7384, 0.7953]** | Kept. Brier 0.1638, ECE 0.0319 on the test; about 197 KB. |
+| **v2.2.0 (used in the app)** | **0.7606 ± 0.0190** | **0.7681 [0.7384, 0.7953]** | Kept. Brier 0.1638, ECE 0.0319 on the test; about 197 KB in the notebook's compact format (216 KB as embedded in the app). |
 | v2.1, photo features | | +0.003 over the base | Rejected: small gain, much heavier app. |
 | v2.4a, tuned regularization, no text | 0.7616 | 0.7717 | Rejected: JSON 333 KB (+71%). |
 | v2.4b to v2.4d, plus description text | 0.7643 to 0.7666 | 0.7567 to 0.7677 | Rejected: lower on new shelters and subgroup drops over 0.01 (seniors up to −0.036, large shelters −0.023). |
@@ -136,7 +171,7 @@ Pets from shelters with few listings waited longer in the past data. On the held
 | **LightGBM 2.2.0, 16 inputs (used in the app)** | **0.761 ± 0.019** | **0.768** | **43.0% (2.15x)** |
 | LightGBM plus description words (reference only) | 0.740 ± 0.010 | 0.735 | 40.1% (2.01x) |
 
-A random split, shown in `autmatch_report.json` for 2.0.1, puts the same shelters in training and test, so its numbers look better and are kept for comparison only.
+A random split, shown in `docs/autmatch_report.json` for 2.0.1, puts the same shelters in training and test, so its numbers look better and are kept for comparison only.
 
 **Risk levels:** high from 0.4505, the top 20% of the grouped out-of-fold predictions in training; some risk from 0.2802, the grouped training rate of long waits.
 
@@ -148,9 +183,9 @@ Goal = estimated days in care × a **sample** cost of RM 21 (US$ 5) a day. The d
 
 ## Money flow (simulated)
 
-In this prototype, card fees come off first. Of what is left, an **example** share of about 70% goes to shelters, and the other ~30% is an **estimated operating cost**: fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. Donations always go to shelters, never to other users.
+In this prototype, card fees come off first. Of what is left, an **example** share of about 70% goes to shelters, and the other ~30% is an **estimated operating cost**: fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. For a gift of RM 21 (US$ 5) that is about 65% for the shelter, 28% for running costs and 7% for card fees. The review, the receipt and the Shelters page show the same three parts in the same order, and they always add up to the gift. Donations always go to shelters, never to other users.
 
-Amounts are shown in Malaysian ringgit with US dollars in brackets, for example RM 21 (US$ 5), at a **reference rate for December 2026** of US$ 1 = RM 4.20 (the market rate was about 4.18 on 16 December 2026), fixed in this prototype. It is not a live exchange rate. When a dollar amount is not a whole number, for example the part of a plan that goes to shelters or the parts of a donation, the rounded US$ value carries "≈" so the sum never looks wrong.
+Amounts are shown in Malaysian ringgit in bold, with the US dollar amount smaller below, at a **reference rate for December 2026** of US$ 1 = RM 4.20 (the market rate was about 4.18 on 16 December 2026), fixed in this prototype. It is not a live exchange rate. When a dollar amount is not a whole number, for example the part of a plan that goes to shelters or the parts of a donation, the rounded US$ value carries "≈" so the sum never looks wrong.
 
 Round amounts are shown without cents; only amounts under 1 show decimals. Plans cost US$ 5, US$ 10 and US$ 20 a month (simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
 
@@ -159,7 +194,7 @@ Round amounts are shown without cents; only amounts under 1 show decimals. Plans
 Open "For shelters" from the Sponsor list (Home › See all) or from the judges panel. It has three tabs. Everything there is a demonstration with fictional pets: nothing is saved on a server or posted anywhere.
 
 - **Test a new pet.** Type a listing with the 16 fields the model reads, including how many pets the shelter has listed. Each field must be a whole number in its range, or the app says which field is wrong. The app shows the chance of a 100+ day wait, the risk level, 3 reasons in plain words, the expected days in care and the care-fund goal, using the same `predictLongStay` and `explain` as the rest of the app.
-  - **Goal range:** the goal is also shown with a long wait of 100 and 150 days, read from `wait_days_sensitivity` in `model-lgbm.json`, next to the central value of 120 days.
+  - **Goal range:** the goal is also shown with a long wait of 100 and 150 days, read from `wait_days_sensitivity` in `model/model-lgbm.json`, next to the central value of 120 days.
   - **Where the money goes:** example categories (food 40%, vet care and vaccines 35%, shelter space and cleaning 25%). Each shelter would publish its own.
   - **Listing checklist:** the app re-scores only things a shelter can change (photos, video, description length, fee, vaccination, deworming, sterilizing) and lists up to 3 that lower the risk. Age, species, breed and health are never suggested. These are associations the model learned from past listings, not guarantees.
   - **Campaign text:** an editable text made from a fixed template with the listing's own details, in English, Portuguese or Malay. No sad or alarming wording.
@@ -175,7 +210,7 @@ Settings and the judges panel open a model card. Every number on it is read from
 The notebook's example for 1,000 users a month: about US$ 500 paid in, about US$ 35 in card fees and about US$ 464 left, of which about US$ 325 (an example share of 70%) would go to shelters and about US$ 139 (30%) to running costs. The notebook still uses the earlier plan prices (US$ 4.99, 9.99 and 19.99); the app uses US$ 5, 10 and 20. The judges panel also shows what would come in if 1%, 3% or 7% of users chose a plan. These are illustrations, not forecasts.
 
 - The notebook sets hosting and AI cost to zero because the model runs in the browser. That is not a real cost estimate: a real app would pay for a server, storage, payments and moderation.
-- "More money for long-wait pets" comes from an **offline simulation** on past labels of the held-out shelters: with a long wait of 120 days, pets who really waited 100+ days get 33.99% of the budget against 27.88% for an even split (+21.94%; +19.39% at 100 days, +24.86% at 150 days; source: `autmatch_report_v2.2.json`, `wait_days_sensitivity`). It is not a measured result: no real money was given to any pet.
+- "More money for long-wait pets" comes from an **offline simulation** on past labels of the held-out shelters: with a long wait of 120 days, pets who really waited 100+ days get 33.99% of the budget against 27.88% for an even split (+21.94%; +19.39% at 100 days, +24.86% at 150 days; source: `docs/autmatch_report_v2.2.json`, `wait_days_sensitivity`). It is not a measured result: no real money was given to any pet.
 - **How we would measure real impact (plan, not done yet):** with partner shelters, show half of the visitors the AI order and half a random order for 8 weeks. Main measure: the share of donations that reaches pets who go on to wait 100+ days. Also watch the days to adoption for high-risk pets.
 
 ## The AutMatch guide (chat)
@@ -203,11 +238,11 @@ Abuse protection (timing checks, a simple quiz and limits on points and donation
 
 ## Accessibility
 
-Text is at least 12 px and the main controls have touch areas of at least 44 px, so there is no separate text-size option; the phone's own zoom still works. High contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests in jsdom. Not yet tested: keyboard-only use and zoom at 200% and 400% in a real browser, a screen reader, and real users.
+The text size can be set to 90%, 100%, 110% or 120% (A- and A+ in Settings › Accessibility), and the phone's own zoom still works. High contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests, in jsdom and in real Chrome at 360 px with text at 100% and 120%, light and dark. **Not yet tested:** a screen reader, keyboard-only use from start to end, browser zoom at 200% and 400%, and real users with disabilities. We do not claim conformance with any accessibility standard.
 
 ## How this was made
 
-The app code and the README were written with help from AI tools, and the pet photos are AI-generated images (made with Google's Nano Banana image model). Functional in this prototype: the model, its explanations, Match, Adopt, the shelter tools and the CSV scoring. Demo only: sign-in, plans, payments, chat calls, social features and the server-side parts. Roadmap: the items below. `package-lock.json` pins the test dependencies; the QR code and PDF libraries for certificates load from a CDN with subresource integrity hashes. The model was trained in the Kaggle notebook linked above.
+The code, the texts and this README were written with help from AI (Claude), under the direction of the author. The Portuguese and Malay texts were translated with AI help. The pet photos were made with Google's Nano Banana and the shelter logos with Muse; the list and the prompts are in [`docs/IMAGES.md`](docs/IMAGES.md). Functional in this prototype: the model, its explanations, Match, Adopt, the shelter tools and the CSV scoring. Demo only: sign-in, plans, payments, chat calls, social features and the server-side parts. Roadmap: the items below. `package-lock.json` pins the test tools, and the libraries the app uses are fixed copies in `vendor/`. The model was trained in the Kaggle notebook linked above.
 
 ## Roadmap (not in this version)
 
@@ -215,4 +250,4 @@ An embeddable widget for shelter websites, a share card, DuitNow and other local
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. The libraries in `vendor/` keep their own licences, next to each file.

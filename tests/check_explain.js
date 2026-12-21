@@ -4,13 +4,13 @@
 // Run from the repository root: npm install && node tests/check_explain.js
 const path = require('path');
 const fs = require('fs');
-const AI = require(path.join(__dirname, '..', 'aiModel.js'));
+const AI = require(path.join(__dirname, '..', 'model', 'aiModel.js'));
 const root = path.join(__dirname, '..');
 const read = f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 let failed = 0;
 const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failed++; };
 
-for (const [file, dir] of [['model-lgbm.json', 'data'], ['model-lgbm-v2.0.1.json', 'data/v2.0.1'], ['model-weights.json', 'data/logreg']]) {
+for (const [file, dir] of [['model/model-lgbm.json', 'data'], ['model/model-lgbm-v2.0.1.json', 'data/v2.0.1'], ['model/model-weights.json', 'data/logreg']]) {
   AI.useWeights(read(file), file);
   const pets = read(path.join(dir, 'test_pets.json')).map(c => c.pet).concat(read(path.join(dir, 'pets-sample.json')));
   let worst = 0, topOk = true, signOk = true;
