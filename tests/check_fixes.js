@@ -397,6 +397,49 @@ async function run(lang) {
   const st = slg ? slg.textContent.trim() : '';
   check(lang === 'en' ? st === 'AutMatch: AI that finds the pets who wait longest' : st.startsWith('AutMatch: ') && !/wait longest/.test(st), `${lang}: the judges guide opens with the slogan (${st})`);
 
+
+  // Phone fixes on 21 December: likes on videos, points notices, donation box, shelter chat, shared posts and plans.
+  ev("S.likedReels.clear();S.qd=-1;hits.like&&(hits.like.length=0);show('reels')", 'reels again'); await wait(40);
+  const reel1 = () => d.querySelector('#reels .reel[data-reel]');
+  const tapOn = (sel, x = 100, y = 200) => reel1().querySelector(sel).dispatchEvent(new w.MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+  const likedNow = () => reel1().querySelector('[data-like-reel]').getAttribute('aria-pressed') === 'true';
+  tapOn('.pet'); await wait(450);
+  check(!likedNow() && !d.querySelector('.heart'), `${lang}: one tap on a video does not like it`);
+  tapOn('.pet'); tapOn('.pet', 106, 204); await wait(20);
+  check(likedNow() && d.querySelectorAll('.heart.big svg').length === 1, `${lang}: two taps on a video like it, with one big heart`);
+  tapOn('.pet'); tapOn('.pet', 106, 204); await wait(20);
+  check(likedNow(), `${lang}: two more taps never take the like away`);
+  await wait(950);
+  tapOn('[data-like-reel]'); await wait(20); check(!likedNow() && !d.querySelector('.heart'), `${lang}: the Like button takes the like away, with no hearts`);
+  tapOn('[data-like-reel]'); await wait(20);
+  const hs = [...d.querySelectorAll('.heart')];
+  check(likedNow() && hs.length === 1 && hs[0].querySelector('svg') && !/❤/.test(html.match(/const hearts=[^\n]*/)[0]), `${lang}: in Calm mode a like shows one whole drawn heart`);
+  tapOn('[data-qd]'); await wait(20);
+  check(!!d.querySelector('.reel .cap > .qpop [data-don]') && d.querySelector('.reel .cap').firstElementChild.classList.contains('qpop'), `${lang}: the quick donation box sits above the shelter name`);
+  tapOn('.pet'); await wait(20);
+  check(!d.querySelector('.qpop'), `${lang}: a tap outside closes the quick donation box`);
+
+  const reasons = [...new Set([...html.matchAll(/addPoints\((\d+),'([^']+)'/g)].map(m => m[1] + '|' + m[2]))];
+  const english = [];
+  for (const r of reasons) { const [n, why] = r.split('|'); ev(`toast('+${n} kindness points: ${why}')`, 'toast'); await wait(15); const t = d.querySelector('.toast').textContent; if (lang !== 'en' && (/kindness|points/.test(t) || t.includes(why))) english.push(t); }
+  check(reasons.length >= 8 && !english.length, `${lang}: all ${reasons.length} points notices are translated` + (english.length ? ': ' + english.join(' | ') : ''));
+
+  ev("S.plan=3;showChat(S.threads.findIndex(t=>t.id==='hp'))", 'shelter chat'); await wait(40);
+  const cd = d.querySelector('.chatacts [data-don="hp"]');
+  check(!!cd && cd.textContent.trim() === { en: 'Donate', pt: 'Doar', ms: 'Derma' }[lang] && d.querySelectorAll('.chatacts button').length === 4 && d.querySelector('.chatacts [data-cvideo]').getAttribute('aria-label') === { en: 'Video call', pt: 'Chamada de vídeo', ms: 'Panggilan video' }[lang], `${lang}: the chat with a shelter has a Donate button`);
+  cd.click(); await wait(40);
+  check(!!d.querySelector('#sheetIn [data-amt]') && !d.querySelector('.chatacts'), `${lang}: Donate in the chat opens the donation to that shelter`);
+  d.querySelector('#sheetIn [data-close]').click(); await wait(40);
+  check(!d.querySelector('#sheet').hidden && !!d.querySelector('.chatacts [data-don="hp"]'), `${lang}: closing the donation goes back to the chat`);
+  ev("showChat(S.threads.findIndex(t=>tKey(t).startsWith('p:')))", 'person chat'); await wait(40);
+  check(!!d.querySelector('.chatacts') && !d.querySelector('.chatacts [data-don]'), `${lang}: a chat with a person has no Donate button`);
+  ev("close()", 'close'); await wait(20);
+
+  ev("show('v-feed')", 'feed'); await wait(40);
+  const duo = [...d.querySelectorAll('#v-feed .nml.duo')];
+  check(duo.length > 0 && duo.every(x => { const b = x.querySelector('button[aria-label]'); return b && !/\s/.test(b.textContent.trim()) && b.getAttribute('aria-label').startsWith(b.textContent.trim() + ' '); }), `${lang}: shared posts show the first name of the shelter and read the full name aloud (${duo.length})`);
+  check(/#sheetIn \.plan ul\{padding-inline-start:0\}/.test(css) && /\.plan\.pc2,:root\.dark \.plan\.pc2\{background:linear-gradient\(135deg,#2563EB,#4F46E5\);color:#fff/.test(css), `${lang}: the Activist plan is full blue and the ticks line up with the plan name`);
+
   check(errors.length === 0, `${lang}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
   w.close();
 }

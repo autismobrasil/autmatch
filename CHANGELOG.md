@@ -4,6 +4,13 @@
 
 The model does not change: LightGBM 2.2.0, same file, same scores.
 
+**Correction on the same day, after a check on a real phone**
+- A course lesson fits the screen without scrolling at 100% text size. At 120%, the quiz and an open transcript still scroll.
+- Videos: two taps on the picture like it (and never take the like away), hearts are whole, there is no seam behind the photo, and the quick donation box covers no name or caption.
+- The chat with a shelter has a Donate button. Closing the donation goes back to the chat.
+- Shared posts show the first name of the shelter. The Sponsor button is on the same line as its link. The verified mark follows the size of the text next to it.
+- The Activist plan is full blue, and the ticks of the 4 plans line up with the plan name. The last points notice still in English is translated.
+
 **Money and donations**
 - The parts of a gift always add up to the gift, in RM and in US$, with the same names and the same order on the review, the receipt and the Shelters page.
 - RM is in bold on top and US$ smaller below on every amount, including the gift buttons for one item. "US$" never splits from its number.

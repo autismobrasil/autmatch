@@ -66,6 +66,24 @@ async function run(browser, base, lang, dark, big) {
   const parts = [...receipt.matchAll(/^RM\s(\d+)$/gm)].map(m => +m[1]);
   check(parts.length === 4 && parts[1] + parts[2] + parts[3] === parts[0], `${tag}: the parts on the receipt add up to the total (${parts.join(', ')})`);
 
+
+  // Phone fixes on 21 December, at the size a phone really shows (327 px wide, 610 px high) and at 360 px.
+  await ev('close(),0');
+  for (const [w, h] of [[327, 610], [360, 670]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+    await ev("S.plan=3,openCourse('walks'),0"); await p.waitForTimeout(250);
+    const les = await p.evaluate(() => { const e = document.querySelector('#sheetIn'); return [document.querySelector('#stageWrap') ? e.scrollHeight - e.clientHeight : 999, [...e.querySelectorAll('.capt')].some(x => x.scrollHeight > x.clientHeight + 1)]; });
+    check((big || les[0] <= 0) && !les[1], `${tag}, ${w} x ${h}: a lesson fits without scrolling${big ? ' (120% may scroll)' : ''} and its caption is whole (${les})`);
+    await ev('close(),0'); await ev("S.qd=-1,show('reels'),0"); await p.waitForTimeout(150);
+    await p.locator('#reels [data-qd]').first().click(); await p.waitForTimeout(150);
+    const q = await p.evaluate(() => { const r = s => document.querySelector('#reels .reel ' + s).getBoundingClientRect(), b = r('.qpop'), o = r('.qpop .pill'); return { who: r('.who').top - b.bottom, side: r('.side').left - b.right, top: b.top - document.querySelector('#reels').getBoundingClientRect().top, l: Math.abs(o.left - r('.qpop .c0').left), r: Math.abs(o.right - r('.qpop .c1').right) }; });
+    check(q.who >= 0 && q.side >= 0 && q.top >= 50 && q.l < 1.5 && q.r < 1.5, `${tag}, ${w} x ${h}: the quick donation box covers no name, caption or icon, and Other amount is as wide as the two values`);
+    await ev("S.qd=-1,showChat(S.threads.findIndex(t=>t.id==='hp')),0"); await p.waitForTimeout(150);
+    const cb = await p.evaluate(() => [...document.querySelectorAll('.chatacts button')].map(b => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: r.height, cut: b.scrollWidth > b.clientWidth }; }));
+    check(cb.length === 4 && cb.every(b => b.w === cb[0].w && b.h >= 44 && !b.cut), `${tag}, ${w} x ${h}: the 4 buttons of a shelter chat have the same size and nothing is cut`);
+    await ev('close(),0');
+  }
+
   check(!outside.length, `${tag}: nothing was loaded from another site` + (outside.length ? ': ' + outside.join(' ') : ''));
   check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
   await c.close();
