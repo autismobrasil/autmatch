@@ -5,7 +5,7 @@
   "description": "AutMatch prototype for the PetFinder.my AI Fur Good competition",
   "license": "MIT",
   "scripts": {
-    "test": "node tests/check_trees.js && node tests/check_model.js && node tests/check_compute.js && node tests/check_single_file.js && node tests/check_chat.js && node tests/check_shelters.js && node tests/check_ms.js && node tests/check_rpc.js && node tests/check_explain.js && node tests/check_fixes.js",
+    "test": "node tests/run.js",
     "test:browser": "node tests/browser.js"
   },
   "devDependencies": {

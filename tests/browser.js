@@ -47,7 +47,7 @@ async function run(browser, base, lang, dark, big) {
     await ev(`show('${v}'),0`); await p.waitForTimeout(120);
     const r = await p.evaluate(v => {
       const e = document.getElementById(v);
-      return { shown: !!e && !e.hidden && e.innerText.trim().length > 20, page: document.documentElement.scrollWidth, own: e ? e.scrollWidth - e.clientWidth : 0, by: e ? [...e.querySelectorAll('*')].filter(x => x.getBoundingClientRect().right > 361).slice(0, 3).map(x => x.tagName + '.' + x.className).join() : '' };
+      return { shown: !!e && !e.hidden && e.innerText.trim().length > 20, page: document.documentElement.scrollWidth, own: e ? e.scrollWidth - e.clientWidth : 0, by: e ? [...e.querySelectorAll('*')].filter(x => { const g = document.createRange(); g.selectNodeContents(x); return x.getClientRects().length && g.getBoundingClientRect().right > 360; }).slice(-3).map(x => x.tagName + '.' + x.className + ' ' + x.textContent.trim().slice(0, 40)).join(' < ') : '' };
     }, v);
     if (!r.shown || r.page > 360 || r.own > 1) wide.push(v + ' ' + JSON.stringify(r));
   }
