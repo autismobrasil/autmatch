@@ -203,7 +203,7 @@ async function run(lang) {
     check(!tip || tip.hidden, `${lang}: tapping elsewhere hides the breed note`);
   }
   const f0 = c0 && c0.querySelector('.fund');
-  check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll('.mof').length === 1 && /^RM [\d.,]+ \S+ RM [\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && /^US\$ [\d.,]+ \S+ US\$ [\d.,]+$/.test(f0.querySelector('.mof small').textContent.trim()), `${lang}: the care fund uses the full card width, RM large and US$ small `);
+  check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll('.mof').length === 1 && /^RM\s[\d.,]+ \S+\sRM\s[\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && /^US\$ [\d.,]+ \S+ US\$ [\d.,]+$/.test(f0.querySelector('.mof small').textContent.trim()), `${lang}: the care fund uses the full card width, RM large and US$ small `);
   const fd = f0 && f0.querySelector('.fdays'), fh = f0 && f0.querySelector('details.howc');
   check(!!fd && fd.textContent.startsWith(W.about) && !!fh && !fh.open && !!f0.querySelector('.pbar') && !!f0.querySelector('[data-sponsor]') && !f0.querySelector(':scope > small.mut'), `${lang}: the card shows only amount, bar, "${fd && fd.textContent}" and the button; the long text is folded`);
   check(/\.view\{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden/.test(css) && /overflow:hidden;overflow:clip\}/.test(css), `${lang}: the screen cannot pan sideways`);
