@@ -45,7 +45,7 @@ async function run(lang) {
   const amts = [...page.querySelectorAll('[data-amt]')];
   check(amts.length >= 2 && amts.every(a => a.dataset.itm === item), `${lang}: the item sheet offers amounts for that item`);
   click(amts[1]); await wait(40);
-  check(/Item/.test(page.textContent), `${lang}: the review screen names the item`);
+  check(page.textContent.includes(w.__ev(`I18N.tr(ITEM_DEF['${item}'].n)`).slice(1)), `${lang}: the review screen names the item`);
 
   click(page.querySelector('[data-donok]')); await wait(1400);
   const lab = (d.querySelector('label[for=qA]') || {}).textContent || '';

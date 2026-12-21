@@ -34,6 +34,7 @@ async function run(lang) {
   });
   const w = dom.window, d = w.document, W = WANT[lang];
   await wait(40);
+  w.HTMLElement.prototype.scrollTo = function (o) { this.scrollTop = o && o.top || 0; }; // jsdom has no scrollTo on elements
   w.__ev("document.getElementById('splash').hidden=true;S.entered=true;S.user={n:'Test Guest',h:'@test',av:'#FF5A5F',city:'Penang'};S.email='guest@example.test';S.plan=0;try{close()}catch(e){}");
   const ev = (code, label) => { try { return w.__ev(code); } catch (e) { errors.push(label + ': ' + e.message); } };
 
@@ -42,7 +43,7 @@ async function run(lang) {
   const reels = [...d.querySelectorAll('#reels .reel[data-reel]')];
   check(reels.length > 0 && reels.every(r => !r.querySelector('.wl, .simtag, .shieldtag, .rtags')),
     `${lang}: videos have no badge strip over the picture (${reels.length} videos)`);
-  check(reels.every(r => !r.querySelector('.pet.phf') || r.querySelector('.aud .aimini')), `${lang}: videos with an AI photo say so in the sound line`);
+  check(reels.every(r => !r.querySelector('.pet.phf') || r.querySelector(':scope > .genb[aria-label]')), `${lang}: videos with an AI photo carry the AI mark`);
   check(reels.every(r => !r.querySelector('.side [data-cc]')), `${lang}: captions are in the video menu, not in the side column`);
   const css = [...d.querySelectorAll('style')].map(s => s.textContent).join('\n');
   check(!/\.reel \.genb\{top/.test(css) && !/\.reel \.simtag\{position:absolute/.test(css), `${lang}: the old overlapping badge positions are gone`);
@@ -52,7 +53,7 @@ async function run(lang) {
   // 2. The donation split bar has no text inside; the labels sit in a legend under it.
   ev("donateSheet('hp')", 'donation sheet'); await wait(60);
   const bars = [...d.querySelectorAll('.split')];
-  check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.classList.contains('splitk')),
+  check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.matches('ul.spl') && b.nextElementSibling.children.length === 3),
     `${lang}: the split bar holds no text and has a legend under it (${bars.length})`);
   ev('close()', 'close');
 
@@ -63,7 +64,7 @@ async function run(lang) {
     const rows = c.querySelectorAll('.body > .pact');
     return rows.length === 2 && rows[0].querySelector('[data-sponsor]') && rows[0].querySelector('[data-visit]')
       && rows[1].querySelectorAll('[data-int]').length === 2 && rows[1].querySelector('[data-don]') && rows[1].querySelector('[data-save]')
-      && c.querySelector('.pcd') && c.querySelector('.risk:not([style*=top])')
+      && c.querySelector('.pcd') && c.querySelector('.rpl[data-rpl][aria-label]')
       && !c.querySelector('.fund [data-sponsor]');
   }), `${lang}: each pet card has its actions in two rows (${cards.length} cards)`);
   check(/\.pcard \.pact \.btn,\.pcard \.pact button\{[^}]*white-space:nowrap/.test(css) && /min-height:44px;padding:0 12px;font-size:\.8rem/.test(css), `${lang}: card buttons are smaller, keep 44 px and one line`);
@@ -202,7 +203,7 @@ async function run(lang) {
     check(!tip || tip.hidden, `${lang}: tapping elsewhere hides the breed note`);
   }
   const f0 = c0 && c0.querySelector('.fund');
-  check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll(':scope > .mof').length === 1 && /^RM [\d.,]+ \S+ RM [\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && /^US\$ [\d.,]+ \S+ US\$ [\d.,]+$/.test(f0.querySelector('.mof small').textContent.trim()), `${lang}: the care fund uses the full card width, RM large and US$ small `);
+  check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll('.mof').length === 1 && /^RM [\d.,]+ \S+ RM [\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && /^US\$ [\d.,]+ \S+ US\$ [\d.,]+$/.test(f0.querySelector('.mof small').textContent.trim()), `${lang}: the care fund uses the full card width, RM large and US$ small `);
   const fd = f0 && f0.querySelector('.fdays'), fh = f0 && f0.querySelector('details.howc');
   check(!!fd && fd.textContent.startsWith(W.about) && !!fh && !fh.open && !!f0.querySelector('.pbar') && !!f0.querySelector('[data-sponsor]') && !f0.querySelector(':scope > small.mut'), `${lang}: the card shows only amount, bar, "${fd && fd.textContent}" and the button; the long text is folded`);
   check(/\.view\{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden/.test(css) && /overflow:hidden;overflow:clip\}/.test(css), `${lang}: the screen cannot pan sideways`);

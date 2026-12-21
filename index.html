@@ -34,7 +34,7 @@
 .fund{margin:8px 0;display:flex;flex-direction:column;gap:2px}.fund .fl{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;flex-wrap:wrap}.fund .pbar{margin:4px 0}.fund .btn{align-self:flex-start;min-height:44px;margin-top:6px}
 .aipick{background:var(--card2);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:2px;font-size:.9rem}
 .risk2{font-size:.75rem;font-weight:700;color:var(--ink);background:var(--card2);border-radius:8px;padding:1px 6px;display:inline-block;white-space:nowrap}
-.mof{margin:2px 0;white-space:normal}.vbad{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bluebg,var(--blue));color:#fff;font-size:.75rem;font-weight:900;vertical-align:2px;margin-left:4px;padding:0;position:relative}.vbad::after{content:'';position:absolute;inset:-12px}
+.mny.mof{margin:2px 0;white-space:normal}.vbad{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bluebg,var(--blue));color:#fff;font-size:.75rem;font-weight:900;vertical-align:2px;margin-left:4px;padding:0;position:relative}.vbad::after{content:'';position:absolute;inset:-12px}
 #v-shelters h1.sec{font-size:1.3rem;margin:6px 0 6px}.mny{display:inline-flex;flex-direction:column;line-height:1.25;white-space:nowrap}.mny b{font-size:.92rem;font-weight:800;color:var(--ink)}.mny small{font-size:.75rem;color:var(--soft);font-weight:500}
 .shc .row{align-items:flex-start}.shc .tx>b{display:inline;font-size:.98rem}.smp{font-size:.75rem;font-weight:700;color:var(--soft);background:var(--card2);border-radius:6px;padding:1px 6px;vertical-align:2px}.shc .pbar{margin:10px 0 0}.shc .btn{display:flex;margin-top:10px;min-height:44px;min-width:50%;max-width:calc(100% - 66px);justify-content:center}.fdays{font-weight:700;font-size:.92rem;margin-top:2px}
 .howc{margin:2px 0 4px}.howc summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:.9rem;color:var(--blue);cursor:pointer;list-style:none}.howc summary::-webkit-details-marker{display:none}.howc summary::after{content:"⌄";margin-left:6px}.howc[open] summary::after{content:"⌃"}.howc p,.howc small{display:block;margin:0 0 8px}
@@ -954,8 +954,6 @@ label.btn{display:inline-flex;align-items:center;justify-content:center;min-heig
 .shp .tix{margin-bottom:6px}
 .itmh{display:flex;gap:12px;align-items:center}
 .itmh .tie{font-size:2rem}
-.amts.it{grid-template-columns:repeat(2,1fr)}
-.amts.it button{font-size:.95rem}
 
 .fact{position:relative}.fact .howc summary{padding-right:150px}.fact .fsp{position:absolute;top:2px;right:0;min-height:38px;padding:0 14px;font-size:.84rem;max-width:145px!important;width:auto!important;white-space:normal;overflow:visible;text-overflow:clip;z-index:1}
 .vchk{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--bluebg,var(--blue));color:#fff;font-size:.75rem;line-height:1;font-weight:900;margin-left:4px;vertical-align:1px;flex:none;line-height:1}
@@ -1944,7 +1942,7 @@ header .brand .wm{white-space:nowrap}
 .mgo .mgn,.mgn{white-space:normal;overflow:visible}
 /* 55, 56 */
 .shs2{font-size:.78rem;color:var(--soft);margin-top:8px;line-height:1.45;text-align:left}
-.shc .shb{grid-template-columns:auto auto;justify-content:start;gap:8px}
+.shc .shb{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}.shc .shb .btn{flex:none;max-width:100%}
 .shp .row{align-items:center}.shp .th64{width:52px;height:52px;border-radius:14px}
 .shrk{display:inline-block;margin-top:8px;padding:4px 11px;border-radius:99px;font-size:.78rem;font-weight:700;line-height:1.3}
 .shrk.high{background:#FFE4E6;color:#9F1239}.shrk.medium{background:#FEF3C7;color:#78350F}.shrk.low{background:#DCFCE7;color:#14532D}
@@ -2885,7 +2883,7 @@ const itemDone=t=>Math.round((t.c-t.r)*FX_RM)<=0;
 const itemsHTML=p=>`<div class="tix" role="list">${itemsOf(p).map(t=>{const d=ITEM_DEF[t.k],pc=Math.round(Math.min(1,t.r/t.c)*100);return `<div class="tik k-${t.k}" role="listitem"><span class="tie"aria-hidden="true">${d.e}</span><div class="tx"><b>${d.n}</b>${goalBar(t.r,t.c)}</div>${itemDone(t)?'<span class="chip ok">Covered</span>':`<button class="pill ${{vet:'pb',vax:'pv',worm:'pr',neuter:'pb',food:'pg'}[t.k]}" data-item="${p.id}|${t.k}">Give</button>`}</div>`}).join('')}</div>`;
 const itemSheet=(pid,k)=>{const p=petOf(pid);if(!p)return;const sh=shOf(p.sh),t=itemsOf(p).find(x=>x.k===k);if(!t||itemDone(t))return;const d=ITEM_DEF[k],left=Math.max(0,+(t.c-t.r).toFixed(2)),full=Math.max(1,Math.ceil(left/SHELTER_SHARE()));
  const amts=[2,5,10,20].filter(a=>a<full).slice(0,full<=200?3:4);if(full<=200)amts.push(full);
- open(`${d.n} for ${esc(p.Name)}`,`<div class="itmh"><span class="tie" aria-hidden="true">${d.e}</span><div class="tx"><b>${d.n}</b><div class="mut">${money(left)} still needed</div></div></div>${goalBar(t.r,t.c)}<p class="mut">Sample cost. Your gift goes to ${esc(sh.n)}. The shelter share (example, about ${PCT(SHELTER_SHARE())}% of your gift) goes to this item.${k==='food'?'':` If the item is already covered, the extra goes to ${esc(p.Name)}’s food and daily care.`}</p><div class="amts it">${amts.map(a=>`<button class="btn hot" data-amt="${a}" data-sh="${sh.id}" data-pet="${p.id}" data-itm="${k}">${money(a)}</button>`).join('')}</div>${full<=200?`<p class="mut" style="margin-top:0">A gift of ${money(full)} should cover the rest of this item.</p>`:''}<button class="linkb" data-moneyflow="don">How the money flows (demo)</button>`);S.donSh=sh.id;S.donPet=p.id;$('#sheet').classList.add('mid')};
+ open(`${d.n} for ${esc(p.Name)}`,`<div class="itmh"><span class="tie" aria-hidden="true">${d.e}</span><div class="tx"><b>${d.n}</b><div class="mut">${money(left)} still needed</div></div></div>${goalBar(t.r,t.c)}<p class="mut">Sample cost. Your gift goes to ${esc(sh.n)}. The shelter share (example, about ${PCT(SHELTER_SHARE())}% of your gift) goes to this item.${k==='food'?'':` If the item is already covered, the extra goes to ${esc(p.Name)}’s food and daily care.`}</p>${amtBtns(amts,` data-sh="${sh.id}" data-pet="${p.id}" data-itm="${k}"`)}${full<=200?`<p class="mut" style="margin-top:0">A gift of ${money(full)} should cover the rest of this item.</p>`:''}<button class="linkb" data-moneyflow="don">How the money flows (demo)</button>`);S.donSh=sh.id;S.donPet=p.id;$('#sheet').classList.add('mid')};
 
 /* ---------- Shelters tab ---------- */
 S.shCity=S.shCity||'all';

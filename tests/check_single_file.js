@@ -129,7 +129,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     click(pt, pt.document.querySelector('#planBtn'));
     await new Promise(r => setTimeout(r, 30));
     const t = [...pt.document.querySelectorAll('#sheetIn .plan h3')].map(h => h.textContent).join(' | ');
-    check(/US\$ 5\/mês/.test(t) && /Grátis/.test(t), 'plan prices in Portuguese: ' + t);
+    check(/US\$\s5\/mês/.test(t) && /Grátis/.test(t), 'plan prices in Portuguese: ' + t);
   }
 
   // 5c. Profile cover: text sits below the cover; the cover can be changed and is kept on this device.
@@ -150,10 +150,10 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     check(/F59E0B 45%/.test(st) && !st.includes(bad), 'cover: a stored value that is not a known cover or a JPEG picture is ignored (' + bad.slice(0, 20) + ')');
   }
 
-  // 5d. Pet photos: big cards show the whole photo over a blurred copy, small spots keep the top (the face).
-  const fg = [...d.querySelectorAll('svg.ph.fill.fg')], bgs = [...d.querySelectorAll('svg.ph.fill.bg')];
+  // 5d. Pet photos: big cards show the whole photo over the colours of its own background, small spots keep the top (the face).
+  const fg = [...d.querySelectorAll('svg.ph.fill.fg')], bgs = [...d.querySelectorAll('span.ph.fill.bgs[style*="linear-gradient"]')];
   const smalls = [...d.querySelectorAll('svg.ph:not(.fill)')];
-  check(fg.length > 0 && fg.length === bgs.length && fg.every(s => s.getAttribute('preserveAspectRatio') === 'xMidYMid meet' && s.previousElementSibling && s.previousElementSibling.classList.contains('bg')), 'pet photos on cards: whole photo (meet) over a blurred copy (' + fg.length + ' cards)');
+  check(fg.length > 0 && fg.length === bgs.length && fg.every(s => s.getAttribute('preserveAspectRatio') === 'xMidYMid meet' && s.previousElementSibling && s.previousElementSibling.classList.contains('bgs')), 'pet photos on cards: whole photo (meet) over the colours of its own background (' + fg.length + ' cards)');
   check(!d.querySelector('svg.ph[preserveAspectRatio="xMidYMid slice"]:not(.bg)') && smalls.every(s => s.getAttribute('preserveAspectRatio') === 'xMidYMin slice'), 'small pet photos keep the top of the photo (' + smalls.length + ' spots)');
 
   // 5e. "Why the AI flagged this pet": every bar has a coloured fill on its own class (the chat bubble

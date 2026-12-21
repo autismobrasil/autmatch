@@ -12,11 +12,11 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // English strings that must show in English and must not show in the other languages.
-const EN = ['listings so far', 'Listings so far', 'In past data, pets from shelters', 'Smaller shelters with fewer',
+const EN = ['46 listings', 'Listings so far', 'In past data, pets from shelters', 'Smaller shelters with fewer',
   'Shelter listing volume', 'small rescuers', 'pattern in past listings', 'Pets this shelter has listed',
   'RescuerPetCount is optional', 'how many pets the shelter has listed', 'Rescuer size', 'Small rescuer', 'example number of listings'];
-const LOCAL = { pt: ['Porte do protetor ou abrigo', 'anúncios até agora', 'Volume de anúncios do abrigo', 'pequenos resgatadores'],
-  ms: ['Saiz penyelamat', 'iklan setakat ini', 'Jumlah iklan rumah perlindungan', 'penyelamat kecil'] };
+const LOCAL = { pt: ['Porte do protetor ou abrigo', '46 anúncios', 'Anúncios até agora: 4', 'Volume de anúncios do abrigo', 'pequenos resgatadores'],
+  ms: ['Saiz penyelamat', '46 iklan', 'Iklan setakat ini: 4', 'Jumlah iklan rumah perlindungan', 'penyelamat kecil'] };
 
 async function run(lang) {
   const errors = [];
@@ -67,7 +67,7 @@ async function run(lang) {
   check(errors.length === 0, `${lang}: no script errors on the screens with shelter listing volume` + (errors.length ? ' ' + errors.join('; ') : ''));
   if (lang === 'en') {
     for (const k of EN) check(all.includes(k), `en: "${k}" shows`);
-    check(/46 listings so far/.test(all) && /Listings so far: 4 \(sample\)/.test(all), 'en: shelter cards and pages show their listing counts');
+    check(/46 listings/.test(all) && /Listings so far: 4 \(sample\)/.test(all), 'en: shelter cards and pages show their listing counts');
     const bad = w.__ev("(()=>{const out=[];for(const p of pets){const s=shelters.find(x=>x.id===p.sh);if(s&&p.RescuerPetCount!==s.listed)out.push(p.id)}return out.concat(pets.filter(p=>p.sh).length?[]:['no shelter pets'])})()");
     check(Array.isArray(bad) && bad.length === 0, 'en: each shelter pet uses its shelter\'s listing count as RescuerPetCount');
     check(!!d.querySelector('[data-tpn="RescuerPetCount"],#tp-RescuerPetCount,[name="RescuerPetCount"]') || /Pets this shelter has listed/.test(all), 'en: the new pet form has a shelter listing volume field');
