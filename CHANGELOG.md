@@ -10,6 +10,7 @@ The model does not change: LightGBM 2.2.0, same file, same scores.
 - The chat with a shelter has a Donate button. Closing the donation goes back to the chat.
 - Shared posts show the first name of the shelter. The Sponsor button is on the same line as its link. The verified mark follows the size of the text next to it.
 - The Activist plan is full blue, and the ticks of the 4 plans line up with the plan name. The last points notice still in English is translated.
+- "Try a better listing" says it is a simulation with nothing to upload. Each result has its label and "before → after" on a line that never splits, and the options have the same space between them. The model and its numbers did not change.
 
 **Money and donations**
 - The parts of a gift always add up to the gift, in RM and in US$, with the same names and the same order on the review, the receipt and the Shelters page.

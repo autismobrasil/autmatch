@@ -82,6 +82,17 @@ async function run(browser, base, lang, dark, big) {
     const cb = await p.evaluate(() => [...document.querySelectorAll('.chatacts button')].map(b => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: r.height, cut: b.scrollWidth > b.clientWidth }; }));
     check(cb.length === 4 && cb.every(b => b.w === cb[0].w && b.h >= 44 && !b.cut), `${tag}, ${w} x ${h}: the 4 buttons of a shelter chat have the same size and nothing is cut`);
     await ev('close(),0');
+    await ev("meetPet(pets.find(p=>p.Name==='Bramble').id),0"); await p.waitForTimeout(150);
+    const im = await p.evaluate(() => {
+      const c = document.querySelector('#sheetIn .imp'), f = c.querySelector('form'), box = c.getBoundingClientRect();
+      f.elements.ph.value = '3'; f.elements.vid.checked = f.elements.desc.checked = true; f.dispatchEvent(new Event('change', { bubbles: true })); f.elements.vid.dispatchEvent(new Event('change', { bubbles: true }));
+      const txt = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      const ck = [...c.querySelectorAll('.ck')].map(l => { const q = l.getBoundingClientRect(), t = txt(l.lastChild); return { h: q.height, d: Math.abs((t.top - q.top) - (q.bottom - t.bottom)) }; });
+      return { ck, rows: [...c.querySelectorAll('.impr .ba')].map(e => { const t = txt(e); return { one: getComputedStyle(e).whiteSpace === 'nowrap' && t.height < (e.querySelector('.mny') ? 50 : 30), fit: t.right <= box.right - 10 }; }), par: /\(US\$/.test(c.innerText) };
+    });
+    check(im.ck.length === 2 && im.ck.every(k => k.h >= 44 && k.d <= 3), `${tag}, ${w} x ${h}: "Try a better listing" has the same space around each option (${JSON.stringify(im.ck)})`);
+    check(im.rows.length === 3 && im.rows.every(r => r.one && r.fit) && !im.par, `${tag}, ${w} x ${h}: its results never split and fit the card`);
+    await ev('close(),0');
   }
 
   check(!outside.length, `${tag}: nothing was loaded from another site` + (outside.length ? ': ' + outside.join(' ') : ''));

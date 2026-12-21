@@ -440,6 +440,15 @@ async function run(lang) {
   check(duo.length > 0 && duo.every(x => { const b = x.querySelector('button[aria-label]'); return b && !/\s/.test(b.textContent.trim()) && b.getAttribute('aria-label').startsWith(b.textContent.trim() + ' '); }), `${lang}: shared posts show the first name of the shelter and read the full name aloud (${duo.length})`);
   check(/#sheetIn \.plan ul\{padding-inline-start:0\}/.test(css) && /\.plan\.pc2,:root\.dark \.plan\.pc2\{background:linear-gradient\(135deg,#2563EB,#4F46E5\);color:#fff/.test(css), `${lang}: the Activist plan is full blue and the ticks line up with the plan name`);
 
+  ev("meetPet(pets.find(p=>p.Name==='Bramble').id)", 'pet'); await wait(40);
+  const imp = d.querySelector('#sheetIn .imp');
+  check(imp.textContent.includes({ en: 'Simulation for the shelter: tick what you would change and see the new score. Nothing to upload.', pt: 'Simulação para o abrigo: marque o que mudaria e veja a nova nota. Não precisa enviar nada.', ms: 'Simulasi untuk rumah perlindungan: tandakan apa yang anda akan ubah dan lihat skor baharu. Tidak perlu muat naik apa-apa.' }[lang]) && !imp.querySelector('[type=file]'), `${lang}: "Try a better listing" says it is a simulation with nothing to upload`);
+  const impF = imp.querySelector('form'); impF.elements.vid.checked = impF.elements.desc.checked = true; impF.elements.ph.value = '3';
+  impF.elements.vid.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(40);
+  const less = imp.querySelector('.impv.down');
+  check(imp.querySelectorAll('.impr li').length === 3 && imp.querySelectorAll('.impr .mny').length === 2 && !!less && less.textContent.startsWith({ en: 'Less to raise, about', pt: 'A menos para arrecadar, cerca de', ms: 'Kurang untuk dikumpul, kira-kira' }[lang]) && !!less.querySelector('.mny b') && !/\(US\$/.test(imp.textContent), `${lang}: its result has a label and before → after on each row, RM in bold and US$ below`);
+  ev("close()", 'close'); await wait(20);
+
   check(errors.length === 0, `${lang}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
   w.close();
 }
