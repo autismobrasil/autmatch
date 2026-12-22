@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.8 (2026-12-22)
+
+Three fixes for screen readers and voice control, each one first seen in 2.7.7 with an automatic check (axe). Nothing changes on the screen. The model, the prices and the numbers stay the same, and what people saved on their device is kept. The code is frozen again after it.
+
+- **Names of buttons:** the name of the wait risk button and of the currency button now starts with the words written on it, in the three languages, so a person can say what they see. Messages also says how many are new.
+- **Club:** the title after the page title is now one level below it. It skipped a level.
+- **Stories, highlights and saved pets:** they are read as buttons. They were marked as list items, which hid that they can be pressed.
+
 ## 2.7.7 (2026-12-22)
 
 Five adjustments, each one first seen in 2.7.6. The model, the prices and the numbers stay the same, and what people saved on their device is kept. The code is frozen again after it.

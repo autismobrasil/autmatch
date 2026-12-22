@@ -874,6 +874,52 @@ async function fourteenth(browser, base, lang, w, h, dark, ts) {
   await c.close();
 }
 
+/* 2.7.8: three fixes for screen readers and voice control, each one seen in 2.7.7 first. Nothing changes on the screen. */
+async function fifteenth(browser, base, lang, w, h, dark) {
+  const phone = w < 1024, tag = `${lang} ${w} x ${h}${dark ? ' dark' : ''}, 2.7.8`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+  await c.addInitScript(l => { if (!sessionStorage.t) { sessionStorage.t = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light' });
+  const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  const tap = s => phone ? p.tap(s) : p.click(s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('skipToApp(),0'); await p.waitForTimeout(400);
+
+  /* 1. the name of a button starts with the words on it */
+  const risk = { en: /^Wait risk: (\d+)% chance of waiting 100\+ days for a home: (high|medium|low) risk\. The average pet has \d+%\.$/, pt: /^Risco de espera: (\d+)% de chance de esperar 100\+ dias por um lar: risco (alto|médio|baixo)\. A média dos pets é \d+%\.$/, ms: /^Risiko menunggu: (\d+)% kemungkinan menunggu 100\+ hari untuk rumah: risiko (tinggi|sederhana|rendah)\. Purata haiwan ialah \d+%\.$/ }[lang];
+  const seen = [];
+  for (const v of ['v-feed', 'v-ai', 'v-adopt', 'tpSheet']) {
+    await ev(v === 'tpSheet' ? "tpSheet('panel'),0" : `show('${v}'),0`); await p.waitForTimeout(500);
+    seen.push(...await p.evaluate(() => [...document.querySelectorAll('.rpl')].filter(b => b.getClientRects().length).map(b => [b.innerText.trim(), b.getAttribute('aria-label')])));
+  }
+  await ev('close(),0'); const off = seen.filter(([t, n]) => !n.startsWith(t) || !risk.test(n));
+  check(seen.length > 12 && !off.length && new Set(seen.map(x => x[1].match(risk)?.[2])).size === 3, `${tag}: ${seen.length} wait risk buttons are named with the words on them${off.length ? ': ' + JSON.stringify(off[0]) : ''}`);
+  const cur = () => p.evaluate(() => { const b = document.querySelector('.curb'); return [[...b.querySelectorAll('span')].map(x => x.textContent).join(' '), b.getAttribute('aria-label')]; });
+  const c1 = await cur(); await p.locator('.curb').click(); await p.waitForTimeout(200); const c2 = await cur(); await p.locator('.curb').click(); await p.waitForTimeout(200);
+  const say = { en: ['amounts in RM. Switch to US$', 'amounts in US$. Switch to RM'], pt: ['valores em RM. Mudar para US$', 'valores em US$. Mudar para RM'], ms: ['jumlah dalam RM. Tukar ke US$', 'jumlah dalam US$. Tukar ke RM'] }[lang];
+  check([c1, c2].every((x, i) => x[1] === `${x[0]}: ${say[i]}`), `${tag}: the currency button is named with the words on it, in both states (${c1[1]} / ${c2[1]})`);
+  const msg = () => p.evaluate(() => { const d = document.querySelector('#msgDot'); return [d.hidden ? '' : d.textContent, document.querySelector('#msgBtn').getAttribute('aria-label')]; });
+  const m1 = await msg(); await ev('S.threads.forEach((t,i)=>t.unread=!i),S.reqs.length=0,updDot(),0'); await p.waitForTimeout(150); const one = await msg();
+  await ev('S.threads.forEach(t=>t.unread=false),S.reqs.length=0,updDot(),0'); await p.waitForTimeout(150); const m2 = await msg();
+  const M = { en: ['Messages', 'new'], pt: ['Mensagens', 'novas'], ms: ['Mesej', 'baharu'] }[lang];
+  check(+m1[0] > 0 && m1[1] === `${M[0]}: ${m1[0]} ${M[1]}` && one[1] === `${M[0]}: 1 ${lang === 'pt' ? 'nova' : M[1]}` && !m2[0] && m2[1] === M[0], `${tag}: Messages says how many are new, and only its name when none is (${m1[1]} / ${one[1]} / ${m2[1]})`);
+
+  /* 2. the Club title comes right after the page title */
+  await ev("show('v-club'),0"); await p.waitForTimeout(300);
+  const H = await p.evaluate(() => [...document.querySelectorAll('#v-club h1,#v-club h2,#v-club h3')].map(x => x.tagName + ' ' + x.innerText.split('\n')[0]));
+  check(H.length > 1 && /^H1/.test(H[0]) && /^H2/.test(H[1]), `${tag}: in the Club no title level is skipped (${H.slice(0, 2)})`);
+
+  /* 3. stories, highlights and saved pets are read as buttons */
+  await ev("S.liked.add('bramble'),S.savedReels.add(0),0"); const B = [];
+  for (const [s, q] of [["show('v-feed')", '#v-feed .stories'], ["S.meView='saved',show('v-me'),renderMe()", '#v-me .hl'], ['0', '#v-me .pgrid3'], ["S.personId=shelters[0].id,show('v-person'),renderPerson()", '#v-person .hlrow']]) {
+    await ev(s + ',0'); await p.waitForTimeout(250);
+    B.push(...await p.evaluate(q => [...document.querySelectorAll(q)].map(g => [q, g.getAttribute('role') === 'group' && !!g.getAttribute('aria-label'), g.children.length, [...g.children].every(b => b.tagName === 'BUTTON' && !b.hasAttribute('role'))]), q));
+  }
+  check(new Set(B.map(x => x[0])).size === 4 && B.every(x => x[1] && x[2] && x[3]) && !await p.locator('button[role=listitem]').count(), `${tag}: stories, highlights and saved pets are buttons in a named group (${B.map(x => x[2])})`);
+  const s0 = p.locator('#v-feed .story').nth(1); await ev("show('v-feed'),0"); await p.waitForTimeout(250); await s0.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  check(await p.locator('#fs').isVisible(), `${tag}: Enter opens a story`);
+  check(!errors.length, `${tag}: no script errors ${errors.slice(0, 2)}`); await c.close();
+}
+
 /* 2.7.4: fixes only, each one seen in 2.7.3 first */
 async function twelfth(browser, base, lang, w, h, dark, ts, as) {
   const phone = w < 1024, tag = `${lang} ${w}${as ? ' seen as a phone' : ''}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.7.4`, errors = [];
@@ -1044,6 +1090,7 @@ async function eleventh(browser, base, lang, w, h, dark, big) {
     if (on(twelfth)) await Promise.all([['pt', 327, 610, true, 3], ['ms', 390, 844, false, 1], ['pt', 1440, 900, true, 3, true], ['en', 360, 740, true, 1], ['pt', 1360, 600, false, 1]].map(d => twelfth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.4: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(thirteenth)) await Promise.all([['pt', 327, 610, true, 1], ['ms', 390, 844, false, 3], ['en', 360, 740, false, 1], ['pt', 1350, 600, true, 1], ['ms', 1440, 900, false, 3], ['en', 1350, 600, false, 1, true]].map(d => thirteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.5: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(fourteenth)) await Promise.all([['pt', 327, 610, false, 1], ['pt', 327, 610, true, 3], ['ms', 360, 740, false, 1], ['en', 1440, 900, false, 1], ['pt', 1350, 600, true, 1]].map(d => fourteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.7: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(fifteenth)) await Promise.all([['en', 327, 610, false], ['pt', 360, 740, true], ['ms', 390, 844, false], ['pt', 1440, 900, false], ['ms', 1350, 600, true]].map(d => fifteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.8: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');
