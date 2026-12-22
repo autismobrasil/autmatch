@@ -141,7 +141,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   // 5d. Pet photos: big cards show the whole photo over the colours of its own background, small spots keep the top (the face).
   const fg = [...d.querySelectorAll('svg.ph.fill.fg')], bgs = [...d.querySelectorAll('span.ph.fill.bgs[style*="linear-gradient"]')];
   const smalls = [...d.querySelectorAll('svg.ph:not(.fill)')];
-  check(fg.length > 0 && fg.length === bgs.length && fg.every(s => s.getAttribute('preserveAspectRatio') === 'xMidYMid meet' && s.previousElementSibling && s.previousElementSibling.classList.contains('bgs')), 'pet photos on cards: whole photo (meet) over the colours of its own background (' + fg.length + ' cards)');
+  check(fg.length > 0 && fg.length === bgs.length && fg.every(s => s.getAttribute('preserveAspectRatio') === (s.classList.contains('cutr') ? 'xMaxYMid meet' : 'xMidYMid meet') && s.previousElementSibling && s.previousElementSibling.classList.contains('bgs')), 'pet photos on cards: whole photo (meet) over the colours of its own background (' + fg.length + ' cards)');
   check(!d.querySelector('svg.ph[preserveAspectRatio="xMidYMid slice"]:not(.bg)') && smalls.every(s => s.getAttribute('preserveAspectRatio') === 'xMidYMin slice'), 'small pet photos keep the top of the photo (' + smalls.length + ' spots)');
 
   // 5e. "Why the AI flagged this pet": every bar has a coloured fill on its own class (the chat bubble
