@@ -24,7 +24,7 @@ The model does not change: LightGBM 2.2.0, same file, same scores.
 - In Portuguese, words about a pet follow its gender. Missing Portuguese and Malay texts were added.
 
 **Third correction (2026-12-22): phone and computer together**
-- Shelters show their first name and the verified badge on every screen. The full name stays on the shelter's own page and for screen readers.
+- Shelters show their first name and the verified badge on every screen. Screen readers still say the full name.
 - "I'm a shelter" is the first card of Partner shelters, and it is also in the Profile menu and in the search. "Test a new pet" has a shorter form, "Score many" takes a file or pasted text, and the result opens with what to do first.
 - Donations: the sheet, the review and the receipt use the same three names, colours and shares. The review says which pet's care fund gets the shelter part. The pages for one pet no longer ask to pick a shelter.
 - Videos: the icons beside the video are readable on light photos, the menu has a label, the caption is never cut short, and the options sheet has four equal speeds. Sample videos say the picture is AI-generated.
