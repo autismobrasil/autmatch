@@ -874,6 +874,73 @@ async function fourteenth(browser, base, lang, w, h, dark, ts) {
   await c.close();
 }
 
+/* 2.7.9: Log out erases the demo data; letters in every avatar can be read */
+async function sixteenth(browser, base, lang, w, h, dark) {
+  const phone = w < 1024, tag = `${lang} ${w} x ${h}${dark ? ' dark' : ''}, 2.7.9`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+  const keep = { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', 'autmatch.cur': 'US$', 'autmatch.a11y': JSON.stringify({ ts: 1 }) };
+  await c.addInitScript(l => { if (!sessionStorage.t) { sessionStorage.t = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, keep);
+  const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  const tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(300); };
+  const store = () => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('autmatch.')).map(k => [k, localStorage.getItem(k)])));
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('skipToApp(),0'); await p.waitForTimeout(400); await ev('S.plan=3,S.fv=false,rerender(),0');
+
+  /* 1. a shelter, a pet in it, a community and a gift, made with the app's own forms */
+  await ev("openShelterReg(),0"); await p.waitForTimeout(300);
+  if (await p.locator('#sheet [data-shstart]').count()) await tap('#sheet [data-shstart]');
+  await ev("S.shApp={n:'Happy Tails Test',city:REG_CITIES[0],ct:'keeper@example.test',rsz:RSZ[0][0],logo:'',status:'verified'},saveShApp(),syncMine(),setAcct('own','',1),0"); await ev("close(),show('v-me'),0"); await p.waitForTimeout(300);
+  await tap('#v-me [data-spnew]'); await p.fill('#spF [name="Name"]', 'Secretpet'); await p.waitForTimeout(150); await tap('#spF button.hot, #sheet .spst .btn.hot'); await ev('close(),0');
+  await ev("setAcct('me','',1),0"); const nc = async n => { await ev("(()=>{const b=document.createElement('button');b.dataset.newcom='';document.body.append(b);b.click();b.remove()})()"); await p.waitForTimeout(250); await p.fill('#ncN', n); await p.fill('#ncD', 'Morning walks near the lake'); await ev("$('#ncF').requestSubmit(),0"); await p.waitForTimeout(350); };
+  await nc('Lake Morning Walkers'); await ev("close(),giveNow(20,'sc','bramble'),0"); await p.waitForTimeout(300); await ev('close(),saveDemo(),0');
+  const S0 = await store(), typed = o => ['keeper@example.test', 'Secretpet', 'Lake Morning Walkers'].filter(t => JSON.stringify(o).includes(t));
+  check(typed(S0).length === 3 && !!S0['autmatch.demo.v2'], `${tag}: a shelter with a contact, its pet, a community and a gift are saved on the device`);
+
+  /* letters in avatars: at least 4.5 to 1 */
+  const low = await p.evaluate(async () => {
+    const X = s => window.__ev(s), L = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; }, R = (a, b) => (Math.max(L(a), L(b)) + .05) / (Math.min(L(a), L(b)) + .05), box = document.createElement('div'), o = []; document.body.append(box);
+    const all = JSON.parse(X("JSON.stringify([...people,...shelters,...S.reqs,...S.threads].map(x=>[x.n,x.c]).concat([['someone in the comments',(cmAv+'').match(/:'(#[0-9A-Fa-f]{6})'/)[1]]]))"));
+    all.forEach(([n, c]) => { box.innerHTML = '<span class="av">XY</span>'; const e = box.firstChild; e.style.background = c; const r = R(getComputedStyle(e).backgroundColor, getComputedStyle(e).color); o.push([n, c, +r.toFixed(2)]); });
+    JSON.parse(X('JSON.stringify(COMBG)')).forEach((g, i) => g.match(/#[0-9a-fA-F]{6}/g).forEach(c => { box.innerHTML = '<i></i>'; box.firstChild.style.color = c; o.push(['community ' + (i + 1), c, +R(getComputedStyle(box.firstChild).color, 'rgb(255,255,255)').toFixed(2)]); }));
+    box.remove(); return o;
+  });
+  const bad = low.filter(x => x[2] < 4.5);
+  check(low.length > 18 && !bad.length, `${tag}: the ${low.length} colours behind the letters of an avatar reach 4.5 to 1${bad.length ? ': ' + bad.map(x => x.join(' ')).join(', ') : ` (lowest ${Math.min(...low.map(x => x[2]))})`}`);
+  const shown = [];
+  for (const go of ["show('v-feed')", "S.aiMode='owners',show('v-ai'),renderAI()", "S.comTab='people',show('v-com'),renderCom()", "show('reels')", "show('v-me')", "S.personId='p:mei',show('v-person'),renderPerson()"]) {
+    await ev(go + ',0').catch(() => 0); await p.waitForTimeout(250);
+    shown.push(...await p.evaluate(() => { const L = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; }; return [...document.querySelectorAll('.av')].filter(e => e.getClientRects().length && !e.querySelector('svg,img') && e.textContent.trim()).map(e => { const s = getComputedStyle(e), a = L(s.backgroundColor), b = L(s.color); return [e.textContent.trim(), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; }); }));
+  }
+  check(shown.some(x => x[0] === 'ML') && shown.every(x => x[1] >= 4.5), `${tag}: every letter avatar on the screens reaches 4.5 to 1 (${[...new Set(shown.map(x => x.join(' ')))].join(', ')})`);
+
+  /* 2. Log out: warns first, Cancel changes nothing, then everything typed is gone */
+  await ev("S.personId=null,show('v-me'),meMenu(),0"); await p.waitForTimeout(300); await tap('#sheet [data-signout]');
+  const ask = await p.evaluate(() => { const s = document.querySelector('#sheet'); return s.hidden ? '' : s.innerText; });
+  const W = { en: [/Log out\?/, /erases everything this demo saved on this device/, /Language, theme, currency and accessibility settings stay/], pt: [/Sair\?/, /apaga tudo o que esta demonstração salvou neste aparelho/, /Idioma, tema, moeda e acessibilidade continuam/], ms: [/Log keluar\?/, /memadamkan semua yang disimpan oleh demo ini pada peranti ini/, /Tetapan bahasa, tema, mata wang dan kebolehcapaian kekal/] }[lang];
+  const fits = await p.evaluate(() => { const s = document.querySelector('#sheetIn'); return s.scrollWidth <= s.clientWidth + 1 && [...s.querySelectorAll('button')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 40; }); });
+  check(W.every(r => r.test(ask)) && fits, `${tag}: Log out warns first that the demo data will be erased, whole on the screen (${ask.replace(/\s+/g, ' ').slice(0, 400)})`);
+  if (ask && await p.locator('#sheet [data-signout="go"]').count()) {
+    await tap('#sheet .btn.alt[data-close]'); const S1 = await store();
+    check(typed(S1).length === 3 && await ev('S.entered') && await p.locator('#splash').isHidden(), `${tag}: Cancel keeps everything and stays in the app`);
+    await ev('meMenu(),0'); await p.waitForTimeout(250); await tap('#sheet [data-signout]');
+    /* nothing that was still open in memory is written again while the page goes */
+    const race = await p.evaluate(() => { const X = window.__ev; document.querySelector('#sheet [data-signout="go"]').click(); X('saveMine(),saveAcct(),saveShApp(),saveDemo(),0'); return JSON.stringify(Object.entries(localStorage)); });
+    check(!typed(race).length, `${tag}: after Log out the app has nothing left in memory to save again${typed(race).length ? ': ' + typed(race) : ''}`);
+    await p.waitForLoadState('load'); await p.waitForTimeout(900);
+  }
+  const S2 = await store(); check(await p.locator('#splash').isVisible() && !typed(S2).length && !S2['autmatch.demo.v2'], `${tag}: Log out goes to the welcome screen and erases the shelter, its contact, the pet, the community and the gift${typed(S2).length ? ': still there: ' + typed(S2) : ''}`);
+  await p.reload(); await p.waitForTimeout(700); const S3 = await store();
+  const same = Object.keys(keep).every(k => S3[k] === keep[k]), look = await p.evaluate(() => [document.documentElement.lang.slice(0, 2), document.documentElement.classList.contains('dark')].join());
+  check(!typed(S3).length && await p.locator('#splash').isVisible() && same && look === `${lang},${dark}`, `${tag}: after a reload it is all still gone, and language, theme, currency and accessibility stayed (${Object.keys(S3)}; ${look})`);
+  await ev('skipToApp(),0'); await p.waitForTimeout(400); const left = await ev("[S.shApp?1:0,S.myPets.length,communities.filter(c=>c.mine).length,S.donations.length,shelters.filter(s=>s.mine).length,S.acct,CUR].join()");
+  check(left === '0,0,0,0,0,me,US$' && !typed(await store()).length, `${tag}: the next person starts with an empty demo (${left})`);
+
+  /* a community saved by an older version keeps its place in the palette */
+  await p.evaluate(() => localStorage.setItem('autmatch.mycom', JSON.stringify([{ id: 'my1766400000000', n: 'Older group', d: 'Saved before', bg: 'linear-gradient(135deg,#ff6b5b,#ffc23d)', topics: [] }]))); await p.reload(); await p.waitForTimeout(700);
+  check(await ev("communities.find(c=>c.mine).bg===COMBG[1]"), `${tag}: a community saved before keeps its own colour, now darker`);
+  check(!errors.length, `${tag}: no script errors ${errors.slice(0, 2)}`); await c.close();
+}
+
 /* 2.7.8: three fixes for screen readers and voice control, each one seen in 2.7.7 first. Nothing changes on the screen. */
 async function fifteenth(browser, base, lang, w, h, dark) {
   const phone = w < 1024, tag = `${lang} ${w} x ${h}${dark ? ' dark' : ''}, 2.7.8`, errors = [];
@@ -1091,6 +1158,7 @@ async function eleventh(browser, base, lang, w, h, dark, big) {
     if (on(thirteenth)) await Promise.all([['pt', 327, 610, true, 1], ['ms', 390, 844, false, 3], ['en', 360, 740, false, 1], ['pt', 1350, 600, true, 1], ['ms', 1440, 900, false, 3], ['en', 1350, 600, false, 1, true]].map(d => thirteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.5: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(fourteenth)) await Promise.all([['pt', 327, 610, false, 1], ['pt', 327, 610, true, 3], ['ms', 360, 740, false, 1], ['en', 1440, 900, false, 1], ['pt', 1350, 600, true, 1]].map(d => fourteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.7: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(fifteenth)) await Promise.all([['en', 327, 610, false], ['pt', 360, 740, true], ['ms', 390, 844, false], ['pt', 1440, 900, false], ['ms', 1350, 600, true]].map(d => fifteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.8: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(sixteenth)) await Promise.all([['en', 327, 610, false], ['pt', 360, 740, true], ['ms', 390, 844, false], ['pt', 1440, 900, false], ['ms', 1350, 600, true]].map(d => sixteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.9: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');

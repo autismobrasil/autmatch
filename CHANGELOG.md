@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.9 (2026-12-22)
+
+Two fixes, each one first seen in 2.7.8. The model, the prices and the numbers stay the same. The code is frozen again after it.
+
+- **Log out erases the demo data:** it now removes everything the demo saved on the device, including the shelter registration with its contact, the shelter account with its pets, and the communities the person created. These three used to stay. A warning comes first, in the three languages, and Cancel changes nothing. Language, theme, currency and accessibility settings stay. Without a log out, what people saved is kept, as before.
+- **Letters in avatars:** the colours behind white letters are darker, so every one reaches a contrast of at least 4.5 to 1, in light and in dark. On the sample screens this changes only Mei Ling's circle (3.15 before, 4.71 now), because the others show a photo. A community created without a photo also gets the darker colours.
+
 ## 2.7.8 (2026-12-22)
 
 Three fixes for screen readers and voice control, each one first seen in 2.7.7 with an automatic check (axe). Nothing changes on the screen. The model, the prices and the numbers stay the same, and what people saved on their device is kept. The code is frozen again after it.
