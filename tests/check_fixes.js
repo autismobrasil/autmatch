@@ -16,9 +16,9 @@ check(!/being confirmed|em confirmação|sedang disahkan|Rule 4b|explicitly prov
 check(/Section 4 \(4\.a, 4\.b\)/.test(readme) && /non-commercial/.test(readme) && /Section 4 \(4\.a, 4\.b\)/.test(mjson) && /non-commercial/.test(html), 'data terms: Section 4 (4.a, 4.b), non-commercial use, in the app, README and model file');
 
 const WANT = {
-  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Relevant|Newest|Oldest', listed: 'days ago', local: 'Scores stay on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, shelters, posts and videos', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', photo: 'Upload a photo', photoNote: 'stays on this device only', earn: 'How to earn points', spShort: 'The AI shows which pets may wait longest.', how: 'How is it calculated?', riskW: 'risk of', about: 'About' },
-  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'há ', local: 'As notas ficam no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, abrigos, posts e vídeos', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', photo: 'Enviar foto', photoNote: 'fica só neste aparelho', earn: 'Como ganhar pontos', spShort: 'A IA mostra quem corre mais risco de esperar muito.', how: 'Como é calculado?', riskW: 'risco de', about: 'Cerca de' },
-  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Relevan|Terbaru|Terlama', listed: 'hari lalu', local: 'Skor kekal pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan, rumah perlindungan, hantaran dan video', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', photo: 'Muat naik foto', photoNote: 'kekal di peranti ini sahaja', earn: 'Cara memperoleh mata', spShort: 'AI menunjukkan haiwan yang mungkin paling lama menunggu.', how: 'Bagaimana ia dikira?', riskW: 'risiko', about: 'Kira-kira' }
+  en: { watched: 'Watched: +2 points earned', vis: 'Communities: read, join and post', create: 'Start your own community', cap: 'Example share to shelters', sort: 'Relevant|Newest|Oldest', listed: 'days ago', local: 'Scores stay on your device', emo: 'Add an emoji', voice: 'Love your voice note! (sample reply)', search: 'Search', ph: 'Search pets, posts and more', dogWord: 'dog', none: 'Nothing found', com: 'Communities', more: 'More', club: 'Club', abuse: 'Abuse protection', photo: 'Upload a photo', photoNote: 'stays on this device only', earn: 'How to earn points', spShort: 'The AI shows which pets may wait longest.', how: 'How is it calculated?', riskW: 'risk of', about: 'About' },
+  pt: { watched: 'Assistido: +2 pontos ganhos', vis: 'Comunidades: ler, entrar e postar', create: 'Crie sua própria comunidade', cap: 'Parte de exemplo para os abrigos', sort: 'Relevantes|Mais recentes|Mais antigos', listed: 'há ', local: 'As notas ficam no seu aparelho', emo: 'Adicionar um emoji', voice: 'Adorei seu áudio! (resposta de exemplo)', search: 'Buscar', ph: 'Buscar pets, posts e mais', dogWord: 'cachorro', none: 'Nada encontrado', com: 'Comunidades', more: 'Mais', club: 'Clube', abuse: 'Proteção contra abuso', photo: 'Enviar foto', photoNote: 'fica só neste aparelho', earn: 'Como ganhar pontos', spShort: 'A IA mostra quem corre mais risco de esperar muito.', how: 'Como é calculado?', riskW: 'risco de', about: 'Cerca de' },
+  ms: { watched: 'Ditonton: +2 mata diperoleh', vis: 'Komuniti: baca, sertai dan hantar', create: 'Mulakan komuniti anda sendiri', cap: 'Bahagian contoh untuk rumah perlindungan', sort: 'Relevan|Terbaru|Terlama', listed: 'hari lalu', local: 'Skor kekal pada peranti anda', emo: 'Tambah emoji', voice: 'Suka nota suara anda! (balasan contoh)', search: 'Cari', ph: 'Cari haiwan dan lain-lain', dogWord: 'anjing', none: 'Tiada hasil', com: 'Komuniti', more: 'Lagi', club: 'Kelab', abuse: 'Perlindungan penyalahgunaan', photo: 'Muat naik foto', photoNote: 'kekal di peranti ini sahaja', earn: 'Cara memperoleh mata', spShort: 'AI menunjukkan haiwan yang mungkin paling lama menunggu.', how: 'Bagaimana ia dikira?', riskW: 'risiko', about: 'Kira-kira' }
 };
 
 async function run(lang) {
@@ -127,34 +127,38 @@ async function run(lang) {
   d.querySelector('#qR [data-gopost]').click(); await wait(20);
   check(d.querySelector('#sheet').hidden && !d.querySelector('#v-feed').hidden && !!d.querySelector('#v-feed .post.flash'), `${lang}: a post result opens the feed at that post`);
 
-  // 2g. Communities has its own tab on desktop; on a phone it sits in the menu inside Profile (2.6.0).
+  // 2g. Communities has its own tab on desktop; on a phone it sits in More (2.6.7).
   const tc = d.querySelector('nav #t-com'), tme = d.querySelector('nav #t-me');
-  const openMenu = async () => { ev("show('v-me')", 'me'); await wait(30); d.querySelector('#v-me [data-memenu]').click(); await wait(20); };
-  const phoneTabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id).filter(id => !['t-learn', 't-com', 't-club', 't-shelters'].includes(id));
-  check(!!tc && tc.textContent.trim() === W.com && !d.querySelector('nav #t-more'), `${lang}: the side menu has "${W.com}" and there is no More tab`);
-  check(phoneTabs.join() === 't-home,t-match,t-reels,t-adopt,t-me', `${lang}: the phone bar has 5 tabs: Home, Match, Videos, Adopt, Profile (${phoneTabs.join()})`);
-  check(/#t-learn,#t-com,#t-club,#t-shelters\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club,html:where\(:not\(\.asphone\)\) #t-shelters\{display:flex\}/.test(css),
-    `${lang}: Learn and Communities show in the side menu on wide screens, and in the Profile menu on phones`);
+  const tmo = d.querySelector('nav #t-more');
+  const openMenu = async () => { ev("show('v-feed')", 'home'); await wait(30); tmo.click(); await wait(20); };
+  const phoneTabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id).filter(id => !['t-learn', 't-com', 't-club', 't-shelters', 't-reels'].includes(id));
+  check(!!tc && tc.textContent.trim() === W.com && !!tmo && tmo.textContent.trim() === W.more, `${lang}: the side menu has "${W.com}" and the phone bar has "${W.more}"`);
+  check(phoneTabs.join() === 't-home,t-match,t-don,t-adopt,t-more,t-me', `${lang}: the phone bar has 6 tabs: Home, Match, Donate, Adopt, More, Profile (${phoneTabs.join()})`);
+  check(/#t-learn,#t-com,#t-club,#t-shelters,#t-reels\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club,html:where\(:not\(\.asphone\)\) #t-shelters,html:where\(:not\(\.asphone\)\) #t-reels\{display:flex\}/.test(css),
+    `${lang}: Learn and Communities show in the side menu on wide screens, and in More on phones`);
   tc.click(); await wait(20);
   check(!d.querySelector('#v-com').hidden && tc.getAttribute('aria-selected') === 'true' && !d.querySelector('#v-com .seg[aria-label="Learn"]'), `${lang}: the Communities tab opens communities on its own`);
   await openMenu();
-  check(!!d.querySelector('#sheetIn [data-go="v-com"]') && !!d.querySelector('#sheetIn [data-go="v-courses"]'), `${lang}: the Profile menu lists Communities and Learn`);
-  check(!!d.querySelector('#sheetIn [data-go="v-shelters"]') && d.querySelector('#sheetIn .srow').dataset.go === 'v-shelters', `${lang}: Shelters comes first in the Profile menu`);
+  check(!!d.querySelector('#sheetIn [data-go="v-com"]') && !!d.querySelector('#sheetIn [data-go="v-courses"]'), `${lang}: More lists Communities and Learn`);
+  check(!!d.querySelector('#sheetIn [data-go="v-shelters"]') && d.querySelector('#sheetIn .srow').dataset.go === 'v-shelters', `${lang}: Shelters comes first in More`);
   d.querySelector('#sheetIn [data-go="v-courses"]').click(); await wait(20);
-  check(!d.querySelector('#v-courses').hidden && d.querySelector('#sheet').hidden && tme.getAttribute('aria-selected') === 'true', `${lang}: Profile shows as selected while in Learn`);
+  check(!d.querySelector('#v-courses').hidden && d.querySelector('#sheet').hidden && tmo.getAttribute('aria-selected') === 'true', `${lang}: More shows as selected while in Learn`);
+  ev("show('v-me')", 'me'); await wait(30); d.querySelector('#v-me [data-memenu]').click(); await wait(20);
+  check(tme.getAttribute('aria-selected') === 'true' && d.querySelectorAll('#sheetIn .srow').length === 4 && !!d.querySelector('#sheetIn [data-signout]') && !d.querySelector('#sheetIn [data-go]'), `${lang}: the Profile menu keeps only the account items`);
+  ev('close()', 'close menu');
   ev("show('v-sponsor')", 'home');
 
-  // 2h. Club: its own tab before Profile on wide screens and in the Profile menu on phones, with points, levels, badges and coupons.
+  // 2h. Club: its own tab before Profile on wide screens and in More on phones, with points, levels, badges and coupons.
   const tabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id);
   check(tabs.indexOf('t-club') === tabs.indexOf('t-com') + 1 && tabs.indexOf('t-club') < tabs.indexOf('t-me'), `${lang}: Club sits after Communities and before Profile`);
   const tcl = d.querySelector('nav #t-club');
   check(!!tcl && tcl.textContent.trim() === W.club, `${lang}: the menu item reads "${W.club}"`);
   await openMenu();
   const mc = d.querySelector('#sheetIn [data-go="v-club"]');
-  check(!!mc, `${lang}: the Profile menu lists the Club`);
+  check(!!mc, `${lang}: More lists the Club`);
   mc.click(); await wait(30);
   const vc = d.querySelector('#v-club');
-  check(!vc.hidden && d.querySelector('#sheet').hidden && tme.getAttribute('aria-selected') === 'true', `${lang}: the Profile menu opens the Club, and Profile shows as selected`);
+  check(!vc.hidden && d.querySelector('#sheet').hidden && tmo.getAttribute('aria-selected') === 'true', `${lang}: More opens the Club, and More shows as selected`);
   check(vc.textContent.includes(W.earn) && !!vc.querySelector('.meter') && vc.querySelectorAll('.clbad .chip').length === 4 && !!vc.querySelector('[data-coupon]') && !!vc.querySelector('[data-redeempts]'), `${lang}: the Club shows points, levels, badges, coupons and redeem`);
   check(!d.querySelector('#v-me .seg [data-mev="club"]'), `${lang}: the Club is no longer hidden inside Profile`);
   vc.querySelector('[data-setgo="shield"]').click(); await wait(30);
@@ -329,7 +333,9 @@ async function run(lang) {
   const comText = d.querySelector('#v-com').textContent;
   check(comText.includes(W.create) && !!d.querySelector('#v-com .lock'), `${lang}: the communities page offers "create" with a lock on Visitor`);
   ev("openCommunity('first')", 'open community'); await wait(60);
-  check(!!d.querySelector('#sheetIn form[data-topic]'), `${lang}: a Visitor can open a community and reply`);
+  check(!d.querySelector('#sheetIn form') && !!d.querySelector('#sheetIn [data-cjoin]') && !ev("S.joined.has('first')", 'not joined'), `${lang}: opening a community shows it without joining`);
+  d.querySelector('#sheetIn [data-cjoin]').click(); await wait(60);
+  check(!!d.querySelector('#sheetIn form[data-topic]') && !!d.querySelector('#sheetIn form[data-newtopic]') && ev("S.joined.has('first')", 'joined'), `${lang}: a Visitor can join a community, reply and post`);
   ev("close();S.plan=1;communities[0].topics[0].posts.push(['You','A real reply from a test, long enough.']);openCommunity('first')", 'paid post'); await wait(60);
   const mine = d.querySelector('#sheetIn .rp.hlt .pbadge');
   check(!!mine, `${lang}: on a paid plan your posts get a highlight and a plan badge`);
@@ -372,7 +378,8 @@ async function run(lang) {
   // 6b. 2.6.0: Home first, profile buttons and bio, and the theme setting.
   ev("show('v-feed')", 'home'); await wait(30);
   const hf = d.querySelector('#v-feed');
-  check(hf.firstElementChild && !!hf.querySelector('.hsp') && hf.querySelectorAll('.hspc').length === 6 && !!hf.querySelector('.hsp [data-go="v-sponsor"]'), `${lang}: Home starts with 6 pets to sponsor and a See all button`);
+  check(!!hf.querySelector('.hdo [data-sponsor]') && !!hf.querySelector('.hdo [data-moneyflow]') && !!hf.querySelector('.hdo [data-go="v-shelters"]') && !!(hf.querySelector('.hdo').compareDocumentPosition(hf.querySelector('.hsp')) & 4), `${lang}: Home opens with donate, where the money goes and see shelters, before the pets`);
+  check(!!hf.querySelector('.hsp') && hf.querySelectorAll('.hspc').length === 6 && !!hf.querySelector('.hsp [data-go="v-sponsor"]'), `${lang}: Home starts with 6 pets to sponsor and a See all button`);
   check(hf.querySelectorAll('.htabs [role=tab], .htabs button').length === 3, `${lang}: Home has For you, Following and Near me`);
   check([...hf.querySelectorAll('.post')].every(p => !!p.querySelector('.pa2')) && !!hf.querySelector('.post .pdon'), `${lang}: post cards have one action row with a small Donate`);
   ev("show('v-me')", 'me'); await wait(30);

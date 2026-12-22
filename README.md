@@ -33,7 +33,7 @@ AutMatch is an independent entry. It is not made by, endorsed by or affiliated w
 
 ## Layout
 
-On a phone the app has five tabs: **Home**, **Match**, **Videos**, **Adopt** and **Profile**. Home opens first, with long-stay pets to sponsor and then the demo feed. Shelters, Learn, Communities and Club are in the menu inside Profile; on a computer they are in the side bar. Settings › Display › Theme switches between Light, Dark and Automatic.
+On a phone the bar has six items: **Home**, **Match**, **Donate**, **Adopt**, **More** and **Profile**. Home opens first, with one tap to donate and to see the shelters, then long-stay pets to sponsor and the demo feed. More holds Shelters, Videos, For shelters, Learn, Communities, Club and Settings; on a computer they are in the side bar. Settings › Display › Theme switches between Light, Dark and Automatic.
 
 ## What is in this repository
 
@@ -230,7 +230,7 @@ Each pet's care fund goal still comes from the model (estimated days in care × 
 
 ## Community features
 
-Feed, videos, stories, lives, Messenger, courses and communities are always on. They are a browser demo: posts, chats and photos are saved on this device only, with no server.
+Feed, videos, stories, lives, messages, courses and communities are always on. They are a browser demo: posts, chats and photos are saved on this device only, with no server.
 
 ## Abuse protection
 

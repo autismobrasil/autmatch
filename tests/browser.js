@@ -125,13 +125,13 @@ async function phone(browser, base, lang) {
   await ev('closeFs(),0');
 
   // Every screen opened from another one has a 44 px back arrow, and the phone's own back does the same.
-  await hit('#t-me');
   for (const how of ['arrow', 'phone']) {
-    await hit('#v-me [data-go="v-club"]');
+    await hit('#t-me'); await hit('#t-more'); await hit('#sheetIn [data-go="v-club"]');
     const a = await p.evaluate(() => { const b = document.querySelector('#v-club [data-navback]'), r = b && b.getBoundingClientRect(); return r ? [r.width, r.height] : [0, 0]; });
     if (how === 'arrow') await hit('#v-club [data-navback]'); else { await p.goBack(); await p.waitForTimeout(250); }
     check(a[0] >= 44 && a[1] >= 44 && await ev('cur()') === 'v-me', `${tag}: the Club has a back arrow, and going back with the ${how} returns to Profile`);
   }
+  await hit('#t-me');
 
   // Profile: no cover, four numbers on one line, labels on one line.
   const top = await p.evaluate(() => { const v = document.querySelector('#v-me'); v.scrollTop = 0; const y = s => [...v.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top)); const n = y('.pfst > * > b, .pfst > * b'); return { cover: !!v.querySelector('.cover'), n: Math.max(...n) - Math.min(...n) }; });
@@ -236,9 +236,55 @@ async function third(browser, base, lang) {
   await ev("S.setPage='activity',show('v-set'),0"); const at = await p.locator('#v-set').innerText();
   check(lang === 'en' || !/Certificate earned|lessons? done|Not started/.test(at), `${tag}: the activity page has no English left`);
   await ev("show('v-com'),0");
-  check(await p.evaluate(() => { const e = [...document.querySelectorAll('#v-com .tile .ic')].find(x => x.querySelector('text')); return !!e && getComputedStyle(e.querySelector('svg')).backgroundColor === 'rgba(0, 0, 0, 0)'; }), `${tag}: a community made by the person shows its letter on colour`);
+  check(await p.evaluate(() => { const e = [...document.querySelectorAll('#v-com .comb .cbf64')].find(x => x.querySelector('text')); return !!e && getComputedStyle(e.querySelector('svg')).backgroundColor === 'rgba(0, 0, 0, 0)'; }), `${tag}: a community made by the person shows its letter on colour`);
   await c.close();
   check(!errors.length, `${tag}: no errors in the third round` + (errors.length ? ': ' + errors.join(' | ') : ''));
+}
+
+// Fourth round (22 December): the bar with six items, donating from the top of Home, messages and communities.
+const MSG = { en: 'Messages', pt: 'Mensagens', ms: 'Mesej' };
+async function fourth(browser, base, lang) {
+  const tag = `${lang}, 327 x 610`, errors = [];
+  const c = await browser.newContext({ viewport: { width: 327, height: 610 }, isMobile: true, hasTouch: true });
+  await c.addInitScript(l => { if (!sessionStorage.k) { sessionStorage.k = 1; localStorage.setItem('autmatch.lang', l); } }, lang);
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  const hit = async s => { await p.evaluate(s => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length); e.scrollIntoView({ block: 'center', behavior: 'instant' }); e.click(); }, s); await p.waitForTimeout(250); };
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(300); await ev('close(),0'); await p.waitForTimeout(500);
+
+  for (const big of [false, true]) {
+    await ev(`tsSet(${big ? 3 : 1}),0`); await ev("show('v-feed'),0"); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => {
+      document.querySelector('#v-feed').scrollTop = 0;
+      const t = [...document.querySelectorAll('nav [role=tab]')].filter(b => b.getClientRects().length).map(b => ({ id: b.id, q: b.getBoundingClientRect(), cut: b.querySelector('b').scrollWidth > b.querySelector('b').clientWidth + 1 }));
+      const at = id => t.find(x => x.id === id).q, card = document.querySelector('.hdo');
+      return { ids: t.map(x => x.id).join(), same: t.every(x => Math.abs(x.q.width - t[0].q.width) < 1 && x.q.height >= 44), cut: t.filter(x => x.cut).map(x => x.id), mid: Math.abs((at('t-don').right + at('t-adopt').left) / 2 - innerWidth / 2), card: Math.round(card.getBoundingClientRect().bottom - document.querySelector('nav').getBoundingClientRect().top), low: [...card.querySelectorAll('.btn')].some(b => b.getBoundingClientRect().height < 43.5) };
+    });
+    check(r.ids === 't-home,t-match,t-don,t-adopt,t-more,t-me' && r.same && !r.cut.length && r.mid <= 1, `${tag}${big ? ', 120%' : ''}: the bar has 6 equal items, with Donate and Adopt in the middle and no cut label (${JSON.stringify([r.cut, r.mid])})`);
+    check(r.card <= 0 && !r.low, `${tag}${big ? ', 120%' : ''}: donate and see shelters are in view on Home without scrolling (${r.card})`);
+  }
+  await ev('tsSet(1),0');
+  const lit = {};
+  for (const [v, id] of [['v-sponsor', 't-don'], ['v-shelters', 't-more'], ['reels', 't-more'], ['v-courses', 't-more'], ['v-com', 't-more'], ['v-club', 't-more'], ['v-set', 't-me']]) { await ev(`show('${v}'),0`); await p.waitForTimeout(60); const on = await p.evaluate(() => [...document.querySelectorAll('nav [aria-selected=true]')].filter(b => b.getClientRects().length).map(b => b.id).join()); if (on !== id) lit[v] = on; }
+  check(!Object.keys(lit).length, `${tag}: each screen lights its item in the bar ` + (Object.keys(lit).length ? JSON.stringify(lit) : ''));
+
+  // Messages: the dot counts what was not opened, and opening the list does not clear it.
+  await ev("show('v-feed'),0"); const dot = () => p.evaluate(() => { const d = document.querySelector('#msgDot'); return d.hidden ? 0 : +d.textContent; });
+  const d0 = await dot(); await hit('#msgBtn'); const title = await p.locator('#shT').innerText(), d1 = await dot(); await hit('#sheetIn [data-chat="0"]'); const d2 = await dot(); await ev('close(),0');
+  check(title.trim() === MSG[lang] && d0 > 0 && d1 === d0 && d2 === d0 - 1, `${tag}: "${title.trim()}" keeps its dot until a chat is opened (${d0}, ${d1}, ${d2})`);
+
+  // Communities: a post lands once, only where it was written, even after opening several.
+  await ev("S.joined.delete('first'),show('v-com'),0");
+  for (const id of ['first', 'walk', 'first']) { await ev(`openCommunity('${id}'),0`); await ev('close(),0'); }
+  const count = () => ev("communities.map(c=>[c.id,c.topics.length,c.topics.reduce((a,t)=>a+t.posts.length,0)].join(':')).join(' ')");
+  await ev("openCommunity('first'),0"); await hit('#sheetIn [data-cjoin]'); const a = (await count()).split(' ');
+  for (const [s, t] of [['#r0', 'A kind reply written by the browser test'], ['#cNew', 'A new post written by the browser test']]) { await p.fill(s, t); await p.evaluate(s => document.querySelector(s).closest('form').requestSubmit(), s); await p.waitForTimeout(200); }
+  const b = (await count()).split(' '), moved = b.filter((x, i) => x !== a[i]), n0 = a.find(x => x.startsWith('first:')).split(':').map(Number), n1 = b.find(x => x.startsWith('first:')).split(':').map(Number);
+  check(moved.length === 1 && n1[1] === n0[1] + 1 && n1[2] === n0[2] + 1, `${tag}: a reply and a post are saved once, only in their community (${moved})`);
+  await hit('#sheetIn [data-tdel]'); await hit('#sheetIn [data-cleave]');
+  check(!await ev("S.joined.has('first')") && (await count()).split(' ').find(x => x.startsWith('first:')).split(':')[1] === String(n0[1]), `${tag}: the person can delete the post and leave the community`);
+  check(!errors.length, `${tag}: no errors in the fourth round` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
 }
 
 // The computer version at three common sizes.
@@ -277,6 +323,7 @@ async function desktop(browser, base, lang, w, h, dark) {
     await Promise.all([jobs.slice(0, 2), jobs.slice(2, 4), jobs.slice(4)].map(async list => { for (const j of list) await one(j); }));
     await Promise.all(['en', 'pt', 'ms'].map(l => phone(browser, base, l).catch(e => check(false, `${l}, second round: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all(['en', 'pt', 'ms'].map(l => third(browser, base, l).catch(e => check(false, `${l}, third round: stopped: ${String(e.message).slice(0, 300)}`))));
+    await Promise.all(['en', 'pt', 'ms'].map(l => fourth(browser, base, l).catch(e => check(false, `${l}, fourth round: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');

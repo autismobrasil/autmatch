@@ -33,6 +33,14 @@ The model does not change: LightGBM 2.2.0, same file, same scores.
 - Data saved by 2.6.6 opens without loss, with the shelter's name of today. A community without a picture shows its letter on colour.
 - New browser tests: a first visit by real taps, data saved by 2.6.6, and the computer version at three sizes.
 
+**Fourth correction (2026-12-22): donating is easier to find**
+- The phone bar has six items: Home, Match, Donate, Adopt, More and Profile, with Donate and Adopt in the middle. More holds Shelters, Videos, For shelters, Learn, Communities, Club and Settings. The menu inside Profile keeps the account items.
+- Home opens with "I want to donate", "Where the money goes" and "See shelters", in view without scrolling.
+- Profile, courses and saved pets: texts and buttons line up, empty states are shorter, and months and labels follow the language.
+- Club: points, coupons and abuse protection are easier to read, and every button has a full touch area.
+- "Messenger" is now "Messages". The red dot stays until a chat is opened or a request is answered. Search, notifications, plans and settings are tidier on a small phone.
+- Communities: opening one no longer joins it. There are Join and Leave buttons, a place to write a new post, and trending topics open at the topic. Fixed: after opening several communities, a reply could be refused or land in another community.
+
 **Money and donations**
 - The parts of a gift always add up to the gift, in RM and in US$, with the same names and the same order on the review, the receipt and the Shelters page.
 - RM is in bold on top and US$ smaller below on every amount, including the gift buttons for one item. "US$" never splits from its number.
