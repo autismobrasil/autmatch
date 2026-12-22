@@ -2096,6 +2096,10 @@ nav{padding:2px 10px max(2px,env(safe-area-inset-bottom))}nav button{height:38px
 .fs .livesim{margin:0 12px;align-self:flex-start;max-width:calc(100% - 24px);white-space:normal}
 @media not all and (orientation:landscape) and (max-height:500px){.fs .stg .bgs{background:var(--rbg)!important}
 .fs .stg svg.ph.fill.fg{inset:auto;left:0;top:calc(50% - 46px);width:100%;height:auto;max-height:100%;aspect-ratio:3/4;transform:translateY(-50%);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}}
+/* A stage wider than the photo (low window on a computer): the empty part is at the sides, so the wall colours and the soft edge go there. */
+.reel .pet.phf,.fs .stg{container-type:size}
+@container (min-aspect-ratio:3/4){.reel .pet.phf .bgs,.fs .stg .bgs{--rbg:var(--sbg)!important}
+.reel .pet.phf svg.ph.fill.fg,.fs .stg svg.ph.fill.fg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
 /* Three photos end at the pet's tail: the photo sits at the right edge of the card and only its left side melts into the wall. */
 :is(.mc .art,.pcard .art)>svg.ph.fill.fg.cutr,.media svg.ph.fill.fg.cutr{left:auto;right:0;transform:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
 .post.sp .media.mph>svg.ph.fill.fg.cutr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%),linear-gradient(#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%),linear-gradient(#000 93%,transparent)}
@@ -3016,7 +3020,7 @@ const CUTR={taro:1,nutmeg:1,milo:1};
 const face=(p,fill)=>{if(!(p&&PHOTO[p.id]))return drawn(p);const u=PHOTO[p.id],cr=CUTR[p.id]?' cutr':'';
  if(!fill)return `<svg class="ph" viewBox="0 0 100 100" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><image href="${u}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMin slice"/></svg>`;
  if(p.mine)return `<svg class="ph fill" viewBox="0 0 1 1" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${u}" x="0" y="0" width="1" height="1"/></svg>`;
- return `<span class="ph fill bgs${cr}" style="--rbg:${reelBg(p.id)};background:${sideBg(p.id)}" aria-hidden="true"></span><svg class="ph fill fg${cr}" viewBox="0 0 3 4" preserveAspectRatio="${cr?'xMaxYMid':'xMidYMid'} meet" aria-hidden="true"><image href="${u}" x="0" y="0" width="3" height="4"/></svg>`};
+ return `<span class="ph fill bgs${cr}" style="--rbg:${reelBg(p.id)};--sbg:${sideBg(p.id)};background:var(--sbg)" aria-hidden="true"></span><svg class="ph fill fg${cr}" viewBox="0 0 3 4" preserveAspectRatio="${cr?'xMaxYMid':'xMidYMid'} meet" aria-hidden="true"><image href="${u}" x="0" y="0" width="3" height="4"/></svg>`};
 /* Small AI mark for generated photos: own drawing, read out in full and explained on tap. */
 const AIB='<button type="button" class="genb" data-genb aria-label="AI-generated image"><span class="gbx" aria-hidden="true"><span>AI</span><svg viewBox="0 0 10 10"><path d="M5 0C5.5 3.2 6.8 4.500 10 5 6.800 5.500 5.500 6.800 5 10 4.500 6.800 3.200 5.500 0 5 3.200 4.500 4.500 3.200 5 0z"/></svg></span></button>';
 const faceF=p=>face(p,1)+(p&&PHOTO[p.id]&&!p.mine?AIB:'');
