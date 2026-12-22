@@ -11,7 +11,7 @@ The name: "Aut" because AutMatch was made by an autistic creator, and "Match" fo
 1. **Problem:** about 28 in 100 PetFinder.my listings waited more than 100 days for a home, and those pets get the least attention.
 2. **AI:** a small LightGBM model (16 inputs, AUC 0.768 on rescuer groups it never saw) runs inside the browser and estimates each pet's chance of a long wait, with the reasons in plain words.
 3. **Fundraising:** the higher the chance, the more visibility the pet gets and the larger its care fund. People give in Malaysian ringgit and see where every part goes.
-4. **Try it (2 minutes):** open the [live prototype](https://autismobrasil.github.io/autmatch/) and tap **Quick tour for judges**. No account, no card, nothing to install.
+4. **Try it (2 minutes):** open the [live prototype](https://autismobrasil.github.io/autmatch/) and tap **Quick tour for judges**: see a pet, understand its risk, donate, then see the same app as the shelter. No account, no card, nothing to install.
 5. **Check it:** [demo video](https://youtu.be/KRrxsvqfUKc), [training notebook](https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22), and `npm test` in this repository.
 
 AutMatch is a prototype app for the Kaggle **PetFinder.my "AI Fur Good"** contest. It helps animal shelters raise money and find homes for the pets most likely to wait a long time.
@@ -116,7 +116,7 @@ The same checks run on GitHub on every push (`.github/workflows/tests.yml`).
 | `check_rpc.js` | The shelter's listing count on every screen that shows it. |
 | `check_fixes.js` | Fixes from earlier reviews, so they do not come back. |
 
-**`npm run test:browser`** opens the app in real Chrome at 360 px, in English, Portuguese and Malay, in light at 100% text size and in dark at 120%. It checks that no screen is wider than the phone, that a donation reaches its receipt, that nothing is requested from other sites and that there are no errors.
+**`npm run test:browser`** opens the app in real Chrome at 360 px, in English, Portuguese and Malay, in light at 100% text size and in dark at 120%. It checks that no screen is wider than the phone, that a donation reaches its receipt, that nothing is requested from other sites and that there are no errors. At the size of a small phone (327 x 610) it also goes through the shelter account, the switch of profile, the first visit in 3 steps and the judges' tour.
 
 File fingerprints for this version (SHA-256): `model/model-lgbm.json` 64934cb475c1…7c4a, `model/model-lgbm-v2.0.1.json` 160bbff51fcd…5db4, `model/model-weights.json` 60b117f36150…644d, `model/aiModel.js` 932e855d736c…89da.
 
@@ -189,9 +189,20 @@ Amounts are shown in Malaysian ringgit in bold, with the US dollar amount smalle
 
 Round amounts are shown without cents; only amounts under 1 show decimals. Plans cost US$ 5, US$ 10 and US$ 20 a month (simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
 
+## Shelter account (demo)
+
+One login has two sides: a personal profile and a shelter. In Profile, tap the name at the top (or Menu › Switch profile). Nothing is lost when you switch.
+
+- **My pets:** each pet with its wait risk, the money still needed and the change to the listing that lowers the risk most. "Edit" changes the listing and shows the risk before and after; a demo pet can be put back as it was.
+- **Register a pet:** the same 16 fields the model reads, a photo and a name. The risk shows at the bottom of the form and moves while you type. A saved pet appears in Adopt and Match, on this device only.
+- **Donations:** the gifts made in this demo to that shelter's pets. **Tools:** the shelter panel and the tests described below.
+- **Two shelters:** Sunny Tails Rescue is ready as an example, and you can add one of your own. Its pets show in Adopt after a simulated verification.
+
+Everything is simulated and stays in the browser. Reset the demo in Settings to erase it.
+
 ## For shelters (demo)
 
-Open "For shelters" from the Sponsor list (Home › See all) or from the judges panel. It has three tabs. Everything there is a demonstration with fictional pets: nothing is saved on a server or posted anywhere.
+Open "For shelters" from the Tools of a shelter account, from the Sponsor list (Home › See all) or from the judges panel. It has three tabs. Everything there is a demonstration with fictional pets: nothing is saved on a server or posted anywhere.
 
 - **Test a new pet.** Type a listing with the 16 fields the model reads, including how many pets the shelter has listed. Each field must be a whole number in its range, or the app says which field is wrong. The app shows the chance of a 100+ day wait, the risk level, 3 reasons in plain words, the expected days in care and the care-fund goal, using the same `predictLongStay` and `explain` as the rest of the app.
   - **Goal range:** the goal is also shown with a long wait of 100 and 150 days, read from `wait_days_sensitivity` in `model/model-lgbm.json`, next to the central value of 120 days.

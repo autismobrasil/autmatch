@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.0 (2026-12-22)
+
+The model does not change: LightGBM 2.2.0, same file, same scores. What people saved with 2.6.7 on their device is kept.
+
+- **Shelter account (simulated, on this device only).** Register a pet and see its wait risk while you type; edit a listing and see the risk before and after; donations and tools of the shelter in one place. It uses the same form, result and panel as "Test a new pet".
+- **Switch profile.** Personal and shelter in the same login, without signing out and without losing anything. Sunny Tails Rescue is ready as an example, and you can add your own shelter.
+- **Judges' tour in 4 steps.** See the pet, understand the risk, donate, see it as the shelter. It starts in the personal profile with the top plan and ends there.
+- **Project links together** on the judges' screen: video, notebook and code.
+- **First visit in 3 steps.** See the pet, understand the risk, donate. It can be skipped, shows once, covers no button and stays out of the Donate page.
+- **From testers' comments.** Language is the first row of Settings. The donation screen says which shelter looks after the pet whose care fund gets the gift.
+
 ## 2.6.7 (2026-12-21)
 
 The model does not change: LightGBM 2.2.0, same file, same scores.

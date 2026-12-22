@@ -350,6 +350,76 @@ async function fifth(browser, base, lang) {
   await c.close();
 }
 
+// The shelter account, the switch of profile, the first visit in 3 steps and the judges' tour, at the size of a small phone.
+async function sixth(browser, base, lang) {
+  const tag = `${lang}, shelter account`, errors = [];
+  const open = async () => {
+    const c = await browser.newContext({ viewport: { width: 327, height: 610 }, isMobile: true, hasTouch: true });
+    await c.addInitScript(l => { if (!sessionStorage.k) { sessionStorage.k = 1; localStorage.setItem('autmatch.lang', l); } }, lang);
+    const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+    p.ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+    p.tap = async s => { await p.locator(s).first().click(); await p.waitForTimeout(300); };
+    p.fits = () => p.evaluate(() => { const root = document.getElementById('sheet').hidden ? document.querySelector('.view:not([hidden])') : document.getElementById('sheet'), bad = []; if (document.documentElement.scrollWidth > innerWidth) bad.push('page wider than the phone'); for (const e of root.querySelectorAll('.shb3 button,.shseg button,.spc *,.tourl *,.fvs *,.spst *,.spph *,.jlk a,.jgo *,.stkb button')) { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || (e.matches('button,a') && e.scrollWidth > e.clientWidth + 1))) bad.push(e.textContent.trim().slice(0, 25)); } return bad; });
+    await p.goto(base + '/'); await p.waitForTimeout(500); return [c, p];
+  };
+
+  // First visit: a strip on Home only, three steps, never again after that.
+  let [c, p] = await open();
+  await p.ev('skipToApp(),0'); await p.waitForTimeout(400);
+  const seen = await p.evaluate(() => { const b = document.querySelector('.hdo .btn.hot').getBoundingClientRect(), s = document.querySelector('#v-feed .fvs').getBoundingClientRect(), nav = document.querySelector('[data-tab]').closest('nav,[role=tablist]').getBoundingClientRect(); const on = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!on.closest('.hdo .btn.hot') && s.top >= b.bottom && s.bottom <= nav.top; });
+  check(seen, `${tag}: on a first visit Home shows the donate button and, below it, the 3-step strip`);
+  await p.ev("show('v-sponsor'),0"); await p.waitForTimeout(200);
+  check(!await p.locator('#v-sponsor .fvs').isVisible().catch(() => false), `${tag}: the strip does not get in the way of someone who goes straight to Donate`);
+  await p.ev("show('v-feed'),0"); await p.waitForTimeout(200);
+  const steps = [];
+  await p.tap('#v-feed .fvs [data-tour="visit"]');
+  for (let i = 0; i < 3; i++) { steps.push(await p.locator('#sheet .tourl small').textContent(), ...(await p.fits())); await p.tap('#sheet .tourl button'); }
+  check(steps.length === 3 && steps.every((s, i) => s.includes(String(i + 1))) && await p.locator('#sheet').isHidden() && !await p.locator('.fvs').count(), `${tag}: the 3 steps open one after the other, fit the phone and end on the page (${steps.join(' | ')})`);
+  await p.reload(); await p.waitForTimeout(600); await p.ev("$('#splash').hidden||skipToApp(),0"); await p.waitForTimeout(300);
+  check(!await p.locator('.fvs').count(), `${tag}: the strip does not come back on the next visit`);
+  await p.ev("show('v-set'),0"); await p.waitForTimeout(200);
+  check(await p.evaluate(() => { const r = document.querySelector('#v-set [data-setpg="lang"]').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight - 80; }), `${tag}: Settings opens with the language in sight`);
+
+  // Personal and shelter in the same login. The personal side stays as it was.
+  await p.ev("S.liked.add('kopi'),0"); const me = await p.ev("[S.user.n,S.points,S.plan,S.liked.size].join()");
+  await p.ev("show('v-me'),0"); await p.waitForTimeout(200); await p.tap('#v-me .acn'); await p.tap('#sheet [data-acctset="sc"]');
+  check(await p.locator('#sheet').isHidden() && await p.locator('#v-me .spc').count() === 3 && !(await p.fits()).length, `${tag}: the profile switches to the example shelter with its 3 pets`);
+  await p.tap('#v-me [data-spnew]'); await p.fill('#spF [name="Name"]', 'Zé'); await p.waitForTimeout(200);
+  const live = await p.locator('#sheet .spst .rpt').textContent(), bad = await p.fits();
+  await p.tap('#spF button.hot, #sheet .spst .btn.hot');
+  const done = await p.evaluate(() => document.querySelector('#sheet .tpr').textContent), id = await p.ev('S.myPets[0].id');
+  check(/\d+%/.test(live) && done.includes(live.match(/\d+%/)[0]) && !bad.length && !(await p.fits()).length, `${tag}: registering a pet shows the same risk before and after saving (${live.trim()})`);
+  await p.tap('#sheet .stkb [data-close]');
+  check(await p.locator('#v-me .spc').count() === 4, `${tag}: the new pet is in My pets`);
+  await p.ev("S.adoptView='pets',show('v-adopt'),renderAdopt(),0"); await p.waitForTimeout(200);
+  check(await p.locator('#v-adopt .pcard').count() === 13 && /Zé/.test(await p.locator('#v-adopt').textContent()), `${tag}: the new pet is in Adopt`);
+  await p.reload(); await p.waitForTimeout(700);
+  check(await p.ev("[S.acct,S.myPets.length,S.myPets[0].Name].join()") === 'sc,1,Zé', `${tag}: the shelter and its pet are still there after closing the app`);
+  const r0 = await p.ev("AI.predictLongStay(petOf('bramble'))");
+  await p.ev("spSheet('bramble'),0"); await p.waitForTimeout(300); await p.fill('#spF [name="Description"]', 'Bramble is a calm senior dog who loves naps and slow walks in the park. '.repeat(7)); await p.ev("$('#spF').requestSubmit(),0"); await p.waitForTimeout(300);
+  const r1 = await p.ev("AI.predictLongStay(petOf('bramble'))"); await p.ev("close(),spSheet('bramble'),0"); await p.waitForTimeout(300); await p.tap('#sheet [data-spundo]');
+  check(r1 < r0 - .05 && Math.abs(await p.ev("AI.predictLongStay(petOf('bramble'))") - r0) < 1e-9, `${tag}: a longer text lowers the risk of a listed pet and Undo brings it back (${Math.round(r0 * 100)}% to ${Math.round(r1 * 100)}%)`);
+  await p.ev(`close(),spDel('${id}'),0`); await p.waitForTimeout(250); await p.tap('#sheet [data-spdelok]');
+  check(await p.locator('#sheet').isHidden() && await p.ev('S.myPets.length') === 0 && await p.ev("S.adoptView='pets',show('v-adopt'),renderAdopt(),document.querySelectorAll('#v-adopt .pcard').length") === 12, `${tag}: a pet of your own can be removed`);
+  await p.ev("setAcct('me'),0"); await p.waitForTimeout(200);
+  check(await p.ev("[S.user.n,S.points,S.plan,S.liked.size].join()") === me, `${tag}: back in the personal profile nothing was lost`);
+  await c.close();
+
+  // Judges: start in the personal profile with the top plan, see 4 steps and end where they started.
+  [c, p] = await open();
+  await p.ev('enterJudge(),0'); await p.waitForTimeout(500);
+  const links = await p.evaluate(() => [...document.querySelectorAll('#sheet .jlk a')].map(a => a.getAttribute('href')));
+  check(await p.ev("[S.acct,S.plan].join()") === 'me,3' && await p.locator('#sheet .jgo [data-tour]').count() === 4 && !await p.locator('#toast.on').count() && !(await p.fits()).length, `${tag}: judges start in the personal profile, with the top plan and 4 steps`);
+  check(links.length >= 3 && links.every(h => /^https:\/\/(youtu\.be|www\.kaggle\.com|github\.com)\/\S+$/.test(h)), `${tag}: the project links are together and none is empty (${links.length})`);
+  await p.tap('#sheet .jgo [data-tour="1"]'); const wrong = [];
+  for (let i = 1; i < 4; i++) { if (!(await p.locator('#sheet .tourl small').textContent()).includes(String(i))) wrong.push(i); wrong.push(...await p.fits()); await p.tap('#sheet .tourl button'); }
+  check(!wrong.length && await p.locator('#sheet').isHidden() && await p.ev('S.acct') === 'sc' && await p.locator('#v-me .tcd [data-tour="end"]').isVisible(), `${tag}: step 4 is the shelter's side${wrong.length ? ': ' + wrong.join(', ') : ''}`);
+  await p.tap('#v-me .tcd [data-tour="end"]');
+  check(await p.ev("[S.acct,S.plan,S.tour].join()") === 'me,3,', `${tag}: the tour ends back in the personal profile`);
+  await c.close();
+  check(!errors.length, `${tag}: no script error` + (errors.length ? ': ' + errors.join(' | ') : ''));
+}
+
 async function desktop(browser, base, lang, w, h, dark) {
   const tag = `${lang}, computer ${w} x ${h} ${dark ? 'dark' : 'light'}`, errors = [];
   const c = await browser.newContext({ viewport: { width: w, height: h } });
@@ -387,6 +457,7 @@ async function desktop(browser, base, lang, w, h, dark) {
     await Promise.all(['en', 'pt', 'ms'].map(l => third(browser, base, l).catch(e => check(false, `${l}, third round: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all(['en', 'pt', 'ms'].map(l => fourth(browser, base, l).catch(e => check(false, `${l}, fourth round: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all(['en', 'pt', 'ms'].map(l => fifth(browser, base, l).catch(e => check(false, `${l}, fifth round: stopped: ${String(e.message).slice(0, 300)}`))));
+    await Promise.all(['en', 'pt', 'ms'].map(l => sixth(browser, base, l).catch(e => check(false, `${l}, shelter account: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');
