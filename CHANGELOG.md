@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.7 (2026-12-22)
+
+Five adjustments, each one first seen in 2.7.6. The model, the prices and the numbers stay the same, and what people saved on their device is kept. The code is frozen again after it.
+
+- **Home in Portuguese:** the first circle reads "Sua história". It said "Seu story". The label stays in one line, also with text at 120%.
+- **Check before a gift:** step 3 is now a simple sum, such as "1 + 2 = ?", with three numbers to tap. It replaces the drawings of animals, in the three languages and everywhere the check is used. A screen reader reads the question in words, then the three answers, then whether the answer was right.
+- **Receipt:** it now has a sample number, a date and a time, and opens again from Donate, Your donations. Gifts saved by an older version stay in the list and open too. They say that no number or date was saved, because the app does not make one up. The transfers in the profile name the pet, and say "Today" only for a gift of today. The receipt still says that it is simulated.
+- **Split bar:** on a receipt and on the review, a screen reader now hears only the amounts of that gift. Before, the bar always announced the general 65, 28 and 7 percent. The bar is drawn from the same amounts.
+- **Visits:** a pet takes one request. After it is sent, every button of that pet says "Request sent", and a second tap says that the visit was already asked for. A pet registered on this device has no visit button.
+
 ## 2.7.6 (2026-12-22)
 
 One change, asked for after seeing 2.7.5 on a phone. The model, the texts and the numbers stay the same, and what people saved on their device is kept. The code is frozen again after it.

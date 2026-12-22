@@ -50,9 +50,9 @@ async function run(lang) {
   check(page.textContent.includes(w.__ev(`I18N.tr(ITEM_DEF['${item}'].n)`).slice(1)), `${lang}: the review screen names the item`);
 
   click(page.querySelector('[data-donok]')); await wait(1400);
-  const lab = (d.querySelector('label[for=qA]') || {}).textContent || '';
+  const lab = (d.querySelector('#hqQ') || {}).textContent || '';
   const m = lab.match(/(\d+)\D+(\d+)/);
-  if (m) { d.querySelector('#qA').value = String(+m[1] + +m[2]); d.querySelector('#qF').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+  if (m) click(d.querySelector(`#hc [data-pick="${+m[1] + +m[2]}"]`));
   await wait(300);
   const after = w.__ev(`itemsOf(petOf('${pid}')).find(t=>t.k==='${item}').r`);
   check(after > before, `${lang}: the gift goes to the chosen item`);

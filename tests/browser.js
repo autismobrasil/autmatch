@@ -24,6 +24,9 @@ const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (
 const SCREENS = ['v-sponsor', 'v-feed', 'v-ai', 'reels', 'v-adopt', 'v-shelters', 'v-com', 'v-club', 'v-courses', 'v-me', 'v-set'];
 const THANKS = { en: 'Thank you!', pt: 'Obrigado!', ms: 'Terima kasih!' };
 
+/* the answer to the simple sum of the check, read from the words a screen reader gets */
+const sumOf = async p => (await p.locator('#hqQ').textContent()).match(/\d+/g).reduce((a, b) => a + +b, 0);
+
 async function run(browser, base, lang, dark, big) {
   const tag = `${lang} ${dark ? 'dark' : 'light'} ${big ? '120%' : '100%'}`;
   const errors = [], outside = [];
@@ -58,9 +61,7 @@ async function run(browser, base, lang, dark, big) {
   await tap('#sheetIn [data-amt="5"]'); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(1200);
   await p.fill('#em', 'guest@example.test'); await tap('#emF button');
   await p.fill('#cd', await p.locator('.inbox b').nth(1).textContent()); await tap('#cdF button');
-  await p.evaluate(() => { document.querySelector('#hc details').open = true; });
-  const n = (await p.locator('#hc details form label').textContent()).match(/\d+/g);
-  await p.fill('#qA', String(+n[0] + +n[1])); await tap('#qF button'); await p.waitForTimeout(300);
+  await tap(`#hc [data-pick="${await sumOf(p)}"]`); await p.waitForTimeout(300);
   const receipt = await p.locator('#sheetIn').innerText();
   check(receipt.includes(THANKS[lang]) && /^RM\s21$/m.test(receipt) && (receipt.match(/US\$/g) || []).length === 1, `${tag}: a simulated donation of US$ 5 ends in a receipt for RM 21`);
   const parts = [...receipt.matchAll(/^RM\s(\d+)$/gm)].map(m => +m[1]);
@@ -200,8 +201,7 @@ async function third(browser, base, lang) {
   const rv = await rows(); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(1600);
   await p.fill('#em', 'guest@example.test'); await tap('#emF button');
   await p.fill('#cd', await p.locator('.inbox b').nth(1).textContent()); await tap('#cdF button');
-  await tap('#hc details summary'); const n = (await p.locator('#hc details form label').textContent()).match(/\d+/g);
-  await p.fill('#qA', String(+n[0] + +n[1])); await tap('#qF button');
+  await tap(`#hc [data-pick="${await sumOf(p)}"]`);
   const rc = await rows(), txt = await p.locator('#sheetIn').innerText();
   check(txt.includes(THANKS[lang]) && rv.length === 3 && rv.join() === rc.join(), `${tag}: first visit: a gift from the home screen ends in a receipt with the same three names as the review (${rc})`);
   await tap('#sheetIn [data-close], #sheetIn .x'); await p.getByText({ en: 'For judges', pt: 'Para jurados', ms: 'Untuk juri' }[lang]).first().tap(); await p.waitForTimeout(300);
@@ -799,6 +799,81 @@ async function thirteenth(browser, base, lang, w, h, dark, ts, as) {
   await c.close();
 }
 
+/* 2.7.7: five adjustments, each one seen in 2.7.6 first */
+async function fourteenth(browser, base, lang, w, h, dark, ts) {
+  const phone = w < 1024, tag = `${lang} ${w} x ${h}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.7.7`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+  await c.addInitScript(l => { if (!sessionStorage.t) { sessionStorage.t = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', 'autmatch.a11y': JSON.stringify({ ts }) });
+  const p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  const T = x => ev(`I18N.tr(${JSON.stringify(x)})`), tap = s => phone ? p.tap(s) : p.click(s), said = () => p.locator('#live').textContent(), text = s => p.locator(s).innerText();
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('skipToApp(),0'); await p.waitForTimeout(400);
+
+  /* 1. the first circle on Home, whole and in the language of the app */
+  const st = await p.evaluate(() => { const e = [...document.querySelectorAll('#v-feed .story')][0], g = document.createRange(); g.selectNodeContents(e.querySelector('.n') || e); const r = g.getBoundingClientRect(), x2 = document.querySelectorAll('#v-feed .story')[1].getBoundingClientRect(); return { t: e.innerText.replace(/\s+/g, ' ').trim(), cut: [...e.querySelectorAll('*')].some(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflow !== 'visible') || r.left < 4 || r.right > x2.left || r.height > parseFloat(getComputedStyle(e.querySelector('.n')).fontSize) * 1.6, r: Math.round(r.left) + ' to ' + Math.round(r.right) }; });
+  check(st.t.includes({ en: 'Your story', pt: 'Sua história', ms: 'Cerita anda' }[lang]) && !/Seu story/.test(await text('#v-feed')) && !st.cut, `${tag}: the first circle on Home reads "${st.t}", whole and in one line (${st.r})`);
+
+  /* 2. step 3 of the check is a simple sum */
+  const got = [];
+  for (let i = 0; i < 6; i++) {
+    await ev("S.verified=0,window.__h=null,human('a donation').then(r=>{window.__h=r}),0"); await p.waitForTimeout(i ? 120 : 1500); /* the email is typed once: after that the check opens on the sum */
+    if (!i) { await p.fill('#em', 'guest@example.test'); await tap('#emF button'); await p.fill('#cd', await p.locator('.inbox b').nth(1).textContent()); await tap('#cdF button'); await p.waitForTimeout(150); }
+    const q = await p.evaluate(() => { const g = document.querySelector('#hq'), B = [...document.querySelectorAll('#hc [data-pick]')], s = document.querySelector('#sheetIn'), by = g && (g.getAttribute('aria-labelledby') || '').split(' ').map(i => (document.getElementById(i) || {}).textContent || '').join(' '); return { sum: document.querySelector('#hc .sum [aria-hidden]')?.textContent, read: document.querySelector('#hqQ')?.textContent, by, focus: document.activeElement && document.activeElement.id, o: B.map(b => b.textContent.trim()), names: B.every(b => !b.getAttribute('aria-label') && !b.querySelector('svg,img')), small: B.some(b => b.getBoundingClientRect().height < 44 || b.getBoundingClientRect().width < 44), svg: document.querySelectorAll('#hc svg').length, over: s.scrollHeight - s.clientHeight, all: document.querySelector('#hc').textContent }; });
+    const n = (q.sum || '').match(/\d+/g) || [], ans = String(+n[0] + +n[1]); q.ok = /^\d \+ \d = \?$/.test(q.sum) && q.read.match(/\d+/g).join() === n.join() && q.by.includes(q.read) && (i || q.focus === 'hq') && q.o.length === 3 && new Set(q.o).size === 3 && q.o.includes(ans) && q.o.every(x => +x > 0) && q.names && !q.small && !q.svg && q.over <= 1;
+    if (!i) {
+      check(q.ok, `${tag}: step 3 is a sum with three numbers, read as one question, with nothing cut (${q.read} ${q.o})`);
+      check(!/animal|haiwan|bird|dog|cat\b/i.test(q.all), `${tag}: the check no longer speaks of animals`);
+      const no = q.o.find(x => x !== ans); await tap(`#hc [data-pick="${no}"]`); await p.waitForTimeout(200);
+      check(await said() === await T(`${no} is not the answer. Try again.`) && await p.locator('#hq').count() === 1 && await ev('window.__h') === null, `${tag}: a wrong answer is said and the question stays (${await said()})`);
+    }
+    got.push(q.ok); await p.waitForTimeout(i ? 700 : 0); await tap(`#hc [data-pick="${ans}"]`); await p.waitForTimeout(200);
+    if (!i) check(await ev('window.__h') === true && await p.locator('#live2').textContent() === await T('Right answer.'), `${tag}: the right answer is said and the check ends`);
+    await ev('close(),0');
+  }
+  check(got.every(Boolean), `${tag}: the sum is right in ${got.length} checks in a row`);
+  const src = await (await p.request.get(base + '/index.html')).text();
+  check(!/tapping the animal|Tap the (dog|cat|bird)|tocando no animal|menekan haiwan/i.test(src), `${tag}: no text in the app speaks of the old animal check`);
+
+  /* 3. the receipt: number, date, and it opens again */
+  await ev("S.donations=[],giveNow(10,'st','bramble'),0"); await p.waitForTimeout(400);
+  const rc = () => p.evaluate(() => { const s = document.querySelector('#sheetIn'), b = s.querySelector('.split'), f = s.querySelector('.fund .gbn'), k = s.querySelector('.stkb').getBoundingClientRect(); return { t: s.innerText, line: s.querySelector('.rcpn')?.innerText || '', parts: [...s.querySelectorAll('.spl .mny')].map(x => x.innerText.trim()), hid: b.getAttribute('aria-hidden'), lab: b.getAttribute('aria-label'), ul: s.querySelector('.spl').getAttribute('aria-label'), w: [...b.children].map(x => x.getBoundingClientRect().width / b.getBoundingClientRect().width * 100), over: s.scrollHeight - s.clientHeight, fund: f ? f.getBoundingClientRect().bottom <= k.top + 1 && f.getBoundingClientRect().top > 0 : null }; });
+  const r1 = await rc(), day = await p.evaluate(() => String(new Date().getDate())), yr = await p.evaluate(() => String(new Date().getFullYear()));
+  check(/^DEMO-0001 · /.test(r1.line) && r1.line.includes(day + ' ') && r1.line.includes(yr) && /\d\d:\d\d$/.test(r1.line) && r1.t.includes(await T('Simulated receipt. No real money moved.')), `${tag}: the receipt has a sample number, date and time, and still says it is simulated (${r1.line})`);
+  if (ts === 1) check(r1.over <= 1, `${tag}: the receipt fits with no scrolling (${r1.over})`);
+  if (!phone) check(r1.fund === true && /RM\s972/.test(r1.t) && r1.t.includes('52%'), `${tag}: the pet's fund bar shows with no scrolling on the computer (RM 972, 52%)`);
+  /* 4. the bar and the list say the same thing, once */
+  const nums = r1.parts.map(x => +x.replace(/\D/g, ''));
+  check(r1.hid === 'true' && !r1.lab && r1.ul === await T('How this gift is split') && nums.reduce((a, b) => a + b, 0) === 42 && r1.w.every((x, i) => Math.abs(x - nums[i] / 42 * 100) < 2), `${tag}: a screen reader hears this gift's parts once, and the bar follows them (${r1.parts})`);
+  await ev('close(),0');
+  await ev("S.donations.push({amt:10,sh:'Kampung Cats Rescue',toSh:6.6,pet:'Kopi',item:''}),saveDemo(),0");
+  await p.reload(); await p.waitForTimeout(500); await ev("$('#splash').hidden||skipToApp(),0"); await p.waitForTimeout(200); await ev("show('v-sponsor'),0"); await p.waitForTimeout(300);
+  const lst = await p.evaluate(() => [...document.querySelectorAll('#v-sponsor [data-rcpt]')].map(b => ({ li: b.closest('li').innerText, name: b.textContent, h: b.getBoundingClientRect().height })));
+  check(lst.length === 2 && lst[0].li.includes(r1.line) && lst[0].li.includes('Bramble') && lst[0].name.includes('DEMO-0001') && lst[1].li.includes(await T('Older gift, saved without number or date')) && !/DEMO|20\d\d/.test(lst[1].li) && lst.every(x => x.h >= 44), `${tag}: after a reload both gifts are listed, and the old one says it has no number or date`);
+  await tap('#v-sponsor [data-rcpt="0"]'); await p.waitForTimeout(350); const r2 = await rc();
+  check(r2.line === r1.line && r2.parts.join() === r1.parts.join() && r2.t.includes(await T('Your receipt')) && r2.t.includes('Bramble') && r2.hid === 'true' && (ts > 1 || r2.over <= 1), `${tag}: the receipt opens again with the same number, date and amounts`);
+  await tap('#sheetIn .stkb [data-close]'); await p.waitForTimeout(250);
+  check(await p.evaluate(() => document.activeElement.dataset.rcpt) === '0', `${tag}: closing the receipt goes back to its button`);
+  await tap('#v-sponsor [data-rcpt="1"]'); await p.waitForTimeout(350); const r3 = await rc(), li2 = lst[1].li.match(/RM\s\d+/g).pop(); await ev('close(),0');
+  check(r3.line === await T('Older gift, saved without number or date') && r3.parts[0].replace(/\s/g, ' ') === li2.replace(/\s/g, ' '), `${tag}: an old gift opens too, with the amount of the list and no made-up date`);
+  await ev("S.meView='impact',show('v-me'),renderMe(),0"); await p.waitForTimeout(250);
+  const led = await p.evaluate(() => [...document.querySelectorAll('#v-me .cdl.led li')].slice(0, 2).map(x => x.innerText.replace(/\s+/g, ' '))), td = await T('Today');
+  check(led[0].includes(td) && led[0].includes('Bramble') && led[1].includes('Kopi') && !led[1].includes(td), `${tag}: the transfers name the pet, and only a gift of today says "${td}"`);
+
+  /* 5. visits: one for each pet, none for a pet registered here */
+  const thr = () => ev("S.threads.reduce((a,t)=>a+t.m.length,0)");
+  await ev("requestVisit('nutmeg'),0"); await p.waitForTimeout(300); await p.fill('#avN', 'Ana'); await p.waitForTimeout(2200); await p.locator('#avF .stick > button').click(); await p.waitForTimeout(2600); await ev('close(),0'); await p.waitForTimeout(200);
+  const m1 = await thr(), lab = await p.evaluate(() => [...document.querySelectorAll('[data-visit="nutmeg"]')].map(b => b.textContent.trim()));
+  check(lab.length > 0 && new Set(lab).size === 1 && lab[0] === await T('Request sent'), `${tag}: after the request every button of that pet says so (${[...new Set(lab)]})`);
+  await ev("show('v-adopt'),0"); await p.waitForTimeout(250); await p.locator('#v-adopt [data-visit="nutmeg"]').first().scrollIntoViewIfNeeded(); await p.locator('#v-adopt [data-visit="nutmeg"]').first().click(); await p.waitForTimeout(300);
+  check(await said() === await T('You already asked to visit Nutmeg.') && await p.evaluate(() => document.querySelector('#sheet').hidden) && await thr() === m1, `${tag}: a second request is not sent, and the app says why`);
+  await ev("(()=>{const b=petOf('bramble');S.myPets.push(Object.assign(Object.fromEntries(SP_RAW.map(k=>[k,b[k]])),{id:'my-t',Name:'Tofu',sh:'hp',ts:Date.now(),c:0}));syncMine();rerender();return 0})()"); await p.waitForTimeout(200);
+  const own = []; for (const s of ["meetPet('my-t')", "shPage('hp')"]) { await ev(s + ',0'); await p.waitForTimeout(250); own.push(await p.evaluate(() => [document.querySelectorAll('[data-visit="my-t"]').length, document.querySelectorAll('#v-adopt [data-sponsor][data-pet="my-t"], #v-adopt [data-sponsor="my-t"]').length].join('/'))); await ev('close(),0'); }
+  await ev("requestVisit('my-t'),0"); await p.waitForTimeout(200);
+  check(own.every(x => /^0\//.test(x)) && await said() === await T('You registered this pet, so there is no visit to request.') && await thr() === m1, `${tag}: a pet registered here has no visit button and no visit can be sent (${own})`);
+  check(!errors.length, `${tag}: no script errors ${errors[0] || ''}`);
+  await c.close();
+}
+
 /* 2.7.4: fixes only, each one seen in 2.7.3 first */
 async function twelfth(browser, base, lang, w, h, dark, ts, as) {
   const phone = w < 1024, tag = `${lang} ${w}${as ? ' seen as a phone' : ''}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.7.4`, errors = [];
@@ -846,7 +921,7 @@ async function twelfth(browser, base, lang, w, h, dark, ts, as) {
   const ones = [await ev("plu(1,'point')+plu(2,'point')+plu(0,'pet')"), await T('You earned 1 point in all. Spending points never lowers your level.'), await T('1 point to go'), await T('Like, 1 like')];
   const want = { en: ['You earned 1 point in all. Spending points never lowers your level.', '1 point to go', 'Like, 1 like'], pt: ['Você já ganhou 1 ponto no total. Usar pontos não baixa seu nível.', 'Falta 1 ponto', 'Curtir, 1 curtida'], ms: ['Anda telah mengumpul 1 mata semuanya. Menggunakan mata tidak menurunkan tahap anda.', 'Lagi 1 mata', 'Suka, 1 suka'] }[lang];
   check(ones[0] === '1 point2 points0 pets' && ones.slice(1).join() === want.join(), `${tag}: "1 point", "1 pet" and "1 like" read right (${ones.join(' | ')})`);
-  const notes = ['Turned on', 'Turned off', 'Match updated', 'Coupon unlocked', 'Hidden words on', 'Hidden words off', 'No stories right now.', 'Not quite. Try again.', 'Notification setting saved (demo)', 'Please add your name.', 'Please enter your name.', 'Recording deleted.', 'That code does not match.', 'Type at least 2 letters.', 'You left the channel', 'Stronger text and borders', 'Open your profile'], left = [];
+  const notes = ['Turned on', 'Turned off', 'Match updated', 'Coupon unlocked', 'Hidden words on', 'Hidden words off', 'No stories right now.', 'Notification setting saved (demo)', 'Please add your name.', 'Please enter your name.', 'Recording deleted.', 'That code does not match.', 'Type at least 2 letters.', 'You left the channel', 'Stronger text and borders', 'Open your profile'], left = [];
   for (const n of notes) if ((await T(n) === n) !== (lang === 'en')) left.push(n);
   check(!left.length, `${tag}: short notices follow the language ${left}`);
   const ti = await p.title(); check({ en: /finds the pets/, pt: /encontra os pets/, ms: /mencari haiwan/ }[lang].test(ti), `${tag}: the browser tab title follows the language (${ti})`);
@@ -968,6 +1043,7 @@ async function eleventh(browser, base, lang, w, h, dark, big) {
     if (on(eleventh)) await Promise.all([['en', 327, 610, false, false], ['pt', 1360, 600, true, false], ['ms', 327, 610, true, true], ['pt', 327, 610, false, false]].map(d => eleventh(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.3: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(twelfth)) await Promise.all([['pt', 327, 610, true, 3], ['ms', 390, 844, false, 1], ['pt', 1440, 900, true, 3, true], ['en', 360, 740, true, 1], ['pt', 1360, 600, false, 1]].map(d => twelfth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.4: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(thirteenth)) await Promise.all([['pt', 327, 610, true, 1], ['ms', 390, 844, false, 3], ['en', 360, 740, false, 1], ['pt', 1350, 600, true, 1], ['ms', 1440, 900, false, 3], ['en', 1350, 600, false, 1, true]].map(d => thirteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.5: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(fourteenth)) await Promise.all([['pt', 327, 610, false, 1], ['pt', 327, 610, true, 3], ['ms', 360, 740, false, 1], ['en', 1440, 900, false, 1], ['pt', 1350, 600, true, 1]].map(d => fourteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.7: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');
