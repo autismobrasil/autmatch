@@ -182,7 +182,7 @@ async function run(lang) {
   d.querySelector('#sheetIn [data-go="v-courses"]').click(); await wait(20);
   check(!d.querySelector('#v-courses').hidden && d.querySelector('#sheet').hidden && tmo.getAttribute('aria-selected') === 'true', `${lang}: More shows as selected while in Learn`);
   ev("show('v-me')", 'me'); await wait(30); d.querySelector('#v-me [data-memenu]').click(); await wait(20);
-  check(tme.getAttribute('aria-selected') === 'true' && d.querySelectorAll('#sheetIn .srow').length === 4 && !!d.querySelector('#sheetIn [data-signout]') && !d.querySelector('#sheetIn [data-go]'), `${lang}: the Profile menu keeps only the account items`);
+  check(tme.getAttribute('aria-selected') === 'true' && d.querySelectorAll('#sheetIn .srow').length === 5 && !!d.querySelector('#sheetIn .srow[data-acct]') && !!d.querySelector('#sheetIn [data-signout]') && !d.querySelector('#sheetIn [data-go]'), `${lang}: the Profile menu keeps only the account items, with Switch profile`);
   ev('close()', 'close menu');
   ev("show('v-sponsor')", 'home');
 
@@ -263,7 +263,7 @@ async function run(lang) {
   const hero = box.querySelector('.hero');
   check(!!hero && hero.querySelectorAll('.hst .mny').length === 2 && !/received by shelters this month/.test(hero.querySelector('h3').textContent) && !!hero.querySelector('.meter') && !!hero.querySelector('details.howc') && !!hero.querySelector('.hmg'), `${lang}: the blue panel shows two amounts (RM bold, US$ small), the bar and one short line; the rest is folded`);
   ev("renderSponsor()", 'sp2'); await wait(20); const vs = d.querySelector('#v-sponsor');
-  check(!!vs.querySelector('.tpc .tpi svg') && !!vs.querySelector('.tpc [data-shreg]') && !!vs.querySelector('.tpc .tpbt [data-tpv="panel"]') && !!vs.querySelector('.tpc .tpbt [data-tp]'), `${lang}: "For shelters" has colour, an icon, "Register your shelter" and two side-by-side buttons`);
+  check(!!vs.querySelector('.tpc .tpi svg') && !!vs.querySelector('.tpc [data-shreg]') && !!vs.querySelector('.tpc .tpbt [data-acct]') && !!vs.querySelector('.tpc .tpbt [data-tp]'), `${lang}: "For shelters" has colour, an icon, "Register your shelter" and two side-by-side buttons`);
   ev("S.donations=[];renderSponsor()", 'empty'); await wait(20);
   const em = d.querySelector('#v-sponsor .empt');
   check(!!em && !!em.querySelector('.emi svg') && !!em.querySelector('[data-gosp]'), `${lang}: an empty "Your donations" shows an icon and a button to see pets`);
@@ -273,7 +273,7 @@ async function run(lang) {
   ev("S.shApp={n:'Test Tails',city:'Ipoh',ct:'a@b.c',rsz:'small',logo:'',status:'review'};openShelterReg()", 'reg review'); await wait(20);
   check(!!shs.querySelector('.rstp li.on') && !!shs.querySelector('[data-shapprove]') && !shs.querySelector('.regd .vbad'), `${lang}: after sending, the shelter shows "under review" and a demo Approve button`);
   shs.querySelector('[data-shapprove]').click(); await wait(20);
-  check(!!shs.querySelector('.regd .vbad') && shs.querySelectorAll('.rstp li.dn').length === 3 && !!shs.querySelector('[data-tpv="panel"]'), `${lang}: Approve shows the Verified badge and the shelter tools`);
+  check(!!shs.querySelector('.regd .vbad') && shs.querySelectorAll('.rstp li.dn').length === 3 && !!shs.querySelector('[data-acctset="own"]'), `${lang}: Approve shows the Verified badge and opens the shelter profile`);
   ev("S.shApp=null;saveShApp();close()", 'close reg');
   check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('.shpr') && c.lastElementChild.lastElementChild.matches('button.dsm[data-don]')), `${lang}: shelter cards use RM bold over US$, with a small Donate beside the progress bar`);
   // text size: A- and A+ in Settings > Accessibility, saved and applied app-wide
