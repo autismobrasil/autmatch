@@ -67,10 +67,10 @@ tests/            automatic checks
 
 | What | Size | Compressed (gzip) |
 | --- | --- | --- |
-| Model as embedded in the app (short keys, same values) | 228 KB | 39 KB |
+| Model as embedded in the app (short keys, same values) | 228 KB | 40 KB |
 | Trees alone, as embedded | 216 KB | |
 | `model/model-lgbm.json` (readable export) | 535 KB | 43 KB |
-| Whole app, `index.html` | 1.5 MB | 540 KB |
+| Whole app, `index.html` | 1.7 MB | 614 KB |
 
 The training data (`train.csv`) is **not** in this repository. The app never uses real listings.
 
