@@ -12,6 +12,17 @@ The model does not change: LightGBM 2.2.0, same file, same scores.
 - The Activist plan is full blue, and the ticks of the 4 plans line up with the plan name. The last points notice still in English is translated.
 - "Try a better listing" says it is a simulation with nothing to upload. Each result has its label and "before → after" on a line that never splits, and the options have the same space between them. The model and its numbers did not change.
 
+**Second correction (2026-12-22), again from a check on the phone**
+- A whole post fits between the top and bottom bars. Every sheet taller than the phone keeps its main button in view: review, receipt, shelter registration, pet page and visit request.
+- Every screen opened from another one has a 44 px back arrow. The arrow and the phone's own Back return to the same place.
+- Profiles have no cover: photo, name and four numbers at the top, then the @ and the bio. The covers of communities stay.
+- Stories: a tap on the left of the first picture opens the last picture of the shelter before.
+- The receipt shows exactly what the pet's fund went up by. A gift made with points has no card fee line. Spending points never lowers the level.
+- "Where your donation goes" uses the split of the receipt: about 65% to shelters, 14% safety, 14% moderation, 7% card fees.
+- Impact links to the partner shelters instead of repeating them.
+- Cats whose tail is cut in the photo now sit at the edge of the picture. "Sponsor" shows the title, photo and fund of that pet.
+- In Portuguese, words about a pet follow its gender. Missing Portuguese and Malay texts were added.
+
 **Money and donations**
 - The parts of a gift always add up to the gift, in RM and in US$, with the same names and the same order on the review, the receipt and the Shelters page.
 - RM is in bold on top and US$ smaller below on every amount, including the gift buttons for one item. "US$" never splits from its number.

@@ -132,23 +132,11 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     check(/US\$\s5\/mês/.test(t) && /Grátis/.test(t), 'plan prices in Portuguese: ' + t);
   }
 
-  // 5c. Profile cover: text sits below the cover; the cover can be changed and is kept on this device.
+  // 5c. Profile: no cover. Photo, name and the four numbers come first, then the @ and the bio.
   click(w, [...d.querySelectorAll('nav [role=tab]')].find(t => /Profile/.test(t.textContent)));
   const me = d.querySelector('#v-me');
-  check(me.querySelector('.pfid h1') && !me.querySelector('.cover h1, .cover .mut'), 'profile: name and details are in the block below the cover, not on it');
-  const cb = me.querySelector('.covbtn');
-  check(cb && cb.textContent.trim() === 'Change cover' && cb.tagName === 'BUTTON', 'profile: a labelled "Change cover" button');
-  click(w, cb);
-  const radios = [...d.querySelectorAll('#sheetIn input[name=covp]')];
-  check(radios.length === 5 && d.querySelector('#sheetIn fieldset legend') && d.querySelector('#sheetIn [data-covup]') && d.querySelector('#covFile'), 'cover sheet: 5 ready-made covers in a labelled group, plus upload');
-  const ocean = radios.find(r => r.value === 'ocean'); ocean.checked = true; ocean.dispatchEvent(new w.Event('change', { bubbles: true }));
-  check(/2563EB/i.test(d.querySelector('#v-me .cover').getAttribute('style')) && w.localStorage.getItem('autmatch.cover') === 'ocean', 'cover sheet: picking Ocean changes the cover and keeps it on this device');
-  for (const bad of ['javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', 'url(x)']) {
-    const bw = await new Promise(res => { const dm = new JSDOM(html, { url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(x) { x.fetch = () => Promise.reject(new Error('offline')); x.localStorage.setItem('autmatch.cover', bad); } }); setTimeout(() => res(dm.window), 60); });
-    click(bw, [...bw.document.querySelectorAll('nav [role=tab]')].find(t => /Profile/.test(t.textContent)));
-    const st = bw.document.querySelector('#v-me .cover').getAttribute('style');
-    check(/F59E0B 45%/.test(st) && !st.includes(bad), 'cover: a stored value that is not a known cover or a JPEG picture is ignored (' + bad.slice(0, 20) + ')');
-  }
+  check(me.querySelector('.pfh h1') && me.querySelectorAll('.pfst > *').length === 4 && me.querySelector('.pfh + .pfid'), 'profile: photo, name and 4 numbers at the top, @ and bio below');
+  check(!me.querySelector('.cover, .covbtn') && !/Change cover/.test(html) && !/autmatch\.cover'/.test(html), 'profile: no cover and no "Change cover" button');
 
   // 5d. Pet photos: big cards show the whole photo over the colours of its own background, small spots keep the top (the face).
   const fg = [...d.querySelectorAll('svg.ph.fill.fg')], bgs = [...d.querySelectorAll('span.ph.fill.bgs[style*="linear-gradient"]')];

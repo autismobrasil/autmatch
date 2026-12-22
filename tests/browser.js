@@ -100,6 +100,74 @@ async function run(browser, base, lang, dark, big) {
   await c.close();
 }
 
+// Second round of phone fixes (22 December), at the size of the phone they were found on: 327 px wide, 610 px high.
+async function phone(browser, base, lang) {
+  const tag = `${lang}, 327 x 610`, errors = [];
+  const c = await browser.newContext({ viewport: { width: 327, height: 610 }, isMobile: true, hasTouch: true });
+  await c.addInitScript(l => { if (!sessionStorage.k) { sessionStorage.k = 1; localStorage.setItem('autmatch.lang', l); } }, lang);
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  const hit = async s => { await p.evaluate(s => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length); e.scrollIntoView({ block: 'center', behavior: 'instant' }); e.click(); }, s); await p.waitForTimeout(250); };
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(300); await ev('close(),0'); await p.waitForTimeout(500);
+
+  // Feed: a whole post fits between the two bars.
+  const posts = await p.evaluate(() => { const room = document.querySelector('nav').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom; return { room, h: [...document.querySelectorAll('#v-feed .post.sp')].map(a => Math.round(a.getBoundingClientRect().height)) }; });
+  check(posts.h.length > 3 && posts.h.every(h => h <= posts.room), `${tag}: every pet post fits between the top and bottom bars (${Math.max(...posts.h)} of ${Math.round(posts.room)} px)`);
+
+  // Stories: a tap on the left goes back, also to the shelter before.
+  const story = () => p.evaluate(() => { const f = document.getElementById('fs'); return { n: f.querySelector('.tx').firstChild.textContent, on: [...f.querySelectorAll('.bars i')].filter(i => i.style.width === '100%').length, of: f.querySelectorAll('.bars i').length }; });
+  const first = await (await ev('openStory(0),0'), story()); await ev('openStory(1),0'); await p.waitForTimeout(100);
+  await p.touchscreen.tap(50, 300); await p.waitForTimeout(200); const back = await story();
+  check(back.n === first.n && back.on === back.of - 1, `${tag}: a tap on the left of the first picture opens the last picture of the story before`);
+  await ev('closeFs(),0');
+
+  // Every screen opened from another one has a 44 px back arrow, and the phone's own back does the same.
+  await hit('#t-me');
+  for (const how of ['arrow', 'phone']) {
+    await hit('#v-me [data-go="v-club"]');
+    const a = await p.evaluate(() => { const b = document.querySelector('#v-club [data-navback]'), r = b && b.getBoundingClientRect(); return r ? [r.width, r.height] : [0, 0]; });
+    if (how === 'arrow') await hit('#v-club [data-navback]'); else { await p.goBack(); await p.waitForTimeout(250); }
+    check(a[0] >= 44 && a[1] >= 44 && await ev('cur()') === 'v-me', `${tag}: the Club has a back arrow, and going back with the ${how} returns to Profile`);
+  }
+
+  // Profile: no cover, four numbers on one line, labels on one line.
+  const top = await p.evaluate(() => { const v = document.querySelector('#v-me'); v.scrollTop = 0; const y = s => [...v.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top)); const n = y('.pfst > * > b, .pfst > * b'); return { cover: !!v.querySelector('.cover'), n: Math.max(...n) - Math.min(...n) }; });
+  check(!top.cover && top.n <= 2, `${tag}: the profile has no cover and its numbers share one line`);
+
+  // The receipt shows what the fund went up by; points have no card fee; spending points never lowers the level.
+  for (const pts of [false, true]) {
+    const b = await ev("shOf('kc').raised"); await ev(`giveNow(${pts ? 1 : 10},'kc',undefined,'',${pts}),0`); await p.waitForTimeout(300);
+    const up = Math.round((await ev("shOf('kc').raised") - b) * 4.2);
+    const r = await p.evaluate(() => { const s = document.querySelector('#sheetIn'), b = [...s.querySelectorAll('.stkb .btn')].pop().getBoundingClientRect(); return { rows: [...s.querySelectorAll('.spl li')].map(l => +l.querySelector('.mny b').textContent.replace(/\D/g, '')), seen: b.bottom <= innerHeight, over: s.scrollHeight - s.clientHeight }; });
+    check(r.rows.length === (pts ? 2 : 3) && r.rows[0] === up, `${tag}: ${pts ? 'the points receipt has no card fee and' : 'the receipt'} shows the RM ${up} the shelter got (${r.rows.join(' + ')})`);
+    check(r.seen && r.over <= 0, `${tag}: the ${pts ? 'points ' : ''}receipt fits whole, with its button in view`);
+    await ev('close(),0');
+  }
+  await ev("S.points=620,S.earned=620,show('v-club'),0"); const l1 = await p.locator('#v-club .cllvn').innerText();
+  await ev('S.earned=earned(),S.points-=600,renderClub(),0'); const l2 = await p.locator('#v-club .cllvn').innerText();
+  check(l1 === l2, `${tag}: spending points does not lower the level (${l2.trim().replace(/\s+/g, ' ')})`);
+
+  // The main button of a tall sheet is always in view.
+  const lost = [];
+  for (const big of [false, true]) {
+    await p.evaluate(b => document.documentElement.classList.toggle('ts3', b), big);
+    for (const [n, f] of [['review', "reviewDon(10,'hp','kopi','')"], ['receipt', "giveNow(10,'hp')"], ['register', 'openShelterReg()'], ['pet', "meetPet('kopi')"], ['visit', "requestVisit('kopi')"]]) {
+      await ev(f + ',0'); await p.waitForTimeout(200);
+      const out = await p.evaluate(() => { const s = document.querySelector('#sheetIn'), b = [...s.querySelectorAll('.btn.hot,button[type=submit]')].filter(x => x.getClientRects().length).pop(); return { b: b ? Math.round(b.getBoundingClientRect().bottom - innerHeight) : 99, w: s.scrollWidth - s.clientWidth }; });
+      if (n !== 'receipt' ? out.b > 0 || out.w > 1 : out.w > 1) lost.push(`${n}${big ? ' 120%' : ''} ${JSON.stringify(out)}`);
+      await ev('close(),0'); await p.waitForTimeout(80);
+    }
+  }
+  await p.evaluate(() => document.documentElement.classList.remove('ts3'));
+  check(!lost.length, `${tag}: the main button of the tall sheets is always in view, at 100% and 120%` + (lost.length ? ': ' + lost.join('; ') : ''));
+
+  // Impact links to the partner shelters instead of repeating them.
+  await ev("S.meView='impact',show('v-me'),0"); await hit('#v-me [data-gopsh]');
+  check(await p.evaluate(() => { const h = document.querySelector('#v-adopt .shsec').getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom; return h > -5 && h < 60; }), `${tag}: "See partner shelters" opens the list itself`);
+  check(!errors.length, `${tag}: no errors in the second round` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -109,6 +177,7 @@ async function run(browser, base, lang, dark, big) {
     for (const lang of ['en', 'pt', 'ms']) for (const [dark, big] of [[false, false], [true, true]]) jobs.push([lang, dark, big]);
     const one = async ([l, d, b]) => { try { await run(browser, base, l, d, b); } catch (e) { check(false, `${l} ${d ? 'dark' : 'light'}: stopped: ${String(e.message).slice(0, 300)}`); } };
     await Promise.all([jobs.slice(0, 2), jobs.slice(2, 4), jobs.slice(4)].map(async list => { for (const j of list) await one(j); }));
+    await Promise.all(['en', 'pt', 'ms'].map(l => phone(browser, base, l).catch(e => check(false, `${l}, second round: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');
   process.exit(failed ? 1 : 0);
