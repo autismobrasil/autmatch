@@ -2155,7 +2155,7 @@ ul.abr li{display:grid;grid-template-columns:1.1em minmax(0,1fr);gap:4px;padding
 .pfst b{font-size:.98rem;font-weight:800;white-space:nowrap}.pfst span{font-size:.75rem;color:var(--soft);font-weight:600}.pfst small{font-size:.7rem;color:var(--soft);white-space:nowrap}
 .pfid{margin-top:10px}
 .plancard .pcg{padding-left:0;padding-right:0}
-:root:not(.ts2):not(.ts3) .plancard .pcg{white-space:nowrap}
+:root:not(.ts2):not(.ts3) .plancard .pcg{text-wrap:balance}
 .stkb{position:sticky;bottom:-22px;z-index:2;display:flex;gap:8px;background:var(--bg);margin:10px -18px -22px;padding:10px 18px calc(16px + env(safe-area-inset-bottom))}.stkb .btn{flex:1;min-width:0;min-height:46px;white-space:normal;padding:4px 10px;line-height:1.2}
 .sheet.fit>div{max-height:100%}.sheet.fit .sh{margin-bottom:6px}.sheet.fit .simn{font-size:.78rem;padding:6px 10px;margin-bottom:8px}
 .sheet.fit .card{padding:12px 14px;margin-bottom:0}
@@ -2255,8 +2255,9 @@ svg.ph.let{background:none}
 @media(max-width:400px){.splash .jtour{font-size:.9rem;padding-inline:12px}.splash .jnote{font-size:.7rem}}
 @media(max-width:400px) and (max-height:645px){.splash[data-step="0"] h1{font-size:1.5rem}.splash[data-step="0"] .obslide .mut{font-size:.9rem!important;line-height:1.35}}
 /* Bottom bar on a phone: six equal columns, so its exact middle is between Donate and Adopt. */
-@media(max-width:1023px){nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}nav button{height:60px;min-width:0}nav button svg{width:26px;height:26px}nav b{overflow:visible;text-overflow:clip}}
-html.asphone nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px 8px}html.asphone nav button{height:60px;min-width:0}
+@media(max-width:1023px){nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}nav button{height:60px;min-width:0}nav button svg{width:26px;height:26px}nav button>b{overflow:visible;text-overflow:clip;max-width:none}}
+html.asphone nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px 8px}html.asphone nav button{height:60px;min-width:0}html.asphone nav button>b{overflow:visible;text-overflow:clip;max-width:none}
+@media(max-width:350px){:root:lang(ms) nav button>b{letter-spacing:-.035em}}
 /* Donate card at the top of Home */
 .hdo{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:12px;margin:0 0 10px}
 .hdt{display:flex;gap:12px;align-items:stretch}

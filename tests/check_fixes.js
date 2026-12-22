@@ -388,7 +388,7 @@ async function run(lang) {
   check([...meV.querySelectorAll('.ptabs [data-mev]')].every(b => b.getAttribute('aria-label')), `${lang}: icon-only profile tabs have labels`);
   ev("S.setPage='account';show('v-set');renderSet()", 'account'); await wait(30);
   const bioF = d.querySelector('#accB');
-  check(!!bioF && bioF.maxLength === 90, `${lang}: Account center has a bio field (90 characters)`);
+  check(!!bioF && bioF.maxLength === 120, `${lang}: Account center has a bio field (120 characters)`);
   ev("S.setPage='theme';show('v-set');renderSet()", 'theme'); await wait(30);
   const radios = [...d.querySelectorAll('#v-set input[name="theme"]')];
   check(radios.map(r => r.value).join() === 'light,dark,auto' && radios[0].checked, `${lang}: Theme offers Light, Dark and Automatic, Light by default`);

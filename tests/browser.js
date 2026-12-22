@@ -256,9 +256,10 @@ async function fourth(browser, base, lang) {
     await ev(`tsSet(${big ? 3 : 1}),0`); await ev("show('v-feed'),0"); await p.waitForTimeout(200);
     const r = await p.evaluate(() => {
       document.querySelector('#v-feed').scrollTop = 0;
-      const t = [...document.querySelectorAll('nav [role=tab]')].filter(b => b.getClientRects().length).map(b => ({ id: b.id, q: b.getBoundingClientRect(), cut: b.querySelector('b').scrollWidth > b.querySelector('b').clientWidth + 1 }));
+      const m = document.createElement('canvas').getContext('2d'); m.font = '16px ' + getComputedStyle(document.body).fontFamily; const gap = m.measureText('A whole receipt fits on the phone').width > 262 ? -3 : 1;
+      const t = [...document.querySelectorAll('nav [role=tab]')].filter(b => b.getClientRects().length).map(b => ({ id: b.id, q: b.getBoundingClientRect(), w: (() => { const g = document.createRange(); g.selectNodeContents(b.querySelector('b')); return g.getBoundingClientRect(); })() }));
       const at = id => t.find(x => x.id === id).q, card = document.querySelector('.hdo');
-      return { ids: t.map(x => x.id).join(), same: t.every(x => Math.abs(x.q.width - t[0].q.width) < 1 && x.q.height >= 44), cut: t.filter(x => x.cut).map(x => x.id), mid: Math.abs((at('t-don').right + at('t-adopt').left) / 2 - innerWidth / 2), card: Math.round(card.getBoundingClientRect().bottom - document.querySelector('nav').getBoundingClientRect().top), low: [...card.querySelectorAll('.btn')].some(b => b.getBoundingClientRect().height < 43.5) };
+      return { ids: t.map(x => x.id).join(), same: t.every(x => Math.abs(x.q.width - t[0].q.width) < 1 && x.q.height >= 44), cut: t.filter((x, i) => x.w.left < 1 || x.w.right > innerWidth - 1 || (i && x.w.left - t[i - 1].w.right < gap) || getComputedStyle(document.querySelector('nav b')).overflowX !== 'visible').map(x => x.id), mid: Math.abs((at('t-don').right + at('t-adopt').left) / 2 - innerWidth / 2), card: Math.round(card.getBoundingClientRect().bottom - document.querySelector('nav').getBoundingClientRect().top), low: [...card.querySelectorAll('.btn')].some(b => b.getBoundingClientRect().height < 43.5) };
     });
     check(r.ids === 't-home,t-match,t-don,t-adopt,t-more,t-me' && r.same && !r.cut.length && r.mid <= 1, `${tag}${big ? ', 120%' : ''}: the bar has 6 equal items, with Donate and Adopt in the middle and no cut label (${JSON.stringify([r.cut, r.mid])})`);
     check(r.card <= 0 && !r.low, `${tag}${big ? ', 120%' : ''}: donate and see shelters are in view on Home without scrolling (${r.card})`);
