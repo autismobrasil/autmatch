@@ -14,6 +14,7 @@ The model does not change: LightGBM 2.2.0, same file, same scores. What people s
 - **Match on taller phones:** the explanation starts above the bottom bar.
 - **Notices at 120%:** they no longer cover the buttons at the top.
 - **Robot check:** a quick right answer is accepted after 0.7 s instead of 1.2 s.
+- **"For judges" button on full pages:** the page text ran behind it when scrolling, and on a phone it covered the top of Videos. It now has a strip of its own, and in Videos it no longer covers the options.
 - **Menu for screen readers:** "More" and "For judges" open a sheet, so they are buttons and no longer tabs.
 
 ## 2.7.3 (2026-12-22)

@@ -779,6 +779,15 @@ async function twelfth(browser, base, lang, w, h, dark, ts, as) {
   await ev("S.setPage='a11y',show('v-set'),renderSet(),0"); await p.waitForTimeout(250);
   const swc = await p.evaluate(() => { const l = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; }, bg = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/, 0\)|transparent/.test(c)) return c; e = e.parentElement; } return 'rgb(255,255,255)'; }; return [...document.querySelectorAll('#v-set .sw')].map(s => { const a = l(getComputedStyle(s).backgroundColor), b = l(bg(s.parentElement)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }); });
   check(!dark || (swc.length > 2 && Math.min(...swc) >= 3), `${tag}: the switches stand out in the dark theme (${swc.map(x => x.toFixed(1))})`);
+  /* the "For judges" button has its own strip: nothing of the page runs behind it */
+  const under = [];
+  for (const [n, go] of [['how the AI works', "S.setPage='ai',show('v-set'),renderSet(),0"], ['shelters', "show('v-shelters'),0"], ['feed', "show('v-feed'),0"], ['profile', "show('v-me'),0"], ['videos', "show('reels'),0"]]) {
+    await ev(`setJB({on:0,view:'v-feed',y:0,acct:'me'}),${go}`); await p.waitForTimeout(200);
+    for (const y of [0, 140, 300, 620]) { const r = await p.evaluate(y => { const v = [...document.querySelectorAll('main .view')].find(e => e.getClientRects().length), b = document.querySelector('#jRet'), q = b.getBoundingClientRect(), M = document.querySelector('main').getBoundingClientRect(); v.scrollTop = y; if (!q.width) return 'no button'; const o = []; for (let x = M.left + 4; x < M.right - 4; x += 12) for (const Y of [M.top + 2, q.top + 4, q.bottom - 4, q.bottom + 3]) { const e = document.elementFromPoint(x, Y); if (e && v.contains(e)) o.push(e.tagName); }
+        const h = v.querySelector('h1,h2,.acseg,.rtop'); if (!y && h && h.getClientRects().length && h.getBoundingClientRect().top < q.bottom) o.push('title'); return o.length ? o.length + ' ' + o[0] : ''; }, y); if (r) under.push(`${n} at ${y}: ${r}`); }
+  }
+  await ev("setJB(null),show('v-feed'),0"); await p.waitForTimeout(150);
+  check(!under.length && !(await p.locator('main.hasret').count()), `${tag}: nothing of the page runs behind the "For judges" button ${under.slice(0, 4).join('; ')}`);
   check(!errors.length, `${tag}: no script errors ${errors[0] || ''}`);
   await c.close();
 }
