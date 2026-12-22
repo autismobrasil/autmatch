@@ -297,26 +297,29 @@ async function fifth(browser, base, lang) {
   const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
   const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
   await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(300); await ev('close(),0'); await p.waitForTimeout(400);
+  // The text itself has to stay inside its button. A phone's font is narrower than the one some computers fall back to, where the tags may take a second line.
+  await p.evaluate(() => { window.spill = e => { const g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(), r = e.getBoundingClientRect(); return t.left < r.left - .5 || t.right > r.right + .5; }; });
+  const wide = await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.font = '16px ' + getComputedStyle(document.body).fontFamily; return c.measureText('A whole receipt fits on the phone').width > 262; });
   for (const [fs, pc] of [[0, 90], [1, 100], [3, 120]]) {
     await ev(`tsSet(${fs}),0`); await ev("S.adoptView='pets',renderAdopt(),show('v-adopt'),0"); await p.waitForTimeout(250);
-    const r = await p.evaluate(pc => {
+    const r = await p.evaluate(([pc, wide]) => {
       const bad = [], tall = [], lines = l => new Set([...l].map(e => Math.round(e.getBoundingClientRect().top))).size;
       const cards = [...document.querySelectorAll('#v-adopt .pcard')];
       for (const k of cards) {
         const q = s => k.querySelector(s), n = q('.pcn').textContent.trim(), R = k.getBoundingClientRect(), a = q('.pcn').getBoundingClientRect(), b = q('.pcsh').getBoundingClientRect();
         if (b.top >= a.bottom || b.bottom <= a.top) bad.push(n + ': shelter on another line');
-        if (pc <= 100 && lines(k.querySelectorAll('.pcc .chip')) !== 1) bad.push(n + ': tags on two lines');
+        if (pc <= 100 && !wide && lines(k.querySelectorAll('.pcc .chip')) !== 1) bad.push(n + ': tags on two lines');
         if (parseFloat(getComputedStyle(q('.pcc .chip')).fontSize) < 12) bad.push(n + ': tags under 12 px');
         if (lines(k.querySelectorAll('.pmain > *')) + lines(k.querySelectorAll('.psm > *')) !== 2) bad.push(n + ': more than two rows of buttons');
-        for (const e of k.querySelectorAll('.pact button,.chip')) { const x = e.getBoundingClientRect(); if (x.right > R.right || x.left < R.left || e.scrollWidth > e.clientWidth + 1) bad.push(n + ': cut ' + e.textContent.trim()); }
+        for (const e of k.querySelectorAll('.pact button,.chip')) { const x = e.getBoundingClientRect(); if (x.right > R.right || x.left < R.left || spill(e)) bad.push(n + ': cut ' + e.textContent.trim()); }
         for (const e of k.querySelectorAll('.pact button')) { const g = getComputedStyle(e, '::after'); if (Math.max(e.offsetHeight, parseFloat(g.height) || 0) < 43.5 || Math.max(e.offsetWidth, parseFloat(g.width) || 0) < 43.5) bad.push(n + ': small touch area'); }
         tall.push(Math.round(R.height));
       }
       return { n: cards.length, bad: bad.slice(0, 6), max: Math.max(...tall) };
-    }, pc);
+    }, [pc, wide]);
     check(r.n === 12 && !r.bad.length && (pc > 100 || r.max < 560), `${tag}, ${pc}%: all 12 Adopt cards have the shelter beside the name, one line of tags and two rows of buttons (${r.max} px${r.bad.length ? '; ' + r.bad.join('; ') : ''})`);
     await ev("show('v-feed'),0"); await p.waitForTimeout(200);
-    const h = await p.evaluate(() => { const f = document.querySelector('#v-feed'); f.scrollTop = 0; const k = document.querySelector('.hdo').getBoundingClientRect(), t = [...document.querySelectorAll('#cbFab,.cbfab,[data-cbopen]')].find(e => e.getClientRects().length), q = t && t.getBoundingClientRect(), b = [...document.querySelectorAll('.hdl .btn')]; return { hit: !!q && q.left < k.right && q.top < k.bottom && q.bottom > k.top, w: b.map(e => Math.round(e.getBoundingClientRect().width)), cut: b.some(e => e.scrollWidth > e.clientWidth + 1) }; });
+    const h = await p.evaluate(() => { const f = document.querySelector('#v-feed'); f.scrollTop = 0; const k = document.querySelector('.hdo').getBoundingClientRect(), t = [...document.querySelectorAll('#cbFab,.cbfab,[data-cbopen]')].find(e => e.getClientRects().length), q = t && t.getBoundingClientRect(), b = [...document.querySelectorAll('.hdl .btn')]; return { hit: !!q && q.left < k.right && q.top < k.bottom && q.bottom > k.top, w: b.map(e => Math.round(e.getBoundingClientRect().width)), cut: b.some(spill) }; });
     check(!h.hit && !h.cut && h.w.length === 2 && Math.abs(h.w[0] - h.w[1]) <= 1, `${tag}, ${pc}%: the donation card on Home has two equal buttons and the chat tab is off it (${h.w})`);
     await ev("renderShelters(),show('v-shelters'),0"); await p.waitForTimeout(150);
     const s = await p.evaluate(() => { const e = document.querySelector('.shcs'), r = e.getBoundingClientRect(); return { h: Math.round(r.height), out: r.right > innerWidth, sel: e.querySelector('select').offsetHeight }; });

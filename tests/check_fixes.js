@@ -74,11 +74,12 @@ async function run(lang) {
   {
     const fund = n => ({ en: n + '’s care fund', pt: 'Fundo de cuidados de ' + n, ms: 'Dana jagaan ' + n })[lang];
     const wrong = [], rec = [], ids = ev('pets.filter(p=>!isAdopted(p.id)&&!p.invalid).map(p=>p.id+"|"+p.Name)', 'pets');
+    const pick = () => [...d.querySelectorAll('#sheetIn .dnp')].some(e => e.textContent.includes('✦'));
     const opens = async (where, el, id, name) => {
       if (!el) { wrong.push(where + ' ' + name + ': no button'); return; }
       el.click(); await wait(5);
       const amt = d.querySelector('#sheetIn [data-amt]');
-      if (!d.querySelector('#sheetIn .spns') || !d.querySelector('#sheetIn .spns').textContent.includes(fund(name)) || d.querySelector('#sheetIn .dnp') || !amt || amt.dataset.pet !== id) wrong.push(where + ' ' + name);
+      if (!d.querySelector('#sheetIn .spns') || !d.querySelector('#sheetIn .spns').textContent.includes(fund(name)) || pick() || !amt || amt.dataset.pet !== id) wrong.push(where + ' ' + name);
       else { amt.click(); await wait(5); if (ev('S.donRev.pet', 'rev') !== id || !d.querySelector('#sheetIn .donto').textContent.includes(name)) wrong.push(where + ' review ' + name); }
       ev('close()', 'close'); await wait(5);
     };
@@ -102,7 +103,7 @@ async function run(lang) {
     check(seen.size >= 5 && !off.length, `${lang}: Donate in Match opens the pet on the card (${seen.size} pets)` + (off.length ? ': ' + off.join(', ') : ''));
     ev("donateSheet('kc')", 'shelter'); await wait(20);
     const names = [...d.querySelectorAll('#shSel option')].map(o => o.textContent.trim());
-    check(!!d.querySelector('#sheetIn .dnp') && names.some(n => n.startsWith('Little')) && !names.some(n => /Pouco|Sedikit/.test(n)), `${lang}: a gift to a shelter keeps the AI pick, and shelter names are not translated (${names.join(', ')})`);
+    check(pick() && names.some(n => n.startsWith('Little')) && !names.some(n => /Pouco|Sedikit/.test(n)), `${lang}: a gift to a shelter keeps the AI pick, and shelter names are not translated (${names.join(', ')})`);
     ev("close();S.adoptView='pets';show('v-adopt');renderAdopt()", 'adopt'); await wait(40);
   }
 
