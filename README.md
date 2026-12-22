@@ -191,9 +191,11 @@ Round amounts are shown without cents; only amounts under 1 show decimals. Plans
 
 ## Shelter account (demo)
 
-One login has two sides: a personal profile and a shelter. In Profile, tap the name at the top (or Menu › Switch profile). Nothing is lost when you switch.
+One login has two sides: a personal profile and a shelter. In Profile, use Personal | Shelter at the top (or the name, or Menu › Switch profile). On a computer, the round button beside the logo does the same on any tab. Nothing is lost when you switch.
 
 - **My pets:** each pet with its wait risk, the money still needed and the change to the listing that lowers the risk most. "Edit" changes the listing and shows the risk before and after; a demo pet can be put back as it was.
+- **Pause or adopted:** a paused or adopted pet leaves Adopt, Match and every donation suggestion, and can come back at any time.
+- **Needs:** ask for something with a goal, such as a roof repair. It shows on the shelter page, where people can give to it (simulated).
 - **Register a pet:** the same 16 fields the model reads, a photo and a name. The risk shows at the bottom of the form and moves while you type. A saved pet appears in Adopt and Match, on this device only.
 - **Donations:** the gifts made in this demo to that shelter's pets. **Tools:** the shelter panel and the tests described below.
 - **Two shelters:** Sunny Tails Rescue is ready as an example, and you can add one of your own. Its pets show in Adopt after a simulated verification.

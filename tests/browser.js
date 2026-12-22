@@ -703,11 +703,81 @@ async function tenth(browser, base, lang, dark, big) {
     check(/^\|v-me\|(?!me$)/.test(a) && !pill && b === LIST && d === LIST, `${n}: step 4 opens the shelter, and both ways back return to the list in the personal profile` + (b === LIST ? '' : `: ${a} ${b} ${d}`));
     await go('#sheetIn [data-tour="1"]'); await p.ev("close(),show('v-shelters'),0"); await p.waitForTimeout(260); const pl = await p.locator('#jRet:visible').count(); if (pl) await go('#jRet'); const e = await st();
     check(pl === 1 && e === 'For judges|v-shelters|me', `${n}: a page reached from the list has the button back to it` + (pl ? '' : ' (no button)'));
+    await go('#sheetIn [data-tour="1"]'); await p.ev("close(),show('v-me'),0"); await p.waitForTimeout(260);
+    const over = await p.evaluate(() => { const a = document.querySelector('#jRet').getBoundingClientRect(), b = document.querySelector('#v-me .acseg').getBoundingClientRect(); return a.width > 0 && a.bottom <= b.top; });
+    check(over, `${n}: that button does not cover the profile switch`); await go('#jRet'); await p.ev("quiet(()=>show('v-shelters')),0");
     await go('#sheetIn [data-close]'); const f = await st(); await p.ev("meetPet(pets[2].id),0"); await p.waitForTimeout(200); const g = await p.locator('#sheetIn .jret').count(); await go('#sheetIn [data-close]'); const i = await st();
     check(f === '|v-shelters|me' && !g && i === '|v-shelters|me', `${n}: X on the list closes it, and a pet opened elsewhere closes to where it was`);
     await p.context().close();
   }
   check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+}
+
+/* 2.7.3: profile switch, own posts, shelter extras, where the model overstates the risk */
+async function eleventh(browser, base, lang, w, h, dark, big) {
+  const phone = w < 1024, tag = `${lang} ${w}${dark ? ' dark' : ''}${big ? ' 120%' : ''}, 2.7.3`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+  await c.addInitScript(l => { if (!sessionStorage.t) { sessionStorage.t = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', ...(big ? { 'autmatch.a11y': '{"ts":3}' } : {}) });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  const tap = async (q, ms = 260) => { const ok = await p.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!e) return 0; e.scrollIntoView({ block: 'center' }); e.click(); return 1; }, q); await p.waitForTimeout(ms); return ok; };
+  const wide = async () => p.evaluate(() => { const R = document.querySelector('#sheet:not([hidden]) #sheetIn') || document.querySelector('main'), o = []; for (const e of R.querySelectorAll('button,b,p,h3,label,input')) { if (!e.getClientRects().length || e.closest('.sr')) continue; const r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 1 && !e.closest('.stories,.hrow,[role=tablist],.capbtns')) o.push(e.innerText || e.tagName); if (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') o.push('cut: ' + e.innerText); } return o.slice(0, 4); });
+  const cut = [], look = async n => { const x = await wide(); if (x.length) cut.push(n + ': ' + x.join(', ')); };
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('skipToApp(),0'); await p.waitForTimeout(300); await ev('S.plan=3,S.fv=false,rerender(),0');
+
+  /* profile switch */
+  if (phone) { await ev("show('v-me'),0"); await p.waitForTimeout(200); }
+  const sw = phone ? '#v-me .acseg [aria-pressed=false]' : '#swBtn';
+  await tap(sw); const a1 = await ev('S.acct'), v1 = await ev('curView'); await look('shelter profile');
+  let seen = 0; for (const v of ['v-feed', 'v-ai', 'v-adopt']) { await ev(`show('${v}'),0`); await p.waitForTimeout(120); seen += await p.locator((phone ? '#swBar' : '#swBtn') + ':visible').count(); }
+  await tap(phone ? '#swBar' : '#swBtn'); const a2 = await ev('S.acct');
+  check(a1 !== 'me' && seen === 3 && a2 === 'me' && (phone || v1), `${tag}: one tap changes the profile, every tab shows the shelter, one tap comes back` + (a2 === 'me' ? '' : `: ${a1} ${seen} ${a2}`));
+
+  /* own posts */
+  const post = async (sel, t) => { await p.fill('#cpT', t); if (sel !== null) await p.selectOption('#cpPet', sel); await tap('#cpF .btn.hot'); };
+  await ev("show('v-feed'),0"); await ev('composeSheet(),0'); await p.waitForTimeout(2100); await look('new post'); await post('bramble', 'A walk in the park with a friend');
+  const id = await ev("feed.find(p=>p.mine&&p.by==='me').id"), pt = () => ev(`(p=>[p.t,p.pet||'',p.ed?1:0,p.gone?1:0].join('|'))(feed.find(p=>p.id===${id})||{})`);
+  const n1 = await pt(); await ev(`menuSheet('p:${id}'),0`); await tap('#sheet [data-ped]'); await post('kopi', 'A longer walk in the park today'); const n2 = await pt();
+  await ev("setAcct('sc','',1),0"); await ev(`menuSheet('p:${id}'),0`); const others = await p.locator('#sheet [data-ped], #sheet [data-pdel]').count(); await ev('close(),0');
+  await ev("setAcct('me','',1),0"); await ev("menuSheet('p:1'),0"); const seed = await p.locator('#sheet [data-ped]').count(); await ev("close(),show('v-feed'),0");
+  await ev(`menuSheet('p:${id}'),0`); await tap('#sheet [data-pdel]'); const gone = await p.locator('.pgone:visible').count(); await tap('[data-pundo]'); const n3 = await pt();
+  await p.reload(); await p.waitForTimeout(600); const n4 = await pt();
+  await ev(`postDel(${id}),0`); await p.reload(); await p.waitForTimeout(600); const n5 = await ev(`feed.some(p=>p.id===${id}&&!p.gone)`);
+  check(/friend\|bramble\|0\|0/.test(n1) && n2 === 'A longer walk in the park today|kopi|1|0' && gone === 1 && n3 === n2 && n4 === n2 && n5 === false, `${tag}: a post of mine is edited, deleted, brought back with Undo and kept after a reload` + (n4 === n2 ? '' : `: ${n1} / ${n2} / ${n3} / ${n4}`));
+  check(!others && !seed, `${tag}: each profile edits only its own posts`);
+
+  /* pause, adopted, back */
+  await ev("setAcct('sc','',1),0"); await ev("S.shTab='pets',show('v-me'),0"); await p.waitForTimeout(250); await look('my pets');
+  await tap('[data-pst="bramble|p"]'); await tap('[data-pad="biscuit"]'); await look('found a home'); await tap('#sheet [data-pst="biscuit|a"]');
+  const off = () => ev("[pets,shPets('sc'),fundRank('sc').map(x=>x.p),pets.filter(p=>AI.riskTier(AI.predictLongStay(p))==='high')].map(l=>l.filter(p=>/^(bramble|biscuit)$/.test(p.id)).length).join()"), o1 = await off(), heads = await p.locator('#v-me .spo').count(); await look('paused and adopted');
+  await ev("setAcct('me','',1),0"); const shown = []; for (const v of ['v-feed', 'v-ai', 'v-sponsor', 'v-adopt', 'v-shelters', 'reels']) { await ev(`show('${v}'),0`); await p.waitForTimeout(260); const n = await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => e.getClientRects().length && Object.values(e.dataset).some(x => String(x).split('|').some(y => y === 'bramble' || y === 'biscuit')) && !e.dataset.offp).length); if (n) shown.push(v + ' ' + n); }
+  await p.reload(); await p.waitForTimeout(600); const o2 = await off();
+  await ev("setAcct('sc','',1),0"); await ev("show('v-me'),0"); await p.waitForTimeout(200); await tap('[data-pst="bramble|"]'); await tap('[data-pst="biscuit|"]'); const o3 = await off();
+  check(o1 === '0,0,0,0' && o2 === o1 && heads === 2 && !shown.length, `${tag}: a paused pet and an adopted one leave every list and every donation button, also after a reload` + (shown.length ? ': ' + shown.join(', ') : o1 === '0,0,0,0' ? '' : ': ' + o1));
+  check(/^2,2,/.test(o3), `${tag}: both come back to Adopt` + (/^2,2,/.test(o3) ? '' : ': ' + o3));
+
+  /* needs */
+  await tap('[data-shtab="dons"]'); await tap('.ndc [data-need=""]'); await look('new need');
+  await p.fill('#ndN', 'Fix the kennel roof'); await p.fill('#ndG', '840'); await p.fill('#ndR', '900'); await tap('#ndF .btn.hot'); const bad = await p.locator('#ndF .ferr:visible').count(); await p.fill('#ndR', '210'); await tap('#ndF .btn.hot');
+  const nd = await ev('S.needs[0]&&S.needs[0].id'), g0 = await ev('S.needs[0]&&[S.needs[0].goal,S.needs[0].r0].join()'); await look('need in the shelter');
+  await ev("setAcct('me','',1),0"); await ev("shPage('sc'),0"); await p.waitForTimeout(250); await look('shelter page'); const give = await tap(`#sheet [data-item="|${nd}"]`); await look('give'); await tap('#sheet [data-amt]'); await look('review');
+  const before = await ev("[shOf('sc').raised,(S.petRaised.bramble||0)].join()"); await ev(`close(),giveNow(20,'sc','','${nd}'),0`); await p.waitForTimeout(300); await look('receipt'); const share = await ev('giftShare(20)'), after = await ev("[shOf('sc').raised,(S.petRaised.bramble||0)].join()");
+  const dr = +after.split(',')[0] - before.split(',')[0]; await p.reload(); await p.waitForTimeout(600); const got = await ev(`S.needGot['${nd}']`);
+  check(bad === 1 && g0 === '200,50' && give === 1 && Math.abs(dr - share) < .01 && before.split(',')[1] === after.split(',')[1] && Math.abs(got - share) < .01, `${tag}: a need with a goal is created in RM, receives a gift and keeps it` + (Math.abs(got - share) < .01 ? '' : `: ${bad} ${g0} ${give} ${dr} ${got}`));
+  await ev("CUR==='US$'||document.querySelector('[data-cur]').click(),0").catch(() => 0); await ev("setAcct('sc','',1),0"); await ev(`needSheet('${nd}'),0`); await p.waitForTimeout(200); const us = await p.evaluate(() => [document.querySelector('#ndG').value, document.querySelector('#ndR').value].join()), cu = await ev('CUR');
+  await tap('#ndF .btn.hot'); const g1 = await ev('[S.needs[0].goal,S.needs[0].r0].join()'); await ev(`needSheet('${nd}'),0`); await p.waitForTimeout(200); await tap('[data-needdel]'); const left = await ev('S.needs.length');
+  check(cu === 'US$' && us === '200,50' && g1 === '200,50' && left === 0, `${tag}: the need opens in the other currency, does not change when saved, and can be removed` + (us === '200,50' ? '' : `: ${cu} ${us} ${g1} ${left}`));
+
+  /* model */
+  await ev("setAcct('me','',1),0"); await ev('modelCard(),0'); await p.waitForTimeout(250); await look('model card');
+  const said = await p.evaluate(() => /31/.test([...document.querySelectorAll('#sheetIn li')].slice(-2)[0].innerText)); const nums = await ev('metricsHTML()');
+  await ev("close(),S.setPage='ai',show('v-set'),0"); await ev('renderSet(),0'); await p.waitForTimeout(400);
+  const li = await p.evaluate(() => { document.querySelectorAll('#v-set details').forEach(d => d.open = true); return ([...document.querySelectorAll('#v-set li')].find(e => /0[.,]758/.test(e.innerText)) || {}).innerText || ''; });
+  check(/31/.test(li) && (lang === 'en' ? /predicted 29%, real 21%/ : lang === 'pt' ? /previu 29%, real 21%.*previu 16%, real 11%/ : /ramalan 29%, sebenar 21%.*ramalan 16%, sebenar 11%/).test(li), `${tag}: that sentence is in the language of the app` + (/predicted/.test(li) && lang !== 'en' ? ': ' + li : ''));
+  check(said && /AUC 0\.760: predicted 29%, real 21%/.test(nums) && /AUC 0\.758: predicted 16%, real 11%/.test(nums), `${tag}: the app says where the model overstates the risk, with the numbers of its own report`);
+  check(!cut.length, `${tag}: nothing is cut in the new screens` + (cut.length ? ': ' + cut.slice(0, 5).join(' / ') : ''));
+  check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
 }
 
 (async () => {
@@ -730,6 +800,7 @@ async function tenth(browser, base, lang, dark, big) {
     if (on(eighth)) await Promise.all(['en', 'pt', 'ms'].map(l => eighth(browser, base, l).catch(e => check(false, `${l}, one currency: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(ninth)) await Promise.all([['en', true, false], ['pt', false, false], ['ms', false, true]].map(d => ninth(browser, base, ...d).catch(e => check(false, `${d[0]}, computer, zoom: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(tenth)) await Promise.all([['en', true, false], ['pt', false, false], ['ms', false, true]].map(d => tenth(browser, base, ...d).catch(e => check(false, `${d[0]}, judges: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(eleventh)) await Promise.all([['en', 327, 610, false, false], ['pt', 1360, 600, true, false], ['ms', 327, 610, true, true], ['pt', 327, 610, false, false]].map(d => eleventh(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.3: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');

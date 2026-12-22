@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.3 (2026-12-22)
+
+The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value.
+
+- **Switch profile in one tap.** A "Personal | Shelter" control at the top of Profile. On a computer, a round button beside the logo shows the active profile on every tab; on a phone, a bar shows it while the shelter is active.
+- **Your own posts.** Edit the text, the photo and the tagged pet, or delete with Undo. An edited post says so, and each profile changes only its own posts.
+- **Shelter profile.** Pause or resume a listing, mark a pet as adopted, and create needs with a goal, such as a roof repair. A paused or adopted pet leaves Adopt, Match, Videos buttons and every donation suggestion, and can come back at any time. People see the needs on the shelter page and can give to each one (simulated).
+- **Where the model is weaker.** The model card and "How the AI decides" now also name medium-hair cats and shelters with 31 or more pets, where the model overstates the risk, with the numbers of its own report.
+- **Videos on low windows.** No line between the photo and the colour around it.
+- **Messages on a computer** no longer cover the currency button.
+
 ## 2.7.2 (2026-12-22)
 
 The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value.
