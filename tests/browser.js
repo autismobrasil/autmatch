@@ -440,6 +440,89 @@ async function desktop(browser, base, lang, w, h, dark) {
   const y = () => p.evaluate(() => document.querySelector('#reels').scrollTop), a = await y();
   await p.locator('.rnv [data-rnv="1"]:visible').first().click(); await p.waitForTimeout(900);
   check(await y() > a + 100, `${tag}: the arrows beside the video open the next one`);
+  /* 2.7.1: what looked wrong on a computer */
+  const layout = [];
+  const lines = () => { window.__ln = e => { const r = document.createRange(); r.selectNodeContents(e); const t = []; for (const q of r.getClientRects()) if (q.width > 1 && !t.some(y => Math.abs(y - q.top) < 6)) t.push(q.top); return t.length; }; window.__mid = (e, box) => { const a = e.getBoundingClientRect(), b = box.getBoundingClientRect(); return Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2); }; };
+  await p.evaluate(lines);
+  await ev("show('v-feed'),0"); await p.waitForTimeout(250);
+  layout.push(...await p.evaluate(() => {
+    const bad = [], h = document.querySelector('header'), ids = ['#planBtn', '#accBtn'].map(q => document.querySelector(q).getBoundingClientRect());
+    document.querySelectorAll('.hspl .hspc').forEach(k => k.querySelectorAll('small,b,.btn').forEach(e => { if (window.__ln(e) > 1) bad.push('home pet card, two lines: ' + e.textContent); }));
+    if (ids[1].left < ids[0].right || ids[1].left - ids[0].right > 16 || Math.abs(ids[1].top - ids[0].top) > 1) bad.push('accessibility button apart from the others');
+    if (h.scrollWidth > h.clientWidth) bad.push('header overflows');
+    return bad;
+  }));
+  await ev("show('v-me'),0"); await p.waitForTimeout(250);
+  await ev("S.personId='p:priya';show('v-person'),0"); await p.waitForTimeout(250);
+  layout.push(...await p.evaluate(() => { const v = document.querySelector('#v-person'); return [...v.querySelectorAll(':scope > .btn.full')].filter(b => window.__mid(b, v) > 3).map(b => 'off centre: ' + b.textContent); }));
+  await ev("show('v-com'),0"); await p.waitForTimeout(250);
+  layout.push(...await p.evaluate(() => [...document.querySelectorAll('#v-com .trend > *')].filter(e => { const r = e.getBoundingClientRect(), b = document.querySelector('#v-com').getBoundingClientRect(); return r.right > b.right + 1 || r.left < b.left - 1; }).map(e => 'topic out of view: ' + e.textContent.slice(0, 30))));
+  await ev('showPlans(),0'); await p.waitForTimeout(400);
+  layout.push(...await p.evaluate(() => [...document.querySelectorAll('#sheet .btn')].filter(b => window.__ln(b) > 1).map(b => 'plan button in two lines: ' + b.textContent)));
+  await ev('close(),0'); await p.waitForTimeout(300);
+  await ev('openCommunity(communities[0].id),0'); await p.waitForTimeout(400);
+  layout.push(...await p.evaluate(() => { const s = document.querySelector('#sheet'), R = s.getBoundingClientRect(); return [...s.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest('svg,.sr') && r.right > R.right + 1; }).slice(0, 3).map(e => 'community reply out of view: ' + e.textContent.slice(0, 30)); }));
+  await ev('close(),0'); await p.waitForTimeout(300);
+  check(!layout.length, `${tag}: cards in one line, buttons centred, topics and replies whole` + (layout.length ? ': ' + layout.slice(0, 5).join(' / ') : ''));
+  await ev("S.setPage='theme';show('v-set'),0"); await p.waitForTimeout(200);
+  check(await p.evaluate(t => document.querySelector('#v-set').textContent.includes(t), { en: 'Follows your computer', pt: 'Segue o computador', ms: 'Ikut komputer anda' }[lang]), `${tag}: the automatic theme says it follows the computer`);
+  await ev("show('v-feed'),0"); await p.waitForTimeout(200);
+  await p.locator('#accBtn').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  const opened = await p.evaluate(() => !!document.querySelector('#sheet:not([hidden]) #qAcc'));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  check(opened && await p.evaluate(() => document.querySelector('#sheet').hidden && document.activeElement.id === 'accBtn'), `${tag}: the accessibility panel opens with Enter, closes with Esc and gives the focus back`);
+  await p.setViewportSize({ width: 1024, height: 600 }); await p.waitForTimeout(250);
+  check(await p.evaluate(() => { const a = document.querySelector('#t-me').getBoundingClientRect(), b = document.querySelector('#cbFab').getBoundingClientRect(); return b.top >= a.bottom || b.left >= a.right; }), `${tag}: in a short window the chat button does not touch the menu`);
+  check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
+/* 2.7.1: the accessibility button in the header and the pet cards of the guide, on a small phone */
+async function seventh(browser, base, lang) {
+  const tag = `${lang}, 327 x 610, accessibility`, errors = [];
+  const c = await browser.newContext({ viewport: { width: 327, height: 610 }, isMobile: true, hasTouch: true });
+  await c.addInitScript(l => { if (!localStorage.getItem('autmatch.lang')) for (const k in l) localStorage.setItem(k, l[k]); }, { 'autmatch.lang': lang, 'autmatch.theme': 'light' });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('skipToApp(),0'); await p.waitForTimeout(400);
+  const header = () => p.evaluate(() => {
+    const bad = [], h = document.querySelector('header'), l = [...h.querySelectorAll('button')].filter(e => e.getClientRects().length).map(e => ({ e, n: e.id || e.className, r: e.getBoundingClientRect() })).sort((a, b) => a.r.left - b.r.left);
+    if (l.length !== 7) bad.push(l.length + ' items');
+    l.forEach((x, i) => { const cx = x.r.left + x.r.width / 2, cy = x.r.top + x.r.height / 2, hit = (X, Y) => { const e = document.elementFromPoint(X, Y); return !!e && e.closest('button') === x.e; }; if (![-1, 1].every(k => hit(cx, cy + 21 * k) && hit(cx + 21 * k * (x.n === 'brand' ? .9 : 1), cy))) bad.push(x.n + ' small to touch'); if (x.r.left < 0 || x.r.right > innerWidth) bad.push(x.n + ' cut'); if (i && x.r.left < l[i - 1].r.right) bad.push(x.n + ' over ' + l[i - 1].n); });
+    const i = q => l.findIndex(x => x.n === q); if (i('accBtn') !== i('planBtn') + 1) bad.push('not after the crown');
+    return bad;
+  });
+  const h1 = await header();
+  await p.locator('#accBtn').click(); await p.waitForTimeout(400);
+  const name = await p.evaluate(() => document.querySelector('#accBtn').getAttribute('aria-label'));
+  check(name === { en: 'Accessibility', pt: 'Acessibilidade', ms: 'Kebolehcapaian' }[lang], `${tag}: the button has a name for screen readers: ${name}`);
+  await p.locator('#qAcc [data-ts="1"]').click(); await p.waitForTimeout(150); await p.locator('#qAcc [data-ts="1"]').click(); await p.waitForTimeout(150);
+  await p.locator('#qAcc [data-qth="dark"]').click(); await p.waitForTimeout(200);
+  const other = lang === 'pt' ? 'ms' : 'pt';
+  await p.locator(`#qAcc [data-qlg="${other}"]`).click(); await p.waitForTimeout(300);
+  const state = () => p.evaluate(() => [window.__ev('tsGet()'), window.__ev('getTheme()'), window.__ev('I18N.lang'), document.documentElement.classList.contains('dark')].join());
+  const s1 = await state(), fit = await p.evaluate(() => { const b = document.querySelector('#qAcc'); return [...b.querySelectorAll('button')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().height < 44).map(e => e.textContent); });
+  await ev('close(),0'); await p.waitForTimeout(300);
+  const h2 = await header();
+  check(!h1.length && !h2.length, `${tag}: six buttons and the logo fit the top at 100% and with larger text` + (h1.length || h2.length ? ': ' + h1.concat(h2).join(' / ') : ''));
+  check(!fit.length, `${tag}: nothing cut in the panel with larger text` + (fit.length ? ': ' + fit.join() : ''));
+  await p.reload(); await p.waitForTimeout(600);
+  const s2 = await state();
+  check(s1 === s2 && s1.endsWith(`dark,${other},true`) && !s1.startsWith('0'), `${tag}: text size, theme and language change and are kept: ${s2}`);
+  await ev("skipToApp(),0"); await ev("S.setPage='theme';show('v-set'),0"); await p.waitForTimeout(200);
+  check(await p.evaluate(() => { return document.querySelector('#v-set input[name=theme]:checked').value === 'dark'; }), `${tag}: Settings shows the same choice`);
+  await ev(`I18N.set('${lang}'),0`); await p.waitForTimeout(300);
+  await ev('openCommunity(communities[0].id),0'); await p.waitForTimeout(400);
+  const cut = await p.evaluate(() => [...document.querySelectorAll('#sheet *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest('svg,.sr') && r.right > innerWidth + 1; }).map(e => e.textContent.slice(0, 30)));
+  check(!cut.length, `${tag}: community replies are whole` + (cut.length ? ': ' + cut.slice(0, 3).join(' / ') : ''));
+  await ev('close(),0'); await p.waitForTimeout(300);
+  const cards = await p.evaluate(() => {
+    const d = document.createElement('div'); d.className = 'cbm bot'; d.style.width = '270px'; d.innerHTML = window.__ev("pets.map(p=>petCard({p,r:AI.predictLongStay(p)})).join('')"); document.querySelector('.view:not([hidden])').prepend(d);
+    return new Promise(ok => setTimeout(() => { const bad = [], l = [...d.querySelectorAll('.pc')]; if (l.length < 12) bad.push(l.length + ' pets');
+      l.forEach(k => { const R = k.getBoundingClientRect(), t = k.querySelector('.rpl').textContent; if (!/^(Wait risk|Risco de espera|Risiko menunggu): \d+%$/.test(t)) bad.push(t); if (/·/.test(k.textContent)) bad.push('loose dot'); k.querySelectorAll('.rpl,.chip,.btn').forEach(e => { const r = e.getBoundingClientRect(); if (r.right > R.right + 1 || e.scrollWidth > e.clientWidth + 1) bad.push('cut: ' + e.textContent); }); });
+      d.remove(); ok(bad); }, 400));
+  });
+  check(!cards.length, `${tag}: pet cards in the guide show the risk once, with nothing cut` + (cards.length ? ': ' + cards.slice(0, 4).join(' / ') : ''));
   check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
   await c.close();
 }
@@ -449,16 +532,19 @@ async function desktop(browser, base, lang, w, h, dark) {
   const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : { channel: 'chrome' });
   try {
+    /* ONLY=run,phone,desktop runs just those rounds; without it, all of them */
+    const only = (process.env.ONLY || '').split(',').filter(Boolean), on = f => !only.length || only.includes(f.name);
     const jobs = [];
     for (const lang of ['en', 'pt', 'ms']) for (const [dark, big] of [[false, false], [true, true]]) jobs.push([lang, dark, big]);
     const one = async ([l, d, b]) => { try { await run(browser, base, l, d, b); } catch (e) { check(false, `${l} ${d ? 'dark' : 'light'}: stopped: ${String(e.message).slice(0, 300)}`); } };
-    await Promise.all([jobs.slice(0, 2), jobs.slice(2, 4), jobs.slice(4)].map(async list => { for (const j of list) await one(j); }));
-    await Promise.all(['en', 'pt', 'ms'].map(l => phone(browser, base, l).catch(e => check(false, `${l}, second round: stopped: ${String(e.message).slice(0, 300)}`))));
-    await Promise.all(['en', 'pt', 'ms'].map(l => third(browser, base, l).catch(e => check(false, `${l}, third round: stopped: ${String(e.message).slice(0, 300)}`))));
-    await Promise.all(['en', 'pt', 'ms'].map(l => fourth(browser, base, l).catch(e => check(false, `${l}, fourth round: stopped: ${String(e.message).slice(0, 300)}`))));
-    await Promise.all(['en', 'pt', 'ms'].map(l => fifth(browser, base, l).catch(e => check(false, `${l}, fifth round: stopped: ${String(e.message).slice(0, 300)}`))));
-    await Promise.all(['en', 'pt', 'ms'].map(l => sixth(browser, base, l).catch(e => check(false, `${l}, shelter account: stopped: ${String(e.message).slice(0, 300)}`))));
-    await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(run)) await Promise.all([jobs.slice(0, 2), jobs.slice(2, 4), jobs.slice(4)].map(async list => { for (const j of list) await one(j); }));
+    if (on(phone)) await Promise.all(['en', 'pt', 'ms'].map(l => phone(browser, base, l).catch(e => check(false, `${l}, second round: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(third)) await Promise.all(['en', 'pt', 'ms'].map(l => third(browser, base, l).catch(e => check(false, `${l}, third round: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(fourth)) await Promise.all(['en', 'pt', 'ms'].map(l => fourth(browser, base, l).catch(e => check(false, `${l}, fourth round: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(fifth)) await Promise.all(['en', 'pt', 'ms'].map(l => fifth(browser, base, l).catch(e => check(false, `${l}, fifth round: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(sixth)) await Promise.all(['en', 'pt', 'ms'].map(l => sixth(browser, base, l).catch(e => check(false, `${l}, shelter account: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(seventh)) await Promise.all(['en', 'pt', 'ms'].map(l => seventh(browser, base, l).catch(e => check(false, `${l}, accessibility: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');
   process.exit(failed ? 1 : 0);

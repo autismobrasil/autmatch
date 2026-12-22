@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.7.1 (2026-12-22)
+
+The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept.
+
+- **Accessibility button at the top,** on every screen, on phone and computer. It opens one panel with text size (A- and A+), theme and language. The choices are the same ones as in Settings and are kept.
+- **Computer layout checked screen by screen** from 1024 to 1920 px, light and dark, in three languages:
+  - the wait risk stays on one line, and the "report or block", "see the 3 bars" and plan buttons are centred and whole;
+  - course lessons fit the window, and a finished course shows the final quiz instead of an empty column;
+  - trending topics and pet filters are all visible without scrolling sideways;
+  - plans fit in the first visit and in the plan window, with labels that no longer overlap;
+  - in short windows the chat button no longer touches the menu;
+  - the automatic theme says it follows the computer, not the phone.
+- **Community replies** are whole again, on phone and computer (cut since 2.7.0).
+- **Pet cards in the AutMatch guide** show the risk once, "Wait risk: 42%", with the details in labels under the photo.
+- **Keyboard.** Closing any window gives the focus back to the button that opened it.
+- **Translations** of the certificate buttons and of two course buttons that were still in English.
+
 ## 2.7.0 (2026-12-22)
 
 The model does not change: LightGBM 2.2.0, same file, same scores. What people saved with 2.6.7 on their device is kept.
