@@ -3063,7 +3063,7 @@ window.addEventListener('scroll',(()=>{const ys=new WeakMap();return e=>{const v
   const clear=soft=>{for(let k=0;k<=260;k+=6)if(free(top0-k,soft)&&!words(top0-k))return -k;return null};/* No such place: the empty edge of a wide row or card, then the edge of a button whose middle stays free, is better than words. */
   const dy=clear()??clear(1)??clear(2)??clear(3)??up()??up(1)??0;f.style.setProperty('--cby',dy+'px')};
  const go=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(innerWidth<1024||document.documentElement.classList.contains('asphone'))fit();else document.getElementById('cbFab')?.classList.remove('tuck')},220)};
- addEventListener('scroll',go,{passive:true,capture:true});addEventListener('click',go,true);addEventListener('resize',go);addEventListener('load',go);if(window.MutationObserver)new MutationObserver(go).observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}
+ addEventListener('scroll',go,{passive:true,capture:true});addEventListener('click',go,true);addEventListener('resize',go);addEventListener('load',go);if(window.MutationObserver){new MutationObserver(go).observe(document.querySelector('main')||document.body,{childList:true,subtree:true});/* a sheet closed with the back key makes no click */const sh=document.getElementById('sheet');if(sh)new MutationObserver(go).observe(sh,{attributes:true,attributeFilter:['hidden']})}}
 window.addEventListener('scroll',()=>{const t=document.getElementById('brdTip');if(t)t.hidden=true},{passive:true,capture:true});
 const VBAD=()=>`<button class="vbad" data-vbad aria-label="Verified shelter (simulated)" title="Verified shelter (simulated)">✓</button>`;
 /* Profile cover: a ready-made one or the user's own picture, kept on this device (no server). */
