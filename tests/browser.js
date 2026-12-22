@@ -665,6 +665,21 @@ async function tenth(browser, base, lang, dark, big) {
     nav.push(...await p.evaluate(n => { const v = document.querySelector('.app>nav'), N = v.getBoundingClientRect(), F = document.querySelector('#cbFab').getBoundingClientRect(), b = [...v.querySelectorAll('button')].filter(x => x.getClientRects().length); const bad = b.filter(x => { const q = x.getBoundingClientRect(); return q.bottom > N.bottom + 1 || q.height < 28 || (q.bottom > F.top + 1 && q.top < F.bottom - 1 && q.right > F.left + 1) || x.scrollWidth > x.clientWidth + 1; }); return [...(b.length !== 11 ? [n + ' items ' + b.length] : []), ...bad.map(x => n + ' ' + x.id)]; }, w + 'x' + h));
   }
   check(!nav.length, `${tag}: the 11 menu items fit and the chat button covers none` + (nav.length ? ': ' + nav.slice(0, 5).join(' / ') : ''));
+  const rail = [];
+  await p.ev("show('reels'),0");
+  for (const [w, h] of [[1360, 600], [1236, 545], [1088, 480]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(200);
+    rail.push(...await p.evaluate(n => { const R = document.querySelector('.reel'), T = Math.max(...[...document.querySelectorAll('.rtop button')].map(b => b.getBoundingClientRect().bottom)); R.scrollIntoView(); return [...R.querySelectorAll('.side button, .cap button')].filter(b => b.getClientRects().length).map(b => [b, b.getBoundingClientRect()]).filter(([, r]) => r.top < T - 1 || r.bottom > innerHeight).map(([b, r]) => `${n} ${b.getAttribute('aria-label') || b.innerText} ${Math.round(r.top)}-${Math.round(r.bottom)}`); }, `${w}x${h}`));
+  }
+  check(!rail.length, `${tag}: every Videos button stays in view in a low window` + (rail.length ? ': ' + rail.slice(0, 5).join(' / ') : ''));
+  /* Phone view on a computer: the chat opens inside the phone frame, and its button stays off the bottom bar. */
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.ev("document.documentElement.classList.add('asphone'),show('v-feed'),0"); await p.waitForTimeout(700);
+  const frame = await p.evaluate(async () => {
+    const q = s => document.querySelector(s).getBoundingClientRect(), A = q('.app'), F = q('#cbFab'), N = q('.app>nav'); document.querySelector('#cbFab').click(); await new Promise(r => setTimeout(r, 300));
+    const B = q('#cbBox'); return { fab: F.right <= A.right + 1 && F.bottom <= N.top + 1, box: B.left >= A.left - 1 && B.right <= A.right + 1 && B.top >= A.top - 1 && B.bottom <= A.bottom + 1 && B.width > 300 };
+  });
+  check(frame.fab && frame.box, `${tag}: in the phone view on a computer the chat opens whole inside the frame and its button covers no tab ${JSON.stringify(frame)}`);
+  check(await p.evaluate(() => document.documentElement.getAttribute('translate') === 'no' && document.querySelector('meta[name=google]').content === 'notranslate'), `${tag}: the browser does not translate on top of the app's own languages`);
   await p.context().close();
   for (const [w, h, mobile] of [[1350, 600, false], [327, 610, true]]) {
     p = await start(w, h, mobile); const n = `${tag}, ${w}x${h}`, bad = [];

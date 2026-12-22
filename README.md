@@ -185,9 +185,9 @@ Goal = estimated days in care × a **sample** cost of RM 21 (US$ 5) a day. The d
 
 In this prototype, card fees come off first. Of what is left, an **example** share of about 70% goes to shelters, and the other ~30% is an **estimated operating cost**: fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. For a gift of RM 21 (US$ 5) that is about 65% for the shelter, 28% for running costs and 7% for card fees. The review, the receipt and the Shelters page show the same three parts in the same order, and they always add up to the gift. Donations always go to shelters, never to other users.
 
-Amounts are shown in Malaysian ringgit in bold, with the US dollar amount smaller below, at a **reference rate for December 2026** of US$ 1 = RM 4.20 (the market rate was about 4.18 on 16 December 2026), fixed in this prototype. It is not a live exchange rate. When a dollar amount is not a whole number, for example the part of a plan that goes to shelters or the parts of a donation, the rounded US$ value carries "≈" so the sum never looks wrong.
+Amounts show in one currency at a time. The app opens in Malaysian ringgit (RM), and the "RM ⇄ US$" button in the top strip switches every amount to US dollars and back; the choice is kept on the device. The conversion uses a **reference rate for December 2026** of US$ 1 = RM 4.20 (the market rate was about 4.18 on 16 December 2026), fixed in this prototype. It is not a live exchange rate, and switching never changes a donation already made.
 
-Round amounts are shown without cents; only amounts under 1 show decimals. Plans cost US$ 5, US$ 10 and US$ 20 a month (simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
+Round amounts are shown without cents; only amounts under 1 show decimals. Plans cost RM 21, RM 42 and RM 84 a month (US$ 5, US$ 10 and US$ 20, simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
 
 ## Shelter account (demo)
 

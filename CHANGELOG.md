@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.7.2 (2026-12-22)
+
+The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value.
+
+- **One currency at a time.** The "RM ⇄ US$" button in the top strip switches every amount in the app, receipts included. It opens in RM and remembers the choice.
+- **Computer layout fills the window.** Every tab uses the whole middle column. Videos show the pet's own photo, blurred, at the sides instead of black bands. Course lessons open in a larger window.
+- **Low windows and browser zoom.** Checked from 80% to 200% zoom on a 1360 x 600 window: the first screen, the menu, every window and the Videos buttons fit or scroll, and nothing is cut.
+- **Judges' list.** Closing anything opened from the list goes back to the list, at the same place, with check marks on what was seen. A "For judges" button shows on those screens, in the top strip and in the computer menu.
+- **Help card on Home.** The wait risk sits beside the name when it fits, and the buttons moved up.
+- **Phone view on a computer.** The chat opens whole inside the phone frame, and its button no longer covers Profile.
+- **No automatic translation on top of the app.** The page asks the browser not to translate it, because an automatic translation changed the meaning of the payment notices. English, Portuguese and Malay are in the app.
+- **Small fixes.** The home settings line in the chat is no longer cut; the Malay word for Match fits inside its ring; form fields have names.
+
 ## 2.7.1 (2026-12-22)
 
 The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept.

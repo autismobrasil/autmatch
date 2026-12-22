@@ -111,8 +111,8 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   const jt = d.querySelector('#sheetIn').textContent;
   check(/Honest economics/.test(jt) && /1%/.test(jt) && /7%/.test(jt) && /not a measured result/.test(jt), 'judges panel: 1%, 3%, 7% scenarios and the simulation note');
 
-  // 5b. Plan cards: name on its own line, price below in two pieces that never break inside
-  // (RM ... and (US$ ...)/mo), so a narrow card wraps between them instead of overlapping.
+  // 5b. Plan cards: name on its own line, price below in one piece that never breaks inside
+  // (RM 21/mo), so a narrow card wraps between name and price instead of overlapping.
   // jsdom has no layout, so this checks the structure and the CSS; widths are checked in a real browser.
   click(w, d.querySelector('#planBtn'));
   const plans = [...d.querySelectorAll('#sheetIn .plan')];
@@ -120,7 +120,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     const h = pl.querySelector('h3'), k = h && h.querySelector('.pk'), pp = h && h.querySelector('.pp');
     if (!k || !pp || [...h.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return false;
     const parts = [...pp.querySelectorAll('.nw')].map(x => x.textContent);
-    return pp.textContent === 'Free' ? parts.length === 0 : parts.length === 2 && /^RM [\d,]+$/.test(parts[0]) && /^US\$ (5|10|20)\/mo$/.test(parts[1]);
+    return pp.textContent === 'Free' ? parts.length === 0 : parts.length === 1 && /^RM\s(21|42|84)\/mo$/.test(parts[0]);
   });
   check(planOk, 'plan cards: name and price on separate lines, price in 2 unbreakable pieces (' + plans.map(pl => pl.querySelector('h3').textContent).join(' | ') + ')');
   check(/\.plan\{min-width:0\}/.test(html) && /\.nw\{white-space:nowrap\}/.test(html) && (html.match(/priceHTML\(p\.price\)/g) || []).length === 2, 'plan cards may shrink in the grid; both plan lists (sheet and sign-up) use the same price layout');
@@ -129,7 +129,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     click(pt, pt.document.querySelector('#planBtn'));
     await new Promise(r => setTimeout(r, 30));
     const t = [...pt.document.querySelectorAll('#sheetIn .plan h3')].map(h => h.textContent).join(' | ');
-    check(/US\$\s5\/mês/.test(t) && /Grátis/.test(t), 'plan prices in Portuguese: ' + t);
+    check(/RM\s21\/mês/.test(t) && /Grátis/.test(t), 'plan prices in Portuguese: ' + t);
   }
 
   // 5c. Profile: no cover. Photo, name and the four numbers come first, then the @ and the bio.

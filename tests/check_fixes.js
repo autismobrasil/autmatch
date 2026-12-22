@@ -169,7 +169,7 @@ async function run(lang) {
   const tc = d.querySelector('nav #t-com'), tme = d.querySelector('nav #t-me');
   const tmo = d.querySelector('nav #t-more');
   const openMenu = async () => { ev("show('v-feed')", 'home'); await wait(30); tmo.click(); await wait(20); };
-  const phoneTabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id).filter(id => !['t-learn', 't-com', 't-club', 't-shelters', 't-reels'].includes(id));
+  const phoneTabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id).filter(id => !['t-learn', 't-com', 't-club', 't-shelters', 't-reels', 't-judge'].includes(id));
   check(!!tc && tc.textContent.trim() === W.com && !!tmo && tmo.textContent.trim() === W.more, `${lang}: the side menu has "${W.com}" and the phone bar has "${W.more}"`);
   check(phoneTabs.join() === 't-home,t-match,t-don,t-adopt,t-more,t-me', `${lang}: the phone bar has 6 tabs: Home, Match, Donate, Adopt, More, Profile (${phoneTabs.join()})`);
   check(/#t-learn,#t-com,#t-club,#t-shelters,#t-reels\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club,html:where\(:not\(\.asphone\)\) #t-shelters,html:where\(:not\(\.asphone\)\) #t-reels\{display:flex\}/.test(css),
@@ -226,7 +226,7 @@ async function run(lang) {
   check(!!ap && ap.accept === 'image/*', `${lang}: Account center can change the profile photo`);
   ev("S.setPage='main';show('v-sponsor')", 'home');
 
-  // 2j. Sponsor screen: one short line on top, details folded away, short risk badge on its own line, RM big and US$ small.
+  // 2j. Sponsor screen: one short line on top, details folded away, short risk badge on its own line, one currency.
   ev("renderSponsor()", 'sponsor'); await wait(60);
   const sp = d.querySelector('#v-sponsor');
   const top = sp.querySelector('h1.sph + p.mut'), hc = sp.querySelector('h1.sph ~ details.howc');
@@ -245,7 +245,7 @@ async function run(lang) {
     check(!tip || tip.hidden, `${lang}: tapping elsewhere hides the breed note`);
   }
   const f0 = c0 && c0.querySelector('.fund');
-  check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll('.mof').length === 1 && /^RM\s[\d.,]+ \S+\sRM\s[\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && /^US\$\s[\d.,]+ \S+\sUS\$\s[\d.,]+$/.test(f0.querySelector('.mof small').textContent.trim()), `${lang}: the care fund uses the full card width, RM large and US$ small `);
+  check(!!f0 && f0.parentElement === c0 && f0.querySelectorAll('.mof').length === 1 && /^RM\s[\d.,]+ \S+\sRM\s[\d.,]+$/.test(f0.querySelector('.mof b').textContent.trim()) && !f0.querySelector('.mof small') && !/US\$/.test(f0.textContent), `${lang}: the care fund uses the full card width, in one currency `);
   const fd = f0 && f0.querySelector('.fdays'), fh = f0 && f0.querySelector('details.howc');
   check(!!fd && fd.textContent.startsWith(W.about) && !!fh && !fh.open && !!f0.querySelector('.pbar') && !!f0.querySelector('[data-sponsor]') && !f0.querySelector(':scope > small.mut'), `${lang}: the card shows only amount, bar, "${fd && fd.textContent}" and the button; the long text is folded`);
   check(/\.view\{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden/.test(css) && /overflow:hidden;overflow:clip\}/.test(css), `${lang}: the screen cannot pan sideways`);
@@ -259,9 +259,9 @@ async function run(lang) {
   const lg = [...box.querySelectorAll('.spl.legend > li')].map(x => x.querySelector('b').textContent.trim());
   check(lg.join() === '~65%,~28%,~7%' && !!box.querySelector('.trc .trt .smp') && !!box.querySelector('.trc .trw .donut + .legend'), `${lang}: the donut sits beside the same three names and shares as the receipt (${lg}), and the title says "example" once`);
   const trc = box.querySelector('.trc');
-  check(!!trc && !trc.querySelector('.fxn') && !!trc.querySelector('details.howc') && !/notebook/.test(trc.textContent) && box.querySelectorAll('.fxn').length === 1, `${lang}: the transparency card is short; the exchange-rate note appears once, in the footer`);
+  check(!!trc && !trc.querySelector('.fxn') && !!trc.querySelector('details.howc') && !/notebook/.test(trc.textContent) && !box.querySelector('.fxn'), `${lang}: the transparency card is short, with no exchange-rate note, because one currency shows at a time`);
   const hero = box.querySelector('.hero');
-  check(!!hero && hero.querySelectorAll('.hst .mny').length === 2 && !/received by shelters this month/.test(hero.querySelector('h3').textContent) && !!hero.querySelector('.meter') && !!hero.querySelector('details.howc') && !!hero.querySelector('.hmg'), `${lang}: the blue panel shows two amounts (RM bold, US$ small), the bar and one short line; the rest is folded`);
+  check(!!hero && hero.querySelectorAll('.hst .mny').length === 2 && !/received by shelters this month/.test(hero.querySelector('h3').textContent) && !!hero.querySelector('.meter') && !!hero.querySelector('details.howc') && !!hero.querySelector('.hmg'), `${lang}: the blue panel shows two amounts, the bar and one short line; the rest is folded`);
   ev("renderSponsor()", 'sp2'); await wait(20); const vs = d.querySelector('#v-sponsor');
   check(!!vs.querySelector('.tpc .tpi svg') && !!vs.querySelector('.tpc [data-shreg]') && !!vs.querySelector('.tpc .tpbt [data-acct]') && !!vs.querySelector('.tpc .tpbt [data-tp]'), `${lang}: "For shelters" has colour, an icon, "Register your shelter" and two side-by-side buttons`);
   ev("S.donations=[];renderSponsor()", 'empty'); await wait(20);
@@ -275,7 +275,7 @@ async function run(lang) {
   shs.querySelector('[data-shapprove]').click(); await wait(20);
   check(!!shs.querySelector('.regd .vbad') && shs.querySelectorAll('.rstp li.dn').length === 3 && !!shs.querySelector('[data-acctset="own"]'), `${lang}: Approve shows the Verified badge and opens the shelter profile`);
   ev("S.shApp=null;saveShApp();close()", 'close reg');
-  check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('.shpr') && c.lastElementChild.lastElementChild.matches('button.dsm[data-don]')), `${lang}: shelter cards use RM bold over US$, with a small Donate beside the progress bar`);
+  check(box.querySelectorAll('.card.shc .mof').length === 4 && box.querySelectorAll('.card.shc .vbad').length === 4 && [...box.querySelectorAll('.card.shc')].every(c => c.lastElementChild.matches('.shpr') && c.lastElementChild.lastElementChild.matches('button.dsm[data-don]')), `${lang}: shelter cards show the amount in bold, with a small Donate beside the progress bar`);
   // text size: A- and A+ in Settings > Accessibility, saved and applied app-wide
   {
     ev("S.setPage='a11y';show('v-set')",'ts open'); await wait(20);
@@ -292,12 +292,12 @@ async function run(lang) {
     check(!/ts[0-3]/.test(d.documentElement.className) && JSON.parse(w.localStorage.getItem(ev('A11Y_KEY','tskey2'))).ts === 1, `${lang}: back to 100% clears the size class`);
   }
   // round amounts have no decimals; the badge opens a note
-  check(ev("moneyOf(3120,5000)","m1").includes('US$ 3,120 of US$ 5,000') && ev("moneyOf(3120,5000)","m1").includes('RM 13,104 of RM 21,000') && ev("moneyOf(1.5,5.2)","m2").includes('≈ US$ 1 of US$ 5'), `${lang}: round amounts show no decimals`);
+  check(ev("moneyOf(3120,5000)","m1").includes('RM 13,104 of RM 21,000') && !ev("moneyOf(3120,5000)","m1").includes('US$') && ev("(()=>{setCur('US$');const t=moneyOf(3120,5000);setCur('RM');return t})()","m2").includes('US$ 3,120 of US$ 5,000'), `${lang}: amounts show no decimals and one currency at a time`);
   {
     ev('renderShelters()','shtab'); await wait(20);
     const vs = w.document.querySelector('#v-shelters');
     const sc = vs.querySelector('.card.shc');
-    check(!!sc && !!sc.querySelector('.vbad') && !!sc.querySelector('.smp') && !/\(sample\)/i.test(sc.textContent) && !/Malaysia|Malásia/.test(sc.querySelector('.tx .mut').textContent) && sc.querySelector('.shb').lastElementChild.matches('[data-don]') && !!sc.querySelector('.mof small'), `${lang}: Shelters tab card has the badge, a Sample tag, two-line money and Donate last`);
+    check(!!sc && !!sc.querySelector('.vbad') && !!sc.querySelector('.smp') && !/\(sample\)/i.test(sc.textContent) && !/Malaysia|Malásia/.test(sc.querySelector('.tx .mut').textContent) && sc.querySelector('.shb').lastElementChild.matches('[data-don]') && !!sc.querySelector('.mof b') && !sc.querySelector('.mof small'), `${lang}: Shelters tab card has the badge, a Sample tag, one currency and Donate last`);
     const ps = vs.querySelectorAll(':scope > p.mut, :scope p.mut');
     check(!!vs.querySelector('details.howc') && [...vs.children].filter(e => e.matches('p.mut')).length === 1, `${lang}: Shelters header has one short line and the rest under Learn more`);
     sc.querySelector('.vbad').click();
@@ -491,7 +491,7 @@ async function run(lang) {
   const impF = imp.querySelector('form'); impF.elements.vid.checked = impF.elements.desc.checked = true; impF.elements.ph.value = '3';
   impF.elements.vid.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(40);
   const less = imp.querySelector('.impv.down');
-  check(imp.querySelectorAll('.impr li').length === 3 && imp.querySelectorAll('.impr .mny').length === 2 && !!less && less.textContent.startsWith({ en: 'Less to raise, about', pt: 'A menos para arrecadar, cerca de', ms: 'Kurang untuk dikumpul, kira-kira' }[lang]) && !!less.querySelector('.mny b') && !/\(US\$/.test(imp.textContent), `${lang}: its result has a label and before → after on each row, RM in bold and US$ below`);
+  check(imp.querySelectorAll('.impr li').length === 3 && imp.querySelectorAll('.impr .mny').length === 2 && !!less && less.textContent.startsWith({ en: 'Less to raise, about', pt: 'A menos para arrecadar, cerca de', ms: 'Kurang untuk dikumpul, kira-kira' }[lang]) && !!less.querySelector('.mny b') && !/\(US\$/.test(imp.textContent), `${lang}: its result has a label and before → after on each row, amounts in bold`);
   ev("close()", 'close'); await wait(20);
 
   check(errors.length === 0, `${lang}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
