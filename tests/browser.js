@@ -298,7 +298,7 @@ async function fifth(browser, base, lang) {
   const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
   await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(300); await ev('close(),0'); await p.waitForTimeout(400);
   // The text itself has to stay inside its button. A phone's font is narrower than the one some computers fall back to, where the tags may take a second line.
-  await p.evaluate(() => { window.spill = e => { const g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(), r = e.getBoundingClientRect(); return t.left < r.left - .5 || t.right > r.right + .5; }; });
+  await p.evaluate(() => { window.spill = e => { const r = e.getBoundingClientRect(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { if (n.parentElement.closest('.sr')) continue; const g = document.createRange(); g.selectNodeContents(n); const t = g.getBoundingClientRect(); if (t.width && (t.left < r.left - .5 || t.right > r.right + .5 || t.bottom > r.bottom + .5)) return true; } return false; }; });
   const wide = await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.font = '16px ' + getComputedStyle(document.body).fontFamily; return c.measureText('A whole receipt fits on the phone').width > 262; });
   for (const [fs, pc] of [[0, 90], [1, 100], [3, 120]]) {
     await ev(`tsSet(${fs}),0`); await ev("S.adoptView='pets',renderAdopt(),show('v-adopt'),0"); await p.waitForTimeout(250);
