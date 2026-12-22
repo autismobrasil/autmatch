@@ -2912,7 +2912,7 @@ const I18N=(()=>{
   while((n=w.nextNode())){if(n.nodeType===3){const r=TXT.get(n);if(r&&n.data===r.pt)n.data=r.en;TXT.delete(n)}else{const m=ATR.get(n);if(m){for(const a in m){if(n.getAttribute(a)===m[a].pt)n.setAttribute(a,m[a].en)}ATR.delete(n)}}}};
  const set=l=>{l=l==='pt'||l==='ms'?l:'en';if(l===lang)return;try{localStorage.setItem('autmatch.lang',l)}catch(e){}restore();cache.clear();lang=l;start()};
  start();
- return {get lang(){return lang},set,again(){restore();start()},names,tr,tr1:s=>tr(s)};
+ return {get lang(){return lang},set,again(){restore();start()},/* translate a part of the page at once, before a scroll position is restored in it */ now(el){if(el&&lang!=='en')walk(el)},names,tr,tr1:s=>tr(s)};
 })();
 
 
@@ -3202,7 +3202,7 @@ let lastFocus=null,onClose=null;
 const isCalm=()=>document.documentElement.classList.contains('calm');
 const focusKey=el=>{if(!el||el===document.body)return'';if(el.id)return'#'+CSS.escape(el.id);for(const a of el.attributes||[])if(a.name.startsWith('data-'))return el.tagName.toLowerCase()+'['+a.name+(a.value?'="'+CSS.escape(a.value)+'"':'')+']';return''};
 let lastKey='';
-let openT='';const open=(title,html,cb)=>{const keep=!$('#sheet').hidden&&openT===title?$('#sheetIn').scrollTop:0;openT=title;if($('#sheet').hidden){lastFocus=document.activeElement;try{lastKey=focusKey(lastFocus)}catch(_){lastKey=''}try{if(!(history.state&&history.state.sh))history.pushState({sh:1},'')}catch(_){}}$('#sheetIn').style.transform='';$('#sheet').classList.remove('dark','wide','mid','pg','fit');$('#sheetIn').innerHTML=`<div class="sh"><h2 id="shT">${title}</h2><button class="rb" data-close aria-label="Close">${IC.close}</button></div>`+tourIn(title)+html;if(JB&&JB.on&&title!==JT)$('#shT').insertAdjacentHTML('afterend','<button type="button" class="jret" data-jret><span aria-hidden="true">‹</span> <span>For judges</span></button>');$('#sheet').hidden=false;$('#sheetIn').focus({preventScroll:true});$('#sheetIn').scrollTop=keep;onClose=cb||null};
+let openT='';const open=(title,html,cb)=>{const keep=!$('#sheet').hidden&&openT===title?$('#sheetIn').scrollTop:0;openT=title;if($('#sheet').hidden){lastFocus=document.activeElement;try{lastKey=focusKey(lastFocus)}catch(_){lastKey=''}try{if(!(history.state&&history.state.sh))history.pushState({sh:1},'')}catch(_){}}$('#sheetIn').style.transform='';$('#sheet').classList.remove('dark','wide','mid','pg','fit');$('#sheetIn').innerHTML=`<div class="sh"><h2 id="shT">${title}</h2><button class="rb" data-close aria-label="Close">${IC.close}</button></div>`+tourIn(title)+html;if(JB&&JB.on&&title!==JT)$('#shT').insertAdjacentHTML('afterend','<button type="button" class="jret" data-jret><span aria-hidden="true">‹</span> <span>For judges</span></button>');$('#sheet').hidden=false;$('#sheetIn').focus({preventScroll:true});if(keep)I18N.now($('#sheetIn'));$('#sheetIn').scrollTop=keep;onClose=cb||null};
 /* A donation opened from a chat with a shelter goes back to that chat when it closes. */
 const backToChat=()=>{const r=S.retChat;if(r)setTimeout(()=>{if(S.retChat!==r||!$('#sheet').hidden)return;S.retChat=null;const i=S.threads.indexOf(r.t);if(i<0)return;showChat(i);if($('#si'))$('#si').value=r.v},0)};
 /* Judges: whatever is opened from the "For judges" list comes back to it when it closes, at the same place. JB remembers the list; on = still in a sheet that came from it. */
@@ -3211,8 +3211,8 @@ const jStep4=()=>!!(S.tour&&S.tour.i===4&&S.acct!=='me');
 const jDraw=()=>{const b=$('#jRet');if(!b)return;const on=!!JB&&$('#retSet').hidden&&!(jStep4()&&curView==='v-me');b.hidden=!on;b.parentElement.classList.toggle('hasret',on||!$('#retSet').hidden)};
 const setJB=v=>{JB=v;jDraw()};
 const judgeBack=()=>{const j=JB;setJB(null);const sw=jStep4()||j&&j.acct!==S.acct;if(S.tour&&S.tour.i===4)S.tour=null;if(!$('#sheet').hidden)close();
- if(sw){setAcct(j?j.acct:'me');const v=j?j.view:'v-feed';if(v!=='v-me')quiet(()=>show(v));if(j)$('#'+cur()).scrollTop=j.y}
- judgeSheet();$('#sheetIn').scrollTop=j?j.sc:0};
+ if(sw){setAcct(j?j.acct:'me');const v=j?j.view:'v-feed';if(v!=='v-me')quiet(()=>show(v));if(j){I18N.now($('#'+cur()));$('#'+cur()).scrollTop=j.y}}
+ judgeSheet();I18N.now($('#sheetIn'));$('#sheetIn').scrollTop=j?j.sc:0};
 const jClosed=()=>{const j=JB;if(!j)return;const list=openT===JT,on=j.on;if(!list&&!on)return;const v=cur(),a=S.acct;setTimeout(()=>{if(JB!==j||!$('#sheet').hidden)return;const same=cur()===v&&S.acct===a&&!topDialog();if(list){if(same)setJB(null);else{j.on=false;jDraw()}return}if(same)judgeBack();else{j.on=false;jDraw()}},0)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sheetIn button');if(b&&openT===JT&&!$('#sheet').hidden)JB=b.matches('[data-close],[data-judge],[data-jview]')?null:{on:true,sc:$('#sheetIn').scrollTop,view:cur(),y:($('#'+cur())||{}).scrollTop||0,acct:S.acct}},true);
 const close=()=>{jClosed();backToChat();$('#sheet').hidden=true;$('#sheet').classList.remove('dark','wide','mid','pg','fit');$('#sheetIn').innerHTML='';const f=onClose;onClose=null;if(f)f();let back=lastFocus&&lastFocus.isConnected?lastFocus:null;if(!back&&lastKey){try{back=document.querySelector(lastKey)}catch(_){}}try{syncInert()}catch(_){}if(back&&back.focus)back.focus({preventScroll:true});else{const m=$('main');if(m){m.setAttribute('tabindex','-1');m.focus()}}};
