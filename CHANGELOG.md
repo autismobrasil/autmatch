@@ -18,10 +18,20 @@ The model does not change: LightGBM 2.2.0, same file, same scores.
 - Profiles have no cover: photo, name and four numbers at the top, then the @ and the bio. The covers of communities stay.
 - Stories: a tap on the left of the first picture opens the last picture of the shelter before.
 - The receipt shows exactly what the pet's fund went up by. A gift made with points has no card fee line. Spending points never lowers the level.
-- "Where your donation goes" uses the split of the receipt: about 65% to shelters, 14% safety, 14% moderation, 7% card fees.
+- "Where your donation goes" uses the split of the receipt: about 65% to the shelter, 28% operating costs, 7% card fees.
 - Impact links to the partner shelters instead of repeating them.
 - Cats whose tail is cut in the photo now sit at the edge of the picture. "Sponsor" shows the title, photo and fund of that pet.
 - In Portuguese, words about a pet follow its gender. Missing Portuguese and Malay texts were added.
+
+**Third correction (2026-12-22): phone and computer together**
+- Shelters show their first name and the verified badge on every screen. The full name stays on the shelter's own page and for screen readers.
+- "I'm a shelter" is the first card of Partner shelters, and it is also in the Profile menu and in the search. "Test a new pet" has a shorter form, "Score many" takes a file or pasted text, and the result opens with what to do first.
+- Donations: the sheet, the review and the receipt use the same three names, colours and shares. The review says which pet's care fund gets the shelter part. The pages for one pet no longer ask to pick a shelter.
+- Videos: the icons beside the video are readable on light photos, the menu has a label, the caption is never cut short, and the options sheet has four equal speeds. Sample videos say the picture is AI-generated.
+- Computer: about 20 fixes. Every screen fits from 1024 px up, plans and pets use the width, videos have next and previous arrows, and the chat button is always in view.
+- The three welcome screens fit a small phone in the three languages.
+- Data saved by 2.6.6 opens without loss, with the shelter's name of today. A community without a picture shows its letter on colour.
+- New browser tests: a first visit by real taps, data saved by 2.6.6, and the computer version at three sizes.
 
 **Money and donations**
 - The parts of a gift always add up to the gift, in RM and in US$, with the same names and the same order on the review, the receipt and the Shelters page.

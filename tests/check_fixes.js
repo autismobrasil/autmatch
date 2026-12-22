@@ -213,9 +213,9 @@ async function run(lang) {
   const box = d.createElement('div'); box.innerHTML = dhtml;
   const hole = box.querySelector('.donut span'), cap = box.querySelector('.donut + .donutcap');
   check(!!hole && hole.textContent.trim() === '~65%' && !hole.querySelector('small'), `${lang}: the donut hole holds only "~65%"`);
-  check(!cap && /\.trw \.donut\{width:92px;height:92px;/.test(css) && /\.donut\{width:116px;height:116px;[^}]*conic-gradient\(var\(--green\) 0 var\(--d1/.test(css) && /--d1:65%;--d2:79%;--d3:93%/.test(dhtml), `${lang}: the smaller donut has no extra caption, and its slices match 65 / 14 / 14 / 7, the split on the receipt`);
-  const lg = [...box.querySelectorAll('.legend > div')].map(x => x.textContent);
-  check(box.querySelectorAll('.legend i').length === 4 && /· 65%$/.test(lg[0]) && /· 14%$/.test(lg[1]) && /· 14%$/.test(lg[2]) && /· 7%$/.test(lg[3]) && !lg.some(x => /example/i.test(x)) && !!box.querySelector('.trc .trt .smp') && !!box.querySelector('.trc .trw .donut + .legend'), `${lang}: the donut sits beside a short legend, and the title says "example" once`);
+  check(!cap && /\.trw \.donut\{width:92px;height:92px;/.test(css) && /\.donut\{width:116px;height:116px;[^}]*conic-gradient\(var\(--green\) 0 var\(--d1/.test(css) && /--d1:65%;--d2:93%;--d3:93%/.test(dhtml), `${lang}: the smaller donut has no extra caption, and its slices match 65 / 28 / 7, the split on the receipt`);
+  const lg = [...box.querySelectorAll('.spl.legend > li')].map(x => x.querySelector('b').textContent.trim());
+  check(lg.join() === '~65%,~28%,~7%' && !!box.querySelector('.trc .trt .smp') && !!box.querySelector('.trc .trw .donut + .legend'), `${lang}: the donut sits beside the same three names and shares as the receipt (${lg}), and the title says "example" once`);
   const trc = box.querySelector('.trc');
   check(!!trc && !trc.querySelector('.fxn') && !!trc.querySelector('details.howc') && !/notebook/.test(trc.textContent) && box.querySelectorAll('.fxn').length === 1, `${lang}: the transparency card is short; the exchange-rate note appears once, in the footer`);
   const hero = box.querySelector('.hero');

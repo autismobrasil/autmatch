@@ -171,6 +171,101 @@ async function phone(browser, base, lang) {
   await c.close();
 }
 
+// Third round (22 December): first visit by real taps, data saved by an older version, short shelter names, donations, videos.
+const FULL = /Harbour Paws|Kampung Cats|Sunny Tails|Little Whiskers|Second Chance/;
+const INTRO = { en: 'AI-generated image', pt: 'imagem gerada por IA', ms: 'imej dijana AI' };
+async function third(browser, base, lang) {
+  const tag = `${lang}, 327 x 610`, errors = [];
+  const open = async store => {
+    const c = await browser.newContext({ viewport: { width: 327, height: 610 }, isMobile: true, hasTouch: true });
+    await c.addInitScript(l => { if (!sessionStorage.k) { sessionStorage.k = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, store || {});
+    const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+    await p.goto(base + '/'); await p.waitForTimeout(500);
+    return { c, p, tap: async s => { await p.locator(s).first().tap({ timeout: 8000 }); await p.waitForTimeout(350); }, ev: s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s) };
+  };
+  // Names a person can see: screen-reader text and the names of the shelters' own pages are not counted.
+  const names = p => p.evaluate(src => { const re = new RegExp(src), out = []; const w = document.createTreeWalker(document.querySelector('.app') || document.body, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!re.test(n.nodeValue) || !e.getClientRects().length) continue; const b = e.getBoundingClientRect(); if (b.width > 2 && b.height > 2 && !e.closest('.sr,script,style')) out.push(n.nodeValue.trim().slice(0, 50)); } return out; }, FULL.source);
+
+  // 1. First visit, nothing saved, only taps.
+  let { c, p, tap, ev } = await open();
+  await tap(`[data-oblang="${lang}"]`);
+  const fits = [];
+  for (let i = 0; i < 3; i++) { fits.push(await p.evaluate(() => { const e = document.querySelector('#splash'); return e.scrollHeight - e.clientHeight; })); if (i < 2) await tap('[data-ob="next"]'); }
+  const wide = await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.font = '16px ' + getComputedStyle(document.body).fontFamily; return c.measureText('A whole receipt fits on the phone').width > 262; });
+  check(fits.every(x => x <= (wide ? 60 : 0)), `${tag}: the three welcome screens fit without scrolling (${fits})`);
+  await tap('[data-ob="skip"]'); await tap('#t-match'); await tap('#no'); await tap('#yes');
+  check((await ev('[...S.liked].length')) === 1, `${tag}: first visit: Pass and Like work by touch in Match`);
+  await tap('#t-home'); await tap('#v-feed [data-sponsor]'); await tap('#sheetIn [data-amt="5"]');
+  const rows = () => p.evaluate(() => [...document.querySelectorAll('#sheetIn .spl li')].map(l => (l.querySelector('span:not(.dot)') || l).textContent.trim().replace(/~?\d+%|RM.*$/g, '').trim()));
+  const rv = await rows(); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(1600);
+  await p.fill('#em', 'guest@example.test'); await tap('#emF button');
+  await p.fill('#cd', await p.locator('.inbox b').nth(1).textContent()); await tap('#cdF button');
+  await tap('#hc details summary'); const n = (await p.locator('#hc details form label').textContent()).match(/\d+/g);
+  await p.fill('#qA', String(+n[0] + +n[1])); await tap('#qF button');
+  const rc = await rows(), txt = await p.locator('#sheetIn').innerText();
+  check(txt.includes(THANKS[lang]) && rv.length === 3 && rv.join() === rc.join(), `${tag}: first visit: a gift from the home screen ends in a receipt with the same three names as the review (${rc})`);
+  await tap('#sheetIn [data-close], #sheetIn .x'); await p.getByText({ en: 'For judges', pt: 'Para jurados', ms: 'Untuk juri' }[lang]).first().tap(); await p.waitForTimeout(300);
+  check(await p.locator('#sheetIn').isVisible() && (await p.locator('#sheetIn').innerText()).length > 200, `${tag}: first visit: "For judges" opens`);
+  check(await p.evaluate(() => /interactive-widget=resizes-content/.test(document.querySelector('meta[name=viewport]').content)), `${tag}: the phone keyboard shrinks the page, so a field is not covered`);
+  await ev('close(),0');
+
+  // 2. Short names with the badge, and the shelters' own entry.
+  const long = [];
+  for (const v of ['v-feed', 'v-ai', 'reels', 'v-adopt', 'v-shelters', 'v-com', 'v-club', 'v-me']) { await ev(`show('${v}'),0`); await p.waitForTimeout(100); long.push(...(await names(p)).map(x => v + ': ' + x)); }
+  for (const s of ["donateSheet('hp')", "donateSheet('sc','bramble')", "meetPet('kopi')", "giveNow(10,'kc')", 'openSearch("")', "menuSheet('r:0')"]) { await ev(s + ',0'); await p.waitForTimeout(150); long.push(...(await names(p)).map(x => s + ': ' + x)); await ev('close(),0'); }
+  check(!long.length, `${tag}: shelters show their first name and the badge everywhere` + (long.length ? ': ' + long.slice(0, 5).join(' | ') : ''));
+  await ev("show('v-shelters'),0");
+  check(await p.evaluate(() => { const a = document.querySelector('#v-shelters [data-shreg]'), r = a.getBoundingClientRect(); return r.height >= 44 && r.bottom < document.querySelector('nav').getBoundingClientRect().top; }), `${tag}: "I'm a shelter" is seen at the top of Partner shelters without scrolling`);
+
+  // 3. Videos and their menu.
+  await ev("show('reels'),0"); await p.waitForTimeout(200);
+  const v = await p.evaluate(() => { const r = document.querySelector('#reels .reel'), m = r.querySelector('.cmore,[data-rabout],.who .more'), side = [...r.querySelectorAll('.side button:not(.rdol):not(.cc)')]; return { side: side.length && side.every(b => { const q = b.getBoundingClientRect(); return q.right <= innerWidth && q.width >= 40 && q.height >= 44; }), menu: !!r.querySelector('.side [data-rmenu]').textContent.trim() }; });
+  check(v.side && v.menu, `${tag}: every icon beside a video can be touched, and the menu has its label`);
+  await ev("menuSheet('r:0'),0"); await p.waitForTimeout(200);
+  const o = await p.evaluate(() => { const s = [...document.querySelectorAll('#sheetIn [data-spd]')].map(b => b.getBoundingClientRect()); return { n: s.length, same: s.every(q => Math.abs(q.width - s[0].width) < 1.5 && Math.abs(q.top - s[0].top) < 1 && q.height >= 40), t: document.querySelector('#sheetIn').innerText }; });
+  check(o.n === 4 && o.same && o.t.includes(INTRO[lang]), `${tag}: the video options show 4 equal speeds and say the picture is AI-generated`);
+  check(lang === 'en' || !/\b(the|with|looking for|years old|house-trained)\b/i.test(o.t), `${tag}: the video options have no English left`);
+  await c.close();
+
+  // 4. What version 2.6.6 saved on the phone opens in this one.
+  const old = { v: 1, user: { n: 'Ana', h: '@ana', google: false }, email: 'ana@example.test', plan: 3, trial: null, trialUsed: false, donated: 25, donations: [{ amt: 5, sh: 'Kampung Cats Rescue', toSh: 3.25, pet: 'Nutmeg', item: '' }, { amt: 20, sh: 'Second Chance Dogs', toSh: 13.01, pet: 'Bramble', item: '' }], petRaised: { bramble: 238.01 }, itemGift: {}, shRaised: [['kc', 1843.25], ['sc', 4423.01]], liked: ['kopi', 'taro'], requested: ['clover'], interest: { clover: 1 }, points: 340, pointLog: [], pointKeys: [], certs: { first30: { d: '2026-12-10' } }, cp: {}, prefs: { species: 'any', home: 'apartment', away: 'mid', size: 'any', age: 'any', region: 'any', energy: 'any' }, myPosts: [], seen: [] };
+  ({ c, p, tap, ev } = await open({ 'autmatch.lang': lang, 'autmatch.demo.v2': JSON.stringify(old), 'autmatch.mycom': JSON.stringify([{ id: 'my1797909424467', n: 'Amigos do Kopi', cat: 'For you', pet: 'clover', mine: 1, bg: 'linear-gradient(135deg,#047857,#2563EB)', m: 1, f: 0, d: 'Amigos do Kopi', topics: [{ t: 'Welcome! Say hi', posts: [] }] }]) }));
+  check(!await p.locator('#splash').isVisible() && await ev('S.points') === 340 && await ev('S.liked.size||S.liked.length') === 2, `${tag}: data saved by 2.6.6 opens with its points and saved pets`);
+  const dn = await ev("(()=>{const b=document.createElement('div');b.innerHTML=donHTML(false);return S.donations.map(x=>x.sh).join()})()");
+  check(!/Second Chance/.test(dn) && /Sunny Tails Rescue/.test(dn), `${tag}: an old gift shows the shelter's name of today`);
+  await ev("S.setPage='activity',show('v-set'),0"); const at = await p.locator('#v-set').innerText();
+  check(lang === 'en' || !/Certificate earned|lessons? done|Not started/.test(at), `${tag}: the activity page has no English left`);
+  await ev("show('v-com'),0");
+  check(await p.evaluate(() => { const e = [...document.querySelectorAll('#v-com .tile .ic')].find(x => x.querySelector('text')); return !!e && getComputedStyle(e.querySelector('svg')).backgroundColor === 'rgba(0, 0, 0, 0)'; }), `${tag}: a community made by the person shows its letter on colour`);
+  await c.close();
+  check(!errors.length, `${tag}: no errors in the third round` + (errors.length ? ': ' + errors.join(' | ') : ''));
+}
+
+// The computer version at three common sizes.
+async function desktop(browser, base, lang, w, h, dark) {
+  const tag = `${lang}, computer ${w} x ${h} ${dark ? 'dark' : 'light'}`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h } });
+  await c.addInitScript(l => { for (const k in l) localStorage.setItem(k, l[k]); }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light' });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(300); await ev('close(),0'); await p.waitForTimeout(300);
+  const bad = [];
+  for (const v of SCREENS) {
+    await ev(`show('${v}'),0`); await p.waitForTimeout(150);
+    const r = await p.evaluate(v => { const e = document.getElementById(v); return !!e && !e.hidden && document.documentElement.scrollWidth <= innerWidth && e.scrollWidth - e.clientWidth <= 1; }, v);
+    if (!r) bad.push(v);
+  }
+  check(!bad.length, `${tag}: ${SCREENS.length} screens open and fit the window` + (bad.length ? ': ' + bad.join() : ''));
+  await ev("show('v-feed'),0"); await p.waitForTimeout(200);
+  check(await p.evaluate(() => { const f = document.querySelector('#cbFab').getBoundingClientRect(), e = document.elementFromPoint(f.x + f.width / 2, f.y + f.height / 2); return f.width > 0 && !!e && !!e.closest('#cbFab'); }), `${tag}: the chat button is in view and nothing covers it`);
+  await ev("show('reels'),0"); await p.waitForTimeout(300);
+  const y = () => p.evaluate(() => document.querySelector('#reels').scrollTop), a = await y();
+  await p.locator('.rnv [data-rnv="1"]:visible').first().click(); await p.waitForTimeout(900);
+  check(await y() > a + 100, `${tag}: the arrows beside the video open the next one`);
+  check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -181,6 +276,8 @@ async function phone(browser, base, lang) {
     const one = async ([l, d, b]) => { try { await run(browser, base, l, d, b); } catch (e) { check(false, `${l} ${d ? 'dark' : 'light'}: stopped: ${String(e.message).slice(0, 300)}`); } };
     await Promise.all([jobs.slice(0, 2), jobs.slice(2, 4), jobs.slice(4)].map(async list => { for (const j of list) await one(j); }));
     await Promise.all(['en', 'pt', 'ms'].map(l => phone(browser, base, l).catch(e => check(false, `${l}, second round: stopped: ${String(e.message).slice(0, 300)}`))));
+    await Promise.all(['en', 'pt', 'ms'].map(l => third(browser, base, l).catch(e => check(false, `${l}, third round: stopped: ${String(e.message).slice(0, 300)}`))));
+    await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');
   process.exit(failed ? 1 : 0);
