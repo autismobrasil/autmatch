@@ -713,6 +713,77 @@ async function tenth(browser, base, lang, dark, big) {
   check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
 }
 
+/* 2.7.5: fixes only, each one seen in 2.7.4 first */
+async function thirteenth(browser, base, lang, w, h, dark, ts, as) {
+  const phone = w < 1024, tag = `${lang} ${w} x ${h}${as ? ' seen as a phone' : ''}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.7.5`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+  await c.addInitScript(l => { if (!sessionStorage.t) { sessionStorage.t = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', 'autmatch.a11y': JSON.stringify({ ts }), ...(as ? { 'autmatch.view': 'phone' } : {}) });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('skipToApp(),0'); await p.waitForTimeout(300);
+
+  /* the lesson screen is 16:9 in any window, and on a computer it needs no scrolling */
+  const les = [];
+  for (const [ww, hh] of phone ? [[w, h], [740, 360]] : as ? [[w, h]] : [[w, h], [1350, 600], [1080, 480], [1024, 700], [1920, 970]]) {
+    await p.setViewportSize({ width: ww, height: hh }); await p.waitForTimeout(150); await ev("S.plan=3,S.cp={},S.certs={},openCourse('walks'),0"); await p.waitForTimeout(300);
+    les.push(...await p.evaluate(([ww, hh, desk]) => { const g = s => document.querySelector(s).getBoundingClientRect(), st = g('.stage'), bad = [], q = st.width / st.height; if (Math.abs(q - 16 / 9) > .03) bad.push(`${ww} x ${hh}: ${q.toFixed(2)}`);
+      const ca = document.querySelector('.capt'); if (ca.scrollHeight > ca.clientHeight + 2 || g('.capt').bottom > st.bottom || g('.stage svg').bottom > g('.capt').top + 1) bad.push(`${ww} x ${hh}: caption or drawing cut`);
+      if (desk) { const l = g('.crsl'), n = g('.lnote'); if (n.bottom > innerHeight || g('#pp').bottom > innerHeight) bad.push(`${ww} x ${hh}: needs scrolling`); if (l.left - st.right > 30 || l.right < g('.crs').right - 2) bad.push(`${ww} x ${hh}: empty room beside the screen`); }
+      return bad; }, [ww, hh, !phone && !as]));
+    await ev('close(),0'); await p.waitForTimeout(150);
+  }
+  await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+  check(!les.length, `${tag}: the lesson screen is 16:9 in every window ${les.join('; ')}`);
+
+  /* wording */
+  const T = x => ev(`I18N.tr(${JSON.stringify(x)})`), left = [];
+  for (const x of ['Request sent', 'Redeemed', 'Code:']) if ((await T(x) === x) !== (lang === 'en')) left.push(x);
+  check(!left.length, `${tag}: the state after a request or a coupon follows the language ${left}`);
+
+  /* what was given and what shelters got grow by what each receipt says */
+  const sums = await ev("(()=>{const box=()=>{const d=document.createElement('div');d.innerHTML=netGross(shelters.filter(s=>!s.mine).reduce((a,s)=>a+shGot(s),0));return[...d.querySelectorAll('.hst>div')].map(e=>+e.textContent.replace(/[^0-9]/g,''))},bad=[],sh=shelters.find(s=>!s.mine),d0=S.donations,r0=sh.raised;let a=box();for(const amt of[1,1,5,1,10,3,1]){const toSh=giftShare(amt,amt<=1);sh.raised+=toSh;S.donations=[{amt,sh:sh.n,toSh,pet:'',item:''},...S.donations];const b=box(),pt=splitShow(amt,amt<=1)[0];if(b[1]-a[1]!==Math.round(cv(amt))||b[0]-a[0]!==Math.round(pt))bad.push(amt+': '+(b[0]-a[0])+' / '+(b[1]-a[1]));a=b}S.donations=d0;sh.raised=r0;return bad})()");
+  check(!sums.length, `${tag}: both totals grow by exactly what the receipt says ${sums.join('; ')}`);
+
+  /* two deleted posts, each with its own Undo */
+  await ev("[99001,99002].forEach(id=>feed.unshift(Object.assign({},feed.find(p=>p.by),{id,by:'me',mine:1,t:'My post '+id}))),show('v-feed'),renderFeed(),postDel(99001),postDel(99002),0"); await p.waitForTimeout(250);
+  const undo = await p.evaluate(() => [...document.querySelectorAll('#v-feed [data-pundo]')].length);
+  check(undo === 2, `${tag}: deleting a second post keeps the Undo of the first (${undo})`);
+  await ev("feed.splice(0,2),renderFeed(),0");
+
+  /* the picture: no false "saved", and nothing stored goes back to the page as code */
+  await ev("S.user.av=cat('#f0b44c','#c78322'),S.setPage='account',show('v-set'),0"); await p.waitForTimeout(250);
+  await p.evaluate(() => { window.__s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(v).includes('data:image/')) throw new DOMException('full', 'QuotaExceededError'); return window.__s.call(this, k, v); }; });
+  await p.setInputFiles('#accPhoto', path.join(root, 'photos', 'pet-01.jpg')); await p.waitForTimeout(700);
+  const full = await ev("[!S.user.photo,S.user.av===cat('#f0b44c','#c78322'),document.querySelector('#toast').textContent.trim()===I18N.tr(NOROOM)]");
+  check(full.every(Boolean), `${tag}: with the storage full, the photo is not kept and the notice says so (${full})`);
+  await p.evaluate(() => { Storage.prototype.setItem = window.__s; });
+  await ev('saveDemo(),0'); await p.reload(); await p.waitForTimeout(400);
+  const kept = await ev("S.user.av===cat('#f0b44c','#c78322')");
+  const evil = await p.evaluate(() => { const k = Object.keys(localStorage).find(k => { try { return JSON.parse(localStorage[k]).user; } catch { return false; } }), o = JSON.parse(localStorage[k]); o.user.av = '<img src=x onerror="window.__ran=1">'; o.user.avBase = o.user.av; delete o.user.photo; window.addEventListener('pagehide', () => { localStorage.setItem(k, JSON.stringify(o)); }); localStorage.setItem(k, JSON.stringify(o)); return k; });
+  await p.reload(); await p.waitForTimeout(500); await ev("show('v-me'),0"); await p.waitForTimeout(250);
+  check(kept && evil && !(await p.evaluate(() => window.__ran)) && !(await ev("/onerror/.test((S.user.av||'')+(S.user.avBase||''))")), `${tag}: a drawn picture is kept, and one changed in the storage never runs`);
+
+  /* Match on a phone: no line is cut by the bottom bar */
+  if (phone) {
+    const cut = [];
+    for (const [ww, hh] of [[w, h], [390, 844], [360, 740], [327, 610]]) { await p.setViewportSize({ width: ww, height: hh }); await p.waitForTimeout(120); await ev("show('v-ai'),document.querySelector('#v-ai').scrollTop=0"); await p.waitForTimeout(350);
+      cut.push(...await p.evaluate(([ww, hh, ts]) => { const n = document.querySelector('nav').getBoundingClientRect().top, L = [...document.querySelectorAll('#v-ai .mnote .mn1')].map(e => e.getBoundingClientRect()), o = L.filter(r => r.top < n - 1 && r.bottom > n).map(() => `${ww} x ${hh} cut`); const s = document.querySelector('#v-ai .score').getBoundingClientRect(), q = document.querySelector('#v-ai .np').getBoundingClientRect(); if (q.top < s.bottom) o.push(`${ww} x ${hh} name on the ring`); if (L[0].bottom > n && !(ts === 3 && ww < 340)) o.push(`${ww} x ${hh} match out`); if (hh >= 740 && ts !== 3 && L[1].bottom > n && L[1].height < 70 && document.querySelector('#v-ai .art').offsetHeight > 225) o.push(`${ww} x ${hh} risk out`); return o; }, [ww, hh, ts])); }
+    await p.setViewportSize({ width: w, height: h });
+    check(!cut.length, `${tag}: in Match the first lines under the buttons are whole ${cut}`);
+  }
+
+  /* the chat as a small icon is whole; the simulated inbox is a plain box */
+  if (phone || as) {
+    await ev("show('v-adopt'),0"); await p.waitForTimeout(700);
+    const fab = await p.evaluate(() => { const f = document.querySelector('.cbfab'), r = f.getBoundingClientRect(), b = getComputedStyle(f, '::before'), e = f.offsetParent.getBoundingClientRect(); return [f.classList.contains('tuck'), r.right <= e.right + .5, b.width === b.height && parseFloat(b.width) >= 20 && parseFloat(b.left) + parseFloat(b.width) <= r.width]; });
+    check(fab.every(Boolean), `${tag}: beside the content the chat is a small whole icon (${fab})`);
+  }
+  const inb = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'inbox'; document.body.append(d); const s = getComputedStyle(d).borderTopStyle; d.remove(); return s; });
+  check(inb === 'solid', `${tag}: the simulated inbox has a plain border (${inb})`);
+  check(!errors.length, `${tag}: no script errors ${errors[0] || ''}`);
+  await c.close();
+}
+
 /* 2.7.4: fixes only, each one seen in 2.7.3 first */
 async function twelfth(browser, base, lang, w, h, dark, ts, as) {
   const phone = w < 1024, tag = `${lang} ${w}${as ? ' seen as a phone' : ''}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.7.4`, errors = [];
@@ -881,6 +952,7 @@ async function eleventh(browser, base, lang, w, h, dark, big) {
     if (on(tenth)) await Promise.all([['en', true, false], ['pt', false, false], ['ms', false, true]].map(d => tenth(browser, base, ...d).catch(e => check(false, `${d[0]}, judges: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(eleventh)) await Promise.all([['en', 327, 610, false, false], ['pt', 1360, 600, true, false], ['ms', 327, 610, true, true], ['pt', 327, 610, false, false]].map(d => eleventh(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.3: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(twelfth)) await Promise.all([['pt', 327, 610, true, 3], ['ms', 390, 844, false, 1], ['pt', 1440, 900, true, 3, true], ['en', 360, 740, true, 1], ['pt', 1360, 600, false, 1]].map(d => twelfth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.4: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(thirteenth)) await Promise.all([['pt', 327, 610, true, 1], ['ms', 390, 844, false, 3], ['en', 360, 740, false, 1], ['pt', 1350, 600, true, 1], ['ms', 1440, 900, false, 3], ['en', 1350, 600, false, 1, true]].map(d => thirteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.5: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');

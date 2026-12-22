@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.7.5 (2026-12-22)
+
+The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value. Fixes only: each one was first reproduced in 2.7.4. After this version the code is frozen.
+
+- **Mini course screen:** the lesson screen is always 16:9, so a real video would fit whole. In a low computer window it was almost 3 times as wide as it was high. The list of lessons takes the width that is left, and the controls sit on one line.
+- **Totals after a gift:** "Given in total" now grows by exactly the amount on the receipt. It used to be estimated again from the part that shelters receive, so a gift of RM 4 could add RM 5. "Received by shelters" was already right.
+- **Profile photo:** when the device has no room, the photo is not kept and the notice says so. It used to say "saved".
+- **Saved picture:** what is stored for the profile picture never goes back to the page as code. The drawn pictures people chose are kept.
+- **Delete two posts:** each deleted post keeps its own Undo.
+- **Match on phones:** the lines under the buttons are no longer cut by the bottom bar, and the wait risk is whole on the first screen from 360 x 740 up.
+- **Chat button on phones:** beside the content it is now a small whole icon, not a strip that looked cut, and it looks for a place with no words under it.
+- **Wording:** "Request sent", "Redeemed" and "Code:" now follow the chosen language, and the simulated inbox has a plain border.
+
 ## 2.7.4 (2026-12-22)
 
 The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value. Fixes only: each one was first reproduced in 2.7.3.
