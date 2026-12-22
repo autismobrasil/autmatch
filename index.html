@@ -2514,6 +2514,7 @@ html .sheet.pg .crs>#stageWrap>.stage{flex:none;aspect-ratio:16/9;max-height:non
  html:not(.asphone) .sheet.pg .crs>#stageWrap>.stage{width:100%;min-height:0;max-height:none;aspect-ratio:16/9}
  html:not(.asphone) .sheet.pg .crs:has(>#stageWrap>.stage)>.crsl{display:flex;flex-direction:column}
  html:not(.asphone) .sheet.pg .crs:has(>#stageWrap>.stage)>.crsl>.lesson{flex:1 1 auto;max-height:96px}
+ @media(max-height:560px){html:not(.asphone) .sheet.pg .crs:has(>#stageWrap>.stage){--vw:clamp(340px,calc((100dvh - 204px)*16/9),calc(100% - 344px))}html:not(.asphone) .sheet.pg .crs>#stageWrap:has(>.stage){column-gap:10px}html:not(.asphone) .sheet.pg .crs>#stageWrap:has(>.stage)>.row{gap:6px}html:not(.asphone) .sheet.pg .crs>#stageWrap:has(>.stage)>.row>*{padding-inline:11px}html:not(.asphone) .sheet.pg .crs>#stageWrap:has(>.stage)>.lnote{line-height:1.25}}
 }
 </style>
 </head>
