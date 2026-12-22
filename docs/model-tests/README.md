@@ -4,7 +4,7 @@ On 21 December 2026 we tried to beat the model the app uses (LightGBM 2.2.0). We
 
 ## The bar, and how each round was judged
 
-**The bar: a cross-validated AUC above 0.7776.** We ran 2.2.0 again in the same environment as these tests and got 0.7646 ± 0.0130. The bar is that average plus one spread between folds: 0.7646 + 0.0130 = 0.7776. A smaller gain could come only from the way the pets were split.
+**The bar: a cross-validated AUC above 0.7776.** We ran 2.2.0 again in the same environment as these tests and got 0.7646 ± 0.0130. The bar is that average plus one spread between folds: 0.7646 + 0.0130 = 0.7776. A smaller gain could be just luck in how the pets were split.
 
 **The first step was the same for all 1,033 runs:** same question (will this pet wait 100+ days?), same 80% of the pets, same 5 folds grouped by rescuer, same AUC, same bar. No run got past this step.
 
