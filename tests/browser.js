@@ -775,8 +775,18 @@ async function thirteenth(browser, base, lang, w, h, dark, ts, as) {
   /* the chat as a small icon is whole; the simulated inbox is a plain box */
   if (phone || as) {
     await ev("show('v-adopt'),0"); await p.waitForTimeout(700);
-    const fab = await p.evaluate(() => { const f = document.querySelector('.cbfab'), r = f.getBoundingClientRect(), b = getComputedStyle(f, '::before'), e = f.offsetParent.getBoundingClientRect(); return [f.classList.contains('tuck'), r.right <= e.right + .5, b.width === b.height && parseFloat(b.width) >= 20 && parseFloat(b.left) + parseFloat(b.width) <= r.width]; });
-    check(fab.every(Boolean), `${tag}: beside the content the chat is a small whole icon (${fab})`);
+    const fab = await p.evaluate(() => { const f = document.querySelector('.cbfab'), r = f.getBoundingClientRect(), b = getComputedStyle(f, '::before'), e = f.offsetParent.getBoundingClientRect(); return [f.classList.contains('tuck'), r.right <= e.right + .5, b.width === b.height && parseFloat(b.width) === 36 && parseFloat(b.left) + parseFloat(b.width) <= r.width && r.width >= 40 && r.height >= 44]; });
+    check(fab.every(Boolean), `${tag}: beside the content the chat is a whole icon of 36 px (2.7.6) (${fab})`);
+  }
+  if (phone) {
+    /* 2.7.6: the bigger icon still keeps off the words, on Home, the profile and the settings list */
+    const over = [];
+    for (const v of ['v-feed', 'v-set', 'v-me', 'v-adopt']) { await ev(`show('${v}'),0`); await p.waitForTimeout(800);
+      const o = await p.evaluate(() => { const f = document.querySelector('.cbfab'); if (!f.classList.contains('tuck')) return ''; const q = f.getBoundingClientRect(), c = { l: q.left + 3, r: q.left + 37, t: q.top + 5, b: q.top + 39 }, els = new Set();
+        for (let x = c.l; x <= c.r; x += 5) for (let y = c.t; y <= c.b; y += 5) for (const e of document.elementsFromPoint(x, y)) if (!f.contains(e)) els.add(e);
+        for (const e of els) for (const t of e.childNodes) if (t.nodeType === 3 && t.data.trim()) { const g = document.createRange(); g.selectNodeContents(t); for (const b of g.getClientRects()) if (b.left < c.r && b.right > c.l && b.top < c.b && b.bottom > c.t) return t.data.trim().slice(0, 30); } return ''; });
+      if (o) over.push(v + ': ' + o); }
+    check(!over.length, `${tag}: the chat icon keeps off the words (2.7.6) ${over}`);
   }
   const inb = await p.evaluate(() => { const d = document.createElement('div'); d.className = 'inbox'; document.body.append(d); const s = getComputedStyle(d).borderTopStyle; d.remove(); return s; });
   check(inb === 'solid', `${tag}: the simulated inbox has a plain border (${inb})`);

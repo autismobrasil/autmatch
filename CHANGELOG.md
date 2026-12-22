@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.6 (2026-12-22)
+
+One change, asked for after seeing 2.7.5 on a phone. The model, the texts and the numbers stay the same, and what people saved on their device is kept. The code is frozen again after it.
+
+- **Chat button on phones:** when there is content under it, the button becomes a whole round icon of 36 px. In 2.7.5 it was 22 px and easy to miss. It still keeps off words, and it may cover the edge of a photo or the empty end of a row. The full button (48 px) and the one on computers do not change.
+
 ## 2.7.5 (2026-12-22)
 
 The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value. Fixes only: each one was first reproduced in 2.7.4. After this version the code is frozen.

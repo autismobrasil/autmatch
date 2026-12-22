@@ -2499,9 +2499,10 @@ main.hasret .view,main.hasret #v-me{padding-top:58px;scroll-padding-top:58px}mai
 @media(max-width:1023px) and (max-height:480px){main.hasret:has(#reels:not([hidden]))::before{content:none}main.hasret #reels{top:0}main.hasret:has(#reels:not([hidden])) .retset{left:auto;right:84px}}
 /* 2.7.5: fixes only */
 .inbox{border:1px solid var(--line);background:var(--card2)}
-.cbfab.tuck{width:26px!important;border-radius:14px;background:none;box-shadow:none}
-.cbfab.tuck::before{content:"";position:absolute;left:2px;top:17px;width:22px;height:22px;border-radius:50%;background:var(--coralbg,var(--coral));box-shadow:0 0 0 1.5px var(--card),0 2px 8px #0f172a40}
-.cbfab.tuck::after{inset:0}.cbfab.tuck svg{position:relative;width:13px!important;height:13px!important}
+/* 2.7.6: the small chat icon is 36 px, easy to see and to press */
+.cbfab.tuck{width:40px!important;height:44px!important;border-radius:20px;background:none;box-shadow:none}
+.cbfab.tuck::before{content:"";position:absolute;left:2px;top:4px;width:36px;height:36px;border-radius:50%;background:var(--coralbg,var(--coral));box-shadow:0 0 0 1.5px var(--card),0 2px 8px #0f172a40}
+.cbfab.tuck::after{inset:0}.cbfab.tuck svg{position:relative;width:20px!important;height:20px!important}
 /* The lesson screen is always 16:9, so a real video would fit whole. On a computer its height follows the window and the list of lessons takes the width that is left. */
 html .sheet.pg .crs>#stageWrap>.stage{flex:none;aspect-ratio:16/9;max-height:none;min-height:0;width:min(100%,max(400px,calc((100dvh - 446px)*16/9)));margin-inline:auto}
 @media(max-width:350px){.sheet.pg .crs .lesson{margin-bottom:3px}.sheet.pg .crs>#stageWrap>.pbar{margin:7px 0}}
@@ -3022,7 +3023,7 @@ const checked=fn=>(p,...a)=>{const bad=petIssues(p);if(bad.length)throw new Erro
 const AI=Object.assign({},AI0,{predictLongStay:checked(AI0.predictLongStay),explain:checked(AI0.explain),compatibility:checked(AI0.compatibility)});
 const SKIPPED=[];
 /* Amounts are kept in US$. The screen shows one currency at a time: Malaysian ringgit (the first choice) or US$, picked with the button at the top and kept on this device. FX_RM is a reference rate for December 2026 (about 4.18 on 16 Dec 2026), fixed in this prototype, not a live one. */
-const APP_VER='2.7.5';const FX_RM=4.20;/* All money shows whole numbers (no cents). */
+const APP_VER='2.7.6';const FX_RM=4.20;/* All money shows whole numbers (no cents). */
 const fmt2=x=>{x=+x||0;const a=Math.abs(x);return a>0&&a<0.995?x.toFixed(2):Math.round(x).toLocaleString('en-US')};
 let CUR='RM';try{if(localStorage.getItem('autmatch.cur')==='US$')CUR='US$'}catch(_){}
 const inUS=()=>CUR!=='RM';
@@ -3055,11 +3056,12 @@ window.addEventListener('scroll',(()=>{const ys=new WeakMap();return e=>{const v
   const w=48,rt=a.right-10,bt=a.top+f.offsetTop+f.offsetHeight,p=[[4,4],[w/2,4],[w-4,4],[4,w/2],[w/2,w/2],[w-4,w/2],[4,w-4],[w/2,w-4],[w-4,w-4]];
   const hit=p.some(([x,y])=>{const e=document.elementsFromPoint(rt-w+x,bt-w+y).find(e=>e!==f&&!f.contains(e));return e&&!e.matches(FREE)});f.classList.toggle('tuck',hit);if(!hit){f.style.removeProperty('--cby');return}
   /* As a tab it also keeps clear of buttons: it moves up the edge to the nearest free place. */
-  const PRESS='button,a,input,select,textarea,label,summary,[role=button]',R=a.right,free=(y,soft)=>{for(let i=2;i<=58;i+=8)for(const x of [R-3,R-14,R-27]){const e=document.elementsFromPoint(x,y+i).find(e=>e!==f&&!f.contains(e));if(e&&(e.closest(PRESS)&&!(soft&&e.closest('.hspi,.story'))||e.closest('.hdo')))return false}return true};
+  const PRESS='button,a,input,select,textarea,label,summary,[role=button]',R=a.right,mid=b=>{const r=b.getBoundingClientRect();return r.left+r.width/2},free=(y,soft)=>{for(let i=3;i<=45;i+=7)for(const x of [R-3,R-15,R-27,R-39]){const e=document.elementsFromPoint(x,y+i).find(e=>e!==f&&!f.contains(e)),b=e&&e.closest(PRESS);if(e&&(b&&!(soft&&e.closest('.hspi,.story'))&&!(soft>1&&b.offsetWidth>150)&&!(soft>2&&mid(b)<R-44)||e.closest('.hdo')))return false}return true};
   const top0=a.top+f.offsetTop-2;const up=soft=>{for(let k=0;k<=260;k+=6)if(free(top0-k,soft))return -k;return null};
   /* The round icon first looks for a place with no words under it. */
-  const words=y=>[[R-22,18],[R-13,18],[R-4,18],[R-22,28],[R-13,28],[R-4,28],[R-22,38],[R-13,38],[R-4,38]].some(([x,i])=>document.elementsFromPoint(x,y+i).some(e=>e!==f&&!f.contains(e)&&[...e.childNodes].some(n=>{if(n.nodeType!==3||!n.data.trim())return false;const g=document.createRange();g.selectNodeContents(n);return[...g.getClientRects()].some(b=>b.right>R-24&&b.left<R-2&&b.bottom>y+17&&b.top<y+39)})));
-  const clear=soft=>{for(let k=0;k<=260;k+=6)if(free(top0-k,soft)&&!words(top0-k))return -k;return null};const dy=clear()??clear(true)??up()??up(true)??0;f.style.setProperty('--cby',dy+'px')};
+  const words=y=>[7,18,29,40].flatMap(i=>[R-37,R-26,R-15,R-4].map(x=>[x,i])).some(([x,i])=>document.elementsFromPoint(x,y+i).some(e=>e!==f&&!f.contains(e)&&[...e.childNodes].some(n=>{if(n.nodeType!==3||!n.data.trim())return false;const g=document.createRange();g.selectNodeContents(n);return[...g.getClientRects()].some(b=>b.right>R-38&&b.left<R-2&&b.bottom>y+6&&b.top<y+42)})));
+  const clear=soft=>{for(let k=0;k<=260;k+=6)if(free(top0-k,soft)&&!words(top0-k))return -k;return null};/* No such place: the empty edge of a wide row or card, then the edge of a button whose middle stays free, is better than words. */
+  const dy=clear()??clear(1)??clear(2)??clear(3)??up()??up(1)??0;f.style.setProperty('--cby',dy+'px')};
  const go=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(innerWidth<1024||document.documentElement.classList.contains('asphone'))fit();else document.getElementById('cbFab')?.classList.remove('tuck')},220)};
  addEventListener('scroll',go,{passive:true,capture:true});addEventListener('click',go,true);addEventListener('resize',go);addEventListener('load',go);if(window.MutationObserver)new MutationObserver(go).observe(document.querySelector('main')||document.body,{childList:true,subtree:true})}
 window.addEventListener('scroll',()=>{const t=document.getElementById('brdTip');if(t)t.hidden=true},{passive:true,capture:true});
