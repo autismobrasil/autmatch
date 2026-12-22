@@ -175,7 +175,7 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   {
     const r0 = await boot(html);
     const mn = r0.d.querySelector('#v-ai .mnote');
-    check(!!mn && /Match %/.test(mn.textContent) && /Wait risk/.test(mn.textContent) && /LightGBM v2\.2\.0/.test(mn.textContent) && /never a pet’s worth/.test(mn.textContent), 'Match card: one note separates Match % from the LightGBM v2.2.0 wait risk');
+    check(!!mn && /^Match \d+%/.test(mn.textContent.trim()) && /Wait risk/.test(mn.textContent) && /LightGBM v2\.2\.0/.test(mn.textContent) && /never a pet’s worth/.test(mn.textContent), 'Match card: one note separates Match % from the LightGBM v2.2.0 wait risk');
     const mcb = r0.d.createElement('button'); mcb.dataset.mcard = ''; r0.d.body.appendChild(mcb); click(r0.w, mcb);
     const sx = r0.d.querySelector('#sheetIn .xlk');
     check(!!sx && !!sx.querySelector('[data-setpg="ai"]') && !!sx.querySelector('[data-setpg="data"]') && !sx.querySelector('[data-mcard]'), 'model card links to How the AI decides and Data and privacy');

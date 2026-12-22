@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.7.4 (2026-12-22)
+
+The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value. Fixes only: each one was first reproduced in 2.7.3.
+
+- **Shelter panel with larger text:** at 120%, and in "View as: Phone" on a computer, the third tab was cut and the wait risk covered the money. Both fit now.
+- **Pet page:** the AI badge no longer slides over the title and the close button when scrolling.
+- **Dark theme:** the switches in Accessibility are visible when off, and high contrast draws light borders.
+- **Numbers that agree:** the CSV total is the sum of the goals in the list, and each progress bar shows the same percent in RM and in US$.
+- **Register after a test:** when the shelter's own number of listings changes the wait risk, the form says why.
+- **Panel order:** the text now says what the order is: wait risk × money still needed.
+- **Wording:** "1 point", "1 pet" and "1 like" in the three languages, "Match 72%" without a doubled sign, short notices that were still in English, the label of the picture on your own post, and the browser tab title in the chosen language.
+- **Match on taller phones:** the explanation starts above the bottom bar.
+- **Notices at 120%:** they no longer cover the buttons at the top.
+- **Robot check:** a quick right answer is accepted after 0.7 s instead of 1.2 s.
+- **Menu for screen readers:** "More" and "For judges" open a sheet, so they are buttons and no longer tabs.
+
 ## 2.7.3 (2026-12-22)
 
 The model does not change: LightGBM 2.2.0, same file, same scores. What people saved on their device is kept, and donations already made keep their value.

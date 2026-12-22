@@ -257,7 +257,7 @@ async function fourth(browser, base, lang) {
     const r = await p.evaluate(() => {
       document.querySelector('#v-feed').scrollTop = 0;
       const m = document.createElement('canvas').getContext('2d'); m.font = '16px ' + getComputedStyle(document.body).fontFamily; const gap = m.measureText('A whole receipt fits on the phone').width > 262 ? -3 : 1;
-      const t = [...document.querySelectorAll('nav [role=tab]')].filter(b => b.getClientRects().length).map(b => ({ id: b.id, q: b.getBoundingClientRect(), w: (() => { const g = document.createRange(); g.selectNodeContents(b.querySelector('b')); return g.getBoundingClientRect(); })() }));
+      const t = [...document.querySelectorAll('nav button')].filter(b => b.getClientRects().length).map(b => ({ id: b.id, q: b.getBoundingClientRect(), w: (() => { const g = document.createRange(); g.selectNodeContents(b.querySelector('b')); return g.getBoundingClientRect(); })() }));
       const at = id => t.find(x => x.id === id).q, card = document.querySelector('.hdo');
       return { ids: t.map(x => x.id).join(), same: t.every(x => Math.abs(x.q.width - t[0].q.width) < 1 && x.q.height >= 44), cut: t.filter((x, i) => x.w.left < 1 || x.w.right > innerWidth - 1 || (i && x.w.left - t[i - 1].w.right < gap) || getComputedStyle(document.querySelector('nav b')).overflowX !== 'visible').map(x => x.id), mid: Math.abs((at('t-don').right + at('t-adopt').left) / 2 - innerWidth / 2), card: Math.round(card.getBoundingClientRect().bottom - document.querySelector('nav').getBoundingClientRect().top), low: [...card.querySelectorAll('.btn')].some(b => Math.max(b.getBoundingClientRect().height, parseFloat(getComputedStyle(b, '::after').height) || 0) < 43.5) };
     });
@@ -266,7 +266,7 @@ async function fourth(browser, base, lang) {
   }
   await ev('tsSet(1),0');
   const lit = {};
-  for (const [v, id] of [['v-sponsor', 't-don'], ['v-shelters', 't-more'], ['reels', 't-more'], ['v-courses', 't-more'], ['v-com', 't-more'], ['v-club', 't-more'], ['v-set', 't-me']]) { await ev(`show('${v}'),0`); await p.waitForTimeout(60); const on = await p.evaluate(() => [...document.querySelectorAll('nav [aria-selected=true]')].filter(b => b.getClientRects().length).map(b => b.id).join()); if (on !== id) lit[v] = on; }
+  for (const [v, id] of [['v-sponsor', 't-don'], ['v-shelters', 't-more'], ['reels', 't-more'], ['v-courses', 't-more'], ['v-com', 't-more'], ['v-club', 't-more'], ['v-set', 't-me']]) { await ev(`show('${v}'),0`); await p.waitForTimeout(60); const on = await p.evaluate(() => [...document.querySelectorAll('nav :is([aria-selected=true],[aria-current=true])')].filter(b => b.getClientRects().length).map(b => b.id).join()); if (on !== id) lit[v] = on; }
   check(!Object.keys(lit).length, `${tag}: each screen lights its item in the bar ` + (Object.keys(lit).length ? JSON.stringify(lit) : ''));
 
   // Messages: the dot counts what was not opened, and opening the list does not clear it.
@@ -713,6 +713,76 @@ async function tenth(browser, base, lang, dark, big) {
   check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
 }
 
+/* 2.7.4: fixes only, each one seen in 2.7.3 first */
+async function twelfth(browser, base, lang, w, h, dark, ts, as) {
+  const phone = w < 1024, tag = `${lang} ${w}${as ? ' seen as a phone' : ''}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.7.4`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true } : {}) });
+  await c.addInitScript(l => { if (!sessionStorage.t) { sessionStorage.t = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', 'autmatch.a11y': JSON.stringify({ ts }), ...(as ? { 'autmatch.view': 'phone' } : {}) });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('skipToApp(),0'); await p.waitForTimeout(300); await ev('S.plan=3,S.fv=false,rerender(),0');
+
+  /* shelter panel: the 3 tabs and the money fit */
+  await ev("tpSheet('panel'),0"); await p.waitForTimeout(300);
+  const tb = await p.evaluate(() => { const B = document.querySelector('#sheetIn').getBoundingClientRect(), rg = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+    const seg = [...document.querySelectorAll('#sheet .segw button')].map(b => { const r = b.getBoundingClientRect(), t = rg(b); return r.left >= B.left && r.right <= B.right && t.left >= r.left + 6 && t.right <= r.right - 6; });
+    const rows = [...document.querySelectorAll('#sheet .rpl')].filter(e => { const q = e.getBoundingClientRect(); return [...e.closest('.tpl,tr,li,.row,div').parentElement.querySelectorAll('b,strong')].some(m => { if (e.contains(m) || !/RM|\$/.test(m.textContent)) return false; const z = m.getBoundingClientRect(); return z.left < q.right - 1 && z.right > q.left + 1 && z.top < q.bottom - 1 && z.bottom > q.top + 1; }); }).length;
+    return { seg, rows }; });
+  check(tb.seg.length === 3 && tb.seg.every(Boolean) && !tb.rows, `${tag}: the panel shows its 3 tabs whole and the wait risk never covers the money ${JSON.stringify(tb)}`);
+  await ev('close(),0');
+
+  /* listing: the title bar stays on top of the AI badge */
+  await ev('meetPet(pets[0].id),0'); await p.waitForTimeout(400);
+  const cov = await p.evaluate(() => { const s = document.querySelector('#sheetIn'), o = []; for (let y = 0; y <= 400; y += 10) { s.scrollTop = y; const x = s.querySelector('.sh [data-close]') || s.querySelector('.sh button:last-child'), r = x.getBoundingClientRect(); for (const [a, b] of [[.5, .5], [.2, .5], [.8, .5]]) { const e = document.elementFromPoint(r.left + r.width * a, r.top + r.height * b); if (!x.contains(e)) o.push(y); } const g = s.querySelector('.genb'); if (g) { const q = g.getBoundingClientRect(), k = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2), H = s.querySelector('.sh').getBoundingClientRect(); if (q.top + q.height / 2 < H.bottom - 1 && q.top + q.height / 2 > H.top && g.contains(k)) o.push('badge ' + y); } } return o; });
+  check(!cov.length, `${tag}: the AI badge never covers the close button or the title ${cov.slice(0, 4)}`);
+  await ev('close(),0');
+
+  /* a test that becomes a listing says why the risk moves */
+  await ev("S.tp=Object.assign({},TP_DEF),spSheet(null,S.tp),0"); await p.waitForTimeout(350);
+  const why = await p.evaluate(() => (document.querySelector('#spWhy') || {}).innerText || ''), nums = await ev("[Math.round(AI.predictLongStay(S.tp)*100),Math.round(AI.predictLongStay(spPet(S.tp))*100)]");
+  check(nums[0] === nums[1] ? !why : why.includes(nums[0] + '%') && why.includes(nums[1] + '%') && (lang === 'en') === /The test used/.test(why), `${tag}: the form explains why the risk goes from ${nums[0]}% to ${nums[1]}% (${why})`);
+  await ev('close(),0'); await ev('spSheet(null),0'); await p.waitForTimeout(150);
+  check(!(await p.locator('#spWhy').count()), `${tag}: a listing that did not come from a test has no such note`); await ev('close(),0');
+
+  /* same percent in both currencies; the CSV total is the sum of the rows */
+  const pcs = async () => { const o = []; for (const v of ['v-sponsor', 'v-shelters']) { await ev(`show('${v}'),0`); await p.waitForTimeout(150); o.push(...await p.evaluate(v => [...document.querySelectorAll('#' + v + ' .gbp')].map(e => e.textContent), v)); } o.push(...await ev("pets.slice(0,8).map(p=>fundHTML(p)+itemsHTML(p)).join('').match(/gbp\">\\d+%/g)")); return o.map(x => x.replace(/^.*>/, '')); };
+  await ev("S.donations=pets.slice(0,8).flatMap(p=>[1,2,3,4,5,6].map(i=>({pet:p.Name,sh:shOf(p.sh).n,amt:9/4.2*i,toSh:9/4.2*i*.6}))),0"); /* gifts whose US$ parts round away from the saved value */
+  const m0 = await ev('inUS()?0:1'); const rm = await pcs(); await p.evaluate(() => { const b = [...document.querySelectorAll('[data-cur]')].find(e => e.getClientRects().length); b.click(); }); await p.waitForTimeout(300); const isUs = await ev('inUS()'), us = await pcs();
+  await p.evaluate(() => { const b = [...document.querySelectorAll('[data-cur]')].find(e => e.getClientRects().length); b.click(); }); await p.waitForTimeout(200);
+  check(isUs && m0 && rm.length > 20 && rm.join() === us.join(), `${tag}: each bar shows the same percent in RM and in US$ (${rm.length} bars)` + (rm.join() === us.join() ? '' : ` ${rm} / ${us}`));
+
+  await ev("tpSheet('csv'),0"); await p.waitForTimeout(200); await p.evaluate(() => document.querySelector('#sheet [data-csvex]').click()); await p.waitForTimeout(400);
+  const csv = await p.evaluate(() => { const n = t => +(t.match(/\d[\d.,]*/) || ['0'])[0].replace(/[.,]/g, ''), li = [...document.querySelectorAll('#csvOut .csvl li')].map(l => n(l.querySelector('.cdf > div:nth-child(2)').innerText)), all = document.querySelector('#csvOut .tpr').innerText.split(/\n/).map(n); return { li, sum: li.reduce((a, b) => a + b, 0), all }; });
+  check(csv.li.length > 1 && csv.all.includes(csv.sum), `${tag}: the CSV total is the sum of the goals in the list (${csv.li} = ${csv.sum})`); await ev('close(),0');
+
+  /* one of something, own post, tab title, short notices */
+  const T = x => ev(`I18N.tr(${JSON.stringify(x)})`);
+  const ones = [await ev("plu(1,'point')+plu(2,'point')+plu(0,'pet')"), await T('You earned 1 point in all. Spending points never lowers your level.'), await T('1 point to go'), await T('Like, 1 like')];
+  const want = { en: ['You earned 1 point in all. Spending points never lowers your level.', '1 point to go', 'Like, 1 like'], pt: ['Você já ganhou 1 ponto no total. Usar pontos não baixa seu nível.', 'Falta 1 ponto', 'Curtir, 1 curtida'], ms: ['Anda telah mengumpul 1 mata semuanya. Menggunakan mata tidak menurunkan tahap anda.', 'Lagi 1 mata', 'Suka, 1 suka'] }[lang];
+  check(ones[0] === '1 point2 points0 pets' && ones.slice(1).join() === want.join(), `${tag}: "1 point", "1 pet" and "1 like" read right (${ones.join(' | ')})`);
+  const notes = ['Turned on', 'Turned off', 'Match updated', 'Coupon unlocked', 'Hidden words on', 'Hidden words off', 'No stories right now.', 'Not quite. Try again.', 'Notification setting saved (demo)', 'Please add your name.', 'Please enter your name.', 'Recording deleted.', 'That code does not match.', 'Type at least 2 letters.', 'You left the channel', 'Stronger text and borders', 'Open your profile'], left = [];
+  for (const n of notes) if ((await T(n) === n) !== (lang === 'en')) left.push(n);
+  check(!left.length, `${tag}: short notices follow the language ${left}`);
+  const ti = await p.title(); check({ en: /finds the pets/, pt: /encontra os pets/, ms: /mencari haiwan/ }[lang].test(ti), `${tag}: the browser tab title follows the language (${ti})`);
+  await ev("feed.unshift(Object.assign({},feed.find(p=>p.by),{id:99001,by:'me',mine:1,t:'My own post'})),show('v-feed'),renderFeed(),0"); await p.waitForTimeout(250);
+  const own = await p.evaluate(() => { const c = [...document.querySelectorAll('#v-feed .post')].find(e => /My own post/.test(e.textContent)); return c ? [...c.querySelectorAll('button')].map(b => b.getAttribute('aria-label')).filter(Boolean)[0] : null; });
+  check(own === { en: 'Open your profile', pt: 'Abrir seu perfil', ms: 'Buka profil anda' }[lang], `${tag}: the picture on your own post is named for what it opens (${own})`);
+
+  /* menu: only real tabs are tabs; the notice leaves the top buttons free */
+  const nav = await p.evaluate(() => { const l = document.querySelector('nav [role=tablist]'), own = (l && l.getAttribute('aria-owns') || '').split(' '), tabs = [...document.querySelectorAll('nav [role=tab]')].map(b => b.id); return { ok: own.join() === tabs.join() && own.every(i => document.getElementById(i)), not: ['t-more', 't-judge'].every(i => !document.getElementById(i).hasAttribute('role') && !document.getElementById(i).hasAttribute('aria-selected')) }; });
+  check(nav.ok && nav.not, `${tag}: More and For judges are buttons, and the tab list holds only the tabs`);
+  await ev("feed.shift(),S.fv=true,S.plan=0,show('v-feed'),rerender(),document.querySelector('#v-feed').scrollTop=0"); await p.waitForTimeout(250); await ev("toast('Match updated'),0"); await p.waitForTimeout(350);
+  const tt = await p.evaluate(() => { const t = document.querySelector('#toast').getBoundingClientRect(), o = [...document.querySelectorAll('header button, .notice button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top; }); return o.length; });
+  check(!tt, `${tag}: a notice never covers the buttons at the top`);
+
+  /* accessibility page */
+  await ev("S.setPage='a11y',show('v-set'),renderSet(),0"); await p.waitForTimeout(250);
+  const swc = await p.evaluate(() => { const l = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; }, bg = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/, 0\)|transparent/.test(c)) return c; e = e.parentElement; } return 'rgb(255,255,255)'; }; return [...document.querySelectorAll('#v-set .sw')].map(s => { const a = l(getComputedStyle(s).backgroundColor), b = l(bg(s.parentElement)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }); });
+  check(!dark || (swc.length > 2 && Math.min(...swc) >= 3), `${tag}: the switches stand out in the dark theme (${swc.map(x => x.toFixed(1))})`);
+  check(!errors.length, `${tag}: no script errors ${errors[0] || ''}`);
+  await c.close();
+}
+
 /* 2.7.3: profile switch, own posts, shelter extras, where the model overstates the risk */
 async function eleventh(browser, base, lang, w, h, dark, big) {
   const phone = w < 1024, tag = `${lang} ${w}${dark ? ' dark' : ''}${big ? ' 120%' : ''}, 2.7.3`, errors = [];
@@ -801,6 +871,7 @@ async function eleventh(browser, base, lang, w, h, dark, big) {
     if (on(ninth)) await Promise.all([['en', true, false], ['pt', false, false], ['ms', false, true]].map(d => ninth(browser, base, ...d).catch(e => check(false, `${d[0]}, computer, zoom: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(tenth)) await Promise.all([['en', true, false], ['pt', false, false], ['ms', false, true]].map(d => tenth(browser, base, ...d).catch(e => check(false, `${d[0]}, judges: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(eleventh)) await Promise.all([['en', 327, 610, false, false], ['pt', 1360, 600, true, false], ['ms', 327, 610, true, true], ['pt', 327, 610, false, false]].map(d => eleventh(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.3: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(twelfth)) await Promise.all([['pt', 327, 610, true, 3], ['ms', 390, 844, false, 1], ['pt', 1440, 900, true, 3, true], ['en', 360, 740, true, 1], ['pt', 1360, 600, false, 1]].map(d => twelfth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.4: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');

@@ -169,7 +169,7 @@ async function run(lang) {
   const tc = d.querySelector('nav #t-com'), tme = d.querySelector('nav #t-me');
   const tmo = d.querySelector('nav #t-more');
   const openMenu = async () => { ev("show('v-feed')", 'home'); await wait(30); tmo.click(); await wait(20); };
-  const phoneTabs = [...d.querySelectorAll('nav [role=tab]')].map(b => b.id).filter(id => !['t-learn', 't-com', 't-club', 't-shelters', 't-reels', 't-judge'].includes(id));
+  const phoneTabs = [...d.querySelectorAll('nav button')].map(b => b.id).filter(id => !['t-learn', 't-com', 't-club', 't-shelters', 't-reels', 't-judge'].includes(id));
   check(!!tc && tc.textContent.trim() === W.com && !!tmo && tmo.textContent.trim() === W.more, `${lang}: the side menu has "${W.com}" and the phone bar has "${W.more}"`);
   check(phoneTabs.join() === 't-home,t-match,t-don,t-adopt,t-more,t-me', `${lang}: the phone bar has 6 tabs: Home, Match, Donate, Adopt, More, Profile (${phoneTabs.join()})`);
   check(/#t-learn,#t-com,#t-club,#t-shelters,#t-reels\{display:none\}/.test(css) && /\(min-width:1024px\)\{\n html:where\(:not\(\.asphone\)\) #t-learn,html:where\(:not\(\.asphone\)\) #t-com,html:where\(:not\(\.asphone\)\) #t-club,html:where\(:not\(\.asphone\)\) #t-shelters,html:where\(:not\(\.asphone\)\) #t-reels\{display:flex\}/.test(css),
@@ -180,7 +180,7 @@ async function run(lang) {
   check(!!d.querySelector('#sheetIn [data-go="v-com"]') && !!d.querySelector('#sheetIn [data-go="v-courses"]'), `${lang}: More lists Communities and Learn`);
   check(!!d.querySelector('#sheetIn [data-go="v-shelters"]') && d.querySelector('#sheetIn .srow').dataset.go === 'v-shelters', `${lang}: Shelters comes first in More`);
   d.querySelector('#sheetIn [data-go="v-courses"]').click(); await wait(20);
-  check(!d.querySelector('#v-courses').hidden && d.querySelector('#sheet').hidden && tmo.getAttribute('aria-selected') === 'true', `${lang}: More shows as selected while in Learn`);
+  check(!d.querySelector('#v-courses').hidden && d.querySelector('#sheet').hidden && tmo.getAttribute('aria-current') === 'true', `${lang}: More shows as selected while in Learn`);
   ev("show('v-me')", 'me'); await wait(30); d.querySelector('#v-me [data-memenu]').click(); await wait(20);
   check(tme.getAttribute('aria-selected') === 'true' && d.querySelectorAll('#sheetIn .srow').length === 5 && !!d.querySelector('#sheetIn .srow[data-acct]') && !!d.querySelector('#sheetIn [data-signout]') && !d.querySelector('#sheetIn [data-go]'), `${lang}: the Profile menu keeps only the account items, with Switch profile`);
   ev('close()', 'close menu');
@@ -196,7 +196,7 @@ async function run(lang) {
   check(!!mc, `${lang}: More lists the Club`);
   mc.click(); await wait(30);
   const vc = d.querySelector('#v-club');
-  check(!vc.hidden && d.querySelector('#sheet').hidden && tmo.getAttribute('aria-selected') === 'true', `${lang}: More opens the Club, and More shows as selected`);
+  check(!vc.hidden && d.querySelector('#sheet').hidden && tmo.getAttribute('aria-current') === 'true', `${lang}: More opens the Club, and More shows as selected`);
   check(vc.textContent.includes(W.earn) && !!vc.querySelector('.meter') && vc.querySelectorAll('.clbad .chip').length === 4 && !!vc.querySelector('[data-coupon]') && !!vc.querySelector('[data-redeempts]'), `${lang}: the Club shows points, levels, badges, coupons and redeem`);
   check(!d.querySelector('#v-me .seg [data-mev="club"]'), `${lang}: the Club is no longer hidden inside Profile`);
   vc.querySelector('[data-setgo="shield"]').click(); await wait(30);
