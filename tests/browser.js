@@ -259,7 +259,7 @@ async function fourth(browser, base, lang) {
       const m = document.createElement('canvas').getContext('2d'); m.font = '16px ' + getComputedStyle(document.body).fontFamily; const gap = m.measureText('A whole receipt fits on the phone').width > 262 ? -3 : 1;
       const t = [...document.querySelectorAll('nav [role=tab]')].filter(b => b.getClientRects().length).map(b => ({ id: b.id, q: b.getBoundingClientRect(), w: (() => { const g = document.createRange(); g.selectNodeContents(b.querySelector('b')); return g.getBoundingClientRect(); })() }));
       const at = id => t.find(x => x.id === id).q, card = document.querySelector('.hdo');
-      return { ids: t.map(x => x.id).join(), same: t.every(x => Math.abs(x.q.width - t[0].q.width) < 1 && x.q.height >= 44), cut: t.filter((x, i) => x.w.left < 1 || x.w.right > innerWidth - 1 || (i && x.w.left - t[i - 1].w.right < gap) || getComputedStyle(document.querySelector('nav b')).overflowX !== 'visible').map(x => x.id), mid: Math.abs((at('t-don').right + at('t-adopt').left) / 2 - innerWidth / 2), card: Math.round(card.getBoundingClientRect().bottom - document.querySelector('nav').getBoundingClientRect().top), low: [...card.querySelectorAll('.btn')].some(b => b.getBoundingClientRect().height < 43.5) };
+      return { ids: t.map(x => x.id).join(), same: t.every(x => Math.abs(x.q.width - t[0].q.width) < 1 && x.q.height >= 44), cut: t.filter((x, i) => x.w.left < 1 || x.w.right > innerWidth - 1 || (i && x.w.left - t[i - 1].w.right < gap) || getComputedStyle(document.querySelector('nav b')).overflowX !== 'visible').map(x => x.id), mid: Math.abs((at('t-don').right + at('t-adopt').left) / 2 - innerWidth / 2), card: Math.round(card.getBoundingClientRect().bottom - document.querySelector('nav').getBoundingClientRect().top), low: [...card.querySelectorAll('.btn')].some(b => Math.max(b.getBoundingClientRect().height, parseFloat(getComputedStyle(b, '::after').height) || 0) < 43.5) };
     });
     check(r.ids === 't-home,t-match,t-don,t-adopt,t-more,t-me' && r.same && !r.cut.length && r.mid <= 1, `${tag}${big ? ', 120%' : ''}: the bar has 6 equal items, with Donate and Adopt in the middle and no cut label (${JSON.stringify([r.cut, r.mid])})`);
     check(r.card <= 0 && !r.low, `${tag}${big ? ', 120%' : ''}: donate and see shelters are in view on Home without scrolling (${r.card})`);
@@ -289,6 +289,64 @@ async function fourth(browser, base, lang) {
 }
 
 // The computer version at three common sizes.
+// 327 x 610 again: the Adopt card, the donation card on Home and the cities of Shelters, at three text sizes.
+async function fifth(browser, base, lang) {
+  const tag = `${lang}, 327 x 610`, errors = [];
+  const c = await browser.newContext({ viewport: { width: 327, height: 610 }, isMobile: true, hasTouch: true });
+  await c.addInitScript(l => { if (!sessionStorage.k) { sessionStorage.k = 1; localStorage.setItem('autmatch.lang', l); } }, lang);
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(300); await ev('close(),0'); await p.waitForTimeout(400);
+  for (const [fs, pc] of [[0, 90], [1, 100], [3, 120]]) {
+    await ev(`tsSet(${fs}),0`); await ev("S.adoptView='pets',renderAdopt(),show('v-adopt'),0"); await p.waitForTimeout(250);
+    const r = await p.evaluate(pc => {
+      const bad = [], tall = [], lines = l => new Set([...l].map(e => Math.round(e.getBoundingClientRect().top))).size;
+      const cards = [...document.querySelectorAll('#v-adopt .pcard')];
+      for (const k of cards) {
+        const q = s => k.querySelector(s), n = q('.pcn').textContent.trim(), R = k.getBoundingClientRect(), a = q('.pcn').getBoundingClientRect(), b = q('.pcsh').getBoundingClientRect();
+        if (b.top >= a.bottom || b.bottom <= a.top) bad.push(n + ': shelter on another line');
+        if (pc <= 100 && lines(k.querySelectorAll('.pcc .chip')) !== 1) bad.push(n + ': tags on two lines');
+        if (parseFloat(getComputedStyle(q('.pcc .chip')).fontSize) < 12) bad.push(n + ': tags under 12 px');
+        if (lines(k.querySelectorAll('.pmain > *')) + lines(k.querySelectorAll('.psm > *')) !== 2) bad.push(n + ': more than two rows of buttons');
+        for (const e of k.querySelectorAll('.pact button,.chip')) { const x = e.getBoundingClientRect(); if (x.right > R.right || x.left < R.left || e.scrollWidth > e.clientWidth + 1) bad.push(n + ': cut ' + e.textContent.trim()); }
+        for (const e of k.querySelectorAll('.pact button')) { const g = getComputedStyle(e, '::after'); if (Math.max(e.offsetHeight, parseFloat(g.height) || 0) < 43.5 || Math.max(e.offsetWidth, parseFloat(g.width) || 0) < 43.5) bad.push(n + ': small touch area'); }
+        tall.push(Math.round(R.height));
+      }
+      return { n: cards.length, bad: bad.slice(0, 6), max: Math.max(...tall) };
+    }, pc);
+    check(r.n === 12 && !r.bad.length && (pc > 100 || r.max < 560), `${tag}, ${pc}%: all 12 Adopt cards have the shelter beside the name, one line of tags and two rows of buttons (${r.max} px${r.bad.length ? '; ' + r.bad.join('; ') : ''})`);
+    await ev("show('v-feed'),0"); await p.waitForTimeout(200);
+    const h = await p.evaluate(() => { const f = document.querySelector('#v-feed'); f.scrollTop = 0; const k = document.querySelector('.hdo').getBoundingClientRect(), t = [...document.querySelectorAll('#cbFab,.cbfab,[data-cbopen]')].find(e => e.getClientRects().length), q = t && t.getBoundingClientRect(), b = [...document.querySelectorAll('.hdl .btn')]; return { hit: !!q && q.left < k.right && q.top < k.bottom && q.bottom > k.top, w: b.map(e => Math.round(e.getBoundingClientRect().width)), cut: b.some(e => e.scrollWidth > e.clientWidth + 1) }; });
+    check(!h.hit && !h.cut && h.w.length === 2 && Math.abs(h.w[0] - h.w[1]) <= 1, `${tag}, ${pc}%: the donation card on Home has two equal buttons and the chat tab is off it (${h.w})`);
+    await ev("renderShelters(),show('v-shelters'),0"); await p.waitForTimeout(150);
+    const s = await p.evaluate(() => { const e = document.querySelector('.shcs'), r = e.getBoundingClientRect(); return { h: Math.round(r.height), out: r.right > innerWidth, sel: e.querySelector('select').offsetHeight }; });
+    check(s.h < 60 && !s.out && s.sel >= 44, `${tag}, ${pc}%: the cities of Shelters take one line (${s.h} px)`);
+  }
+  /* The two menus: every item closes the menu over the page it opens, and going back returns to where the person was. */
+  await ev('tsSet(1),0');
+  const state = () => p.evaluate(() => ({ menu: !document.querySelector('#sheet').hidden && !!document.querySelector('#sheetIn [data-tst]'), sheet: !document.querySelector('#sheet').hidden, view: [...document.querySelectorAll('.view')].filter(e => !e.hidden).map(e => e.id).join() }));
+  for (const [name, from, opener] of [['Profile menu', 'v-me', '[data-memenu]'], ['More menu', 'v-feed', '#t-more']]) {
+    const bad = []; let n = 1, arrow = 0;
+    for (let i = 0; i < n; i++) {
+      await ev(`close(),S.setPage='main',show('${from}'),0`); await p.waitForTimeout(150);
+      await p.evaluate(o => document.querySelector(o).click(), opener); await p.waitForTimeout(250);
+      const it = await p.evaluate(i => { const l = [...document.querySelectorAll('#sheetIn button:not([data-close]):not([data-signout])')].filter(b => b.getClientRects().length); l[i].dataset.tst = 1; const t = l[i].textContent.trim().slice(0, 24); l[i].click(); return [l.length, t]; }, i);
+      n = it[0]; await p.waitForTimeout(350);
+      const a = await state();
+      if (a.menu) { bad.push(it[1] + ': the menu stays open'); continue; }
+      if (a.sheet) continue;
+      if (a.view === from) bad.push(it[1] + ': nothing opened');
+      const back = i % 2 ? null : await p.evaluate(v => { const b = [...document.querySelectorAll('#' + v + ' [data-setback],#' + v + ' [data-back]')].find(e => e.getClientRects().length); if (b) b.click(); return !!b; }, a.view);
+      if (back) arrow++; else await p.goBack();
+      await p.waitForTimeout(350);
+      const z = await state(); if (z.view !== from || z.sheet) bad.push(`${it[1]}: back leads to ${z.view}`);
+    }
+    check(n > 2 && !bad.length, `${tag}: the ${n} items of the ${name} close it and going back returns` + (bad.length ? ': ' + bad.join('; ') : ''));
+  }
+  check(!errors.length, `${tag}: fifth round without errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
 async function desktop(browser, base, lang, w, h, dark) {
   const tag = `${lang}, computer ${w} x ${h} ${dark ? 'dark' : 'light'}`, errors = [];
   const c = await browser.newContext({ viewport: { width: w, height: h } });
@@ -325,6 +383,7 @@ async function desktop(browser, base, lang, w, h, dark) {
     await Promise.all(['en', 'pt', 'ms'].map(l => phone(browser, base, l).catch(e => check(false, `${l}, second round: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all(['en', 'pt', 'ms'].map(l => third(browser, base, l).catch(e => check(false, `${l}, third round: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all(['en', 'pt', 'ms'].map(l => fourth(browser, base, l).catch(e => check(false, `${l}, fourth round: stopped: ${String(e.message).slice(0, 300)}`))));
+    await Promise.all(['en', 'pt', 'ms'].map(l => fifth(browser, base, l).catch(e => check(false, `${l}, fifth round: stopped: ${String(e.message).slice(0, 300)}`))));
     await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');

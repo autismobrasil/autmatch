@@ -41,6 +41,14 @@ The model does not change: LightGBM 2.2.0, same file, same scores.
 - "Messenger" is now "Messages". The red dot stays until a chat is opened or a request is answered. Search, notifications, plans and settings are tidier on a small phone.
 - Communities: opening one no longer joins it. There are Join and Leave buttons, a place to write a new post, and trending topics open at the topic. Fixed: after opening several communities, a reply could be refused or land in another community.
 
+**Fifth correction (2026-12-22): every Donate goes to the right pet**
+- Fixed: "Donate" on a pet's card, page, video, live or story now opens that pet's own donation. Before, 8 of the 12 pets opened another pet from the same shelter.
+- The wait risk says what it is everywhere: "Wait risk: 68%". "Where the money goes" on Home is now one line, the pet's photo is whole and the chat tab stays off the card.
+- Adopt: the shelter sits beside the pet's name, tags take one line, and the card is about 100 px shorter. "Interested" and "Not interested" are now a thumbs-up and an X, with their names kept for screen readers.
+- Shelters: the city filter is one selector on one line.
+- Fixed: "Settings" in the Profile and More menus opened behind the menu. The menu now closes, and going back returns to where the person was.
+- Names of pets, shelters and people are marked so that a phone's translator leaves them alone. "Little" on a chart is now translated.
+
 **Money and donations**
 - The parts of a gift always add up to the gift, in RM and in US$, with the same names and the same order on the review, the receipt and the Shelters page.
 - RM is in bold on top and US$ smaller below on every amount, including the gift buttons for one item. "US$" never splits from its number.

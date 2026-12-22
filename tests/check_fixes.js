@@ -63,11 +63,48 @@ async function run(lang) {
   check(cards.length > 0 && cards.every(c => {
     const rows = c.querySelectorAll('.body > .pact');
     return rows.length === 2 && rows[0].querySelector('[data-sponsor]') && rows[0].querySelector('[data-visit]')
-      && rows[1].querySelectorAll('[data-int]').length === 2 && rows[1].querySelector('[data-don]') && rows[1].querySelector('[data-save]')
+      && rows[1].querySelectorAll('[data-int]').length === 2 && [...rows[1].querySelectorAll('[data-int]')].every(b => b.getAttribute('aria-label') && !b.textContent.replace('👍', '').trim()) && rows[1].querySelector('[data-person]') && rows[1].querySelector('[data-save]')
+      && c.querySelector('.pch > .pcn + .pcshw [data-person] + .vchk') && c.querySelectorAll('.pcc .chip').length >= 3
       && c.querySelector('.pcd') && c.querySelector('.rpl[data-rpl][aria-label]')
       && !c.querySelector('.fund [data-sponsor]');
   }), `${lang}: each pet card has its actions in two rows (${cards.length} cards)`);
   check(/\.pcard \.pact \.btn,\.pcard \.pact button\{[^}]*white-space:nowrap/.test(css) && /min-height:44px;padding:0 12px;font-size:\.8rem/.test(css), `${lang}: card buttons are smaller, keep 44 px and one line`);
+
+  // 2c2. A Donate or Sponsor button on a pet's card opens that pet, for every pet and on every screen that has one.
+  {
+    const fund = n => ({ en: n + '’s care fund', pt: 'Fundo de cuidados de ' + n, ms: 'Dana jagaan ' + n })[lang];
+    const wrong = [], rec = [], ids = ev('pets.filter(p=>!isAdopted(p.id)&&!p.invalid).map(p=>p.id+"|"+p.Name)', 'pets');
+    const opens = async (where, el, id, name) => {
+      if (!el) { wrong.push(where + ' ' + name + ': no button'); return; }
+      el.click(); await wait(5);
+      const amt = d.querySelector('#sheetIn [data-amt]');
+      if (!d.querySelector('#sheetIn .spns') || !d.querySelector('#sheetIn .spns').textContent.includes(fund(name)) || d.querySelector('#sheetIn .dnp') || !amt || amt.dataset.pet !== id) wrong.push(where + ' ' + name);
+      else { amt.click(); await wait(5); if (ev('S.donRev.pet', 'rev') !== id || !d.querySelector('#sheetIn .donto').textContent.includes(name)) wrong.push(where + ' review ' + name); }
+      ev('close()', 'close'); await wait(5);
+    };
+    for (const x of ids) {
+      const [id, name] = x.split('|');
+      await opens('Adopt', d.querySelector(`#v-adopt .pmain [data-sponsor="${id}"]`), id, name);
+      ev(`meetPet('${id}')`, 'pet page'); await wait(5);
+      await opens('pet page', d.querySelector('#sheetIn .stkb [data-don],#sheetIn .stkb [data-sponsor]'), id, name);
+      if (d.querySelector(`#v-adopt [data-rpl][aria-label]`) && !/^(Wait risk|Risco de espera|Risiko menunggu): \d+%$/.test(d.querySelector(`#v-adopt .pmain [data-sponsor="${id}"]`).closest('.pcard').querySelector('.rpl').textContent.trim())) rec.push(name);
+    }
+    check(ids.length === 12 && !wrong.length, `${lang}: Donate opens the pet of the card, for all ${ids.length} pets, up to the review` + (wrong.length ? ': ' + wrong.join(', ') : ''));
+    check(!rec.length, `${lang}: the badge of every pet says it is the wait risk` + (rec.length ? ': ' + rec.join(', ') : ''));
+    const seen = new Set(), off = [];
+    ev("show('v-ai')", 'match'); await wait(40);
+    for (let i = 0; i < 12; i++) {
+      const h = d.querySelector('#v-ai .mc h3'), x = h && ids.find(q => h.textContent.trim().startsWith(q.split('|')[1])); if (!x) break;
+      seen.add(x); d.querySelector('#qd').click(); await wait(5);
+      if (!d.querySelector('#sheetIn .spns') || !d.querySelector('#sheetIn .spns').textContent.includes(fund(x.split('|')[1]))) off.push(x);
+      ev('close()', 'close'); ev("document.querySelector('#no').click()", 'pass'); await wait(320);
+    }
+    check(seen.size >= 5 && !off.length, `${lang}: Donate in Match opens the pet on the card (${seen.size} pets)` + (off.length ? ': ' + off.join(', ') : ''));
+    ev("donateSheet('kc')", 'shelter'); await wait(20);
+    const names = [...d.querySelectorAll('#shSel option')].map(o => o.textContent.trim());
+    check(!!d.querySelector('#sheetIn .dnp') && names.some(n => n.startsWith('Little')) && !names.some(n => /Pouco|Sedikit/.test(n)), `${lang}: a gift to a shelter keeps the AI pick, and shelter names are not translated (${names.join(', ')})`);
+    ev("close();S.adoptView='pets';show('v-adopt');renderAdopt()", 'adopt'); await wait(40);
+  }
 
   // 2d. Sort menu on the Adopt pet list, and the plain-language line about scores.
   const sel = d.querySelector('#v-adopt select[data-asort]');

@@ -31,9 +31,11 @@ async function run(lang) {
   const view = $('#v-shelters');
   check(view && !view.hidden && $('#t-shelters').getAttribute('aria-selected') === 'true', `${lang}: the Shelters tab opens`);
   check(view.querySelectorAll('.shc').length === 4, `${lang}: all 4 sample shelters are listed`);
-  click(d.querySelector('[data-shcity="Kuala Lumpur"]')); await wait(40);
+  const city = async v => { const s = d.querySelector('select[data-shcity]'); s.value = v; s.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(40); };
+  check(d.querySelectorAll('[data-shcity]').length === 1 && d.querySelector('.shcs').textContent.startsWith({ en: 'CityAll', pt: 'CidadeTodas', ms: 'BandarSemua' }[lang]), `${lang}: the cities are one menu on one line`);
+  await city('Kuala Lumpur');
   check(view.querySelectorAll('.shc').length === 2 && /Cheras/.test(view.textContent) && /Bangsar/.test(view.textContent), `${lang}: the city filter shows the 2 shelters in Kuala Lumpur`);
-  click(d.querySelector('[data-shcity="all"]')); await wait(40);
+  await city('all');
 
   click(d.querySelector('[data-shpage="hp"]')); await wait(40);
   const page = $('#sheetIn');
