@@ -62,7 +62,7 @@ async function run(browser, base, lang, dark, big) {
   const n = (await p.locator('#hc details form label').textContent()).match(/\d+/g);
   await p.fill('#qA', String(+n[0] + +n[1])); await tap('#qF button'); await p.waitForTimeout(300);
   const receipt = await p.locator('#sheetIn').innerText();
-  check(receipt.includes(THANKS[lang]) && /RM\s21\b/.test(receipt) && /US\$\s5\b/.test(receipt), `${tag}: a simulated donation of US$ 5 ends in a receipt for RM 21`);
+  check(receipt.includes(THANKS[lang]) && /^RM\s21$/m.test(receipt) && (receipt.match(/US\$/g) || []).length === 1, `${tag}: a simulated donation of US$ 5 ends in a receipt for RM 21`);
   const parts = [...receipt.matchAll(/^RM\s(\d+)$/gm)].map(m => +m[1]);
   check(parts.length === 4 && parts[1] + parts[2] + parts[3] === parts[0], `${tag}: the parts on the receipt add up to the total (${parts.join(', ')})`);
 
@@ -527,6 +527,174 @@ async function seventh(browser, base, lang) {
   await c.close();
 }
 
+/* 2.7.2: one currency at a time. Every screen, sheet and story is read in RM and in US$, looking for the other one. */
+async function eighth(browser, base, lang) {
+  const tag = `${lang}, one currency`, errors = [];
+  const c = await browser.newContext({ viewport: { width: 327, height: 610 }, isMobile: true, hasTouch: true });
+  await c.addInitScript(l => { if (!localStorage.getItem('autmatch.lang')) for (const k in l) localStorage.setItem(k, l[k]); }, { 'autmatch.lang': lang, 'autmatch.theme': 'light' });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(400); await ev('close(),0'); await p.waitForTimeout(300);
+  const strip = () => p.evaluate(() => {
+    const bad = [], b = document.querySelector('.curb'), n = document.querySelector('.notice'), r = b.getBoundingClientRect(), l = [...n.querySelectorAll('button')].map(e => e.getBoundingClientRect());
+    if (l.length !== 2 || l[0].right > l[1].left || l.some(q => q.left < 0 || q.right > innerWidth)) bad.push('strip does not fit');
+    if (b.innerText.replace(/\s/g, '') !== 'RM⇄US$') bad.push('text: ' + b.innerText);
+    if (!b.getAttribute('aria-label')) bad.push('no name');
+    if (/US\$|RM/.test(n.innerText.replace(b.innerText, ''))) bad.push('amount left in the strip');
+    const hit = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && e.closest('button') === b; };
+    if (!hit(r.left + 2, r.top + r.height / 2) || !hit(r.right - 2, r.top + r.height / 2) || !hit(r.left + r.width / 2, r.bottom - 2)) bad.push('covered');
+    return bad;
+  });
+  const s1 = await strip(); await ev("document.documentElement.classList.add('ts3'),0"); const s2 = await strip(); await ev("document.documentElement.classList.remove('ts3'),0");
+  check(!s1.length && !s2.length, `${tag}: the RM / US$ button fits the strip at the top, at 100% and 120%` + (s1.length || s2.length ? ': ' + s1.concat(s2).join(' / ') : ''));
+  check(await ev('CUR') === 'RM', `${tag}: the app opens in RM`);
+  await ev("giveNow(5,pets[0].sh,pets[0].id),close(),giveNow(2,shelters[1].id),close(),giveNow(20,pets[2].sh,pets[2].id,'vet'),close(),giveNow(1,pets[1].sh,pets[1].id,'',true),close(),0");
+  const saved = await ev('JSON.stringify(S.donations.map(d=>[d.amt,d.toSh,d.sh,d.pet]))');
+  const views = ['v-feed', 'v-ai', 'v-sponsor', 'v-adopt', 'reels', 'v-shelters', 'v-com', 'v-club', 'v-courses', 'v-me', 'v-chats'].map(v => [v, `show('${v}'),0`]);
+  const sheets = [['donations tab', "S.adoptView='donate';show('v-adopt'),0"], ['plans tab', "S.adoptView='plans';show('v-adopt'),0"], ['settings', "S.setPage='main';show('v-set'),0"], ['activity', "S.setPage='activity';show('v-set'),0"],
+    ['courses, discount', "S.plan=2;renderCourses();show('v-courses'),0"], ['plans', 'S.plan=3;showPlans(),0'], ['plan change', "open('x',subSummary(2,true)),0"], ['notifications', 'showNotifs(),0'], ['a shelter chat', 'showChat(0),0'], ['model card', 'modelCard(),0'],
+    ['pet', 'meetPet(pets[0].id),0'], ['item', "itemSheet(pets[0].id,'vet'),0"], ['donate', 'donateSheet(pets[0].sh,pets[0].id),0'], ['donate to a shelter', 'donateSheet(shelters[0].id),0'], ['review', 'reviewDon(21,pets[0].sh,pets[0].id),0'], ['receipt', "giveNow(10,pets[3].sh,pets[3].id,'food'),0"], ['points receipt', "giveNow(1,pets[3].sh,pets[3].id,'',true),0"],
+    ['money flow', 'moneyFlow(),0'], ['1,000 users', "moneyFlow('est'),0"], ['shelter page', 'shPage(shelters[0].id),0'], ['test a pet', "tpSheet('new'),$('#tpF').elements.Fee.value='50',tpRun(),0"], ['test a pet, wrong fee', "tpSheet('new'),$('#tpF').elements.Fee.value='99999',tpRun(),0"], ['spreadsheet', "tpSheet('csv'),$('#csvT').value=CSV_EX,csvRun(),0"], ['panel', "tpSheet('panel'),0"],
+    ['points', 'redeemPoints(),0'], ['chat', "CB.open(),CB.ask('how much does sponsoring cost'),0"], ['shelter account', 'CB.close(),close(),setAcct(pets[0].sh),0'], ['shelter donations', "S.shTab='dons';rerender(),0"], ['shelter listing', 'spSheet(acctPets()[0].id),0'], ['judges', "close(),setAcct('me'),judgeSheet(),0"]];
+  const left = {}, sums = [];
+  for (const cur of ['RM', 'US$']) {
+    if (cur === 'US$') { await ev("close(),show('v-feed'),0"); await p.waitForTimeout(350); await p.locator('.curb').click(); await p.waitForTimeout(200); }
+    for (const [n, js] of views.concat(sheets)) {
+      await ev(js); await p.waitForTimeout(40);
+      const t = await p.evaluate(cur => {
+        const other = cur === 'RM' ? /US\$|\$ ?\d|dollar|dólar/i : /\bRM\b|ringgit/i, out = [], tr = document.createTreeWalker(document.body, 4); let n;
+        const seen = e => (e.getClientRects().length || e.closest('details')) && !e.closest('[hidden],.curb,.fxn');
+        while ((n = tr.nextNode())) { const e = n.parentElement; if (n.data.trim() && !/SCRIPT|STYLE|TEXTAREA/.test(e.nodeName) && other.test(n.data) && seen(e)) out.push(n.data.trim().slice(0, 80)); }
+        document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(e => { if (seen(e)) for (const a of ['aria-label', 'title', 'placeholder']) { const s = e.getAttribute(a); if (s && other.test(s)) out.push(a + ': ' + s.slice(0, 80)); } });
+        return out;
+      }, cur);
+      /* the judges' tour explains the switch, so it names both */
+      const l = n === 'judges' ? t.filter(x => /\d/.test(x)) : t;
+      if (l.length) (left[cur] = left[cur] || []).push(n + ': ' + l[0]);
+      if (n === 'receipt' || n === 'points receipt') sums.push(await p.evaluate(() => [...document.querySelectorAll('#sheetIn .spl li .mny b')].map(b => +b.textContent.replace(/[^\d]/g, ''))));
+      if (n === 'chat') await ev('CB.close(),0');
+    }
+    check(!left[cur], `${tag}: ${views.length + sheets.length} screens in ${cur} with no trace of the other currency` + (left[cur] ? ': ' + left[cur].slice(0, 5).join(' / ') : ''));
+  }
+  check(sums.length === 4 && sums.map(l => l.reduce((a, b) => a + b, 0)).join() === '42,4,10,1' || sums.map(l => l.reduce((a, b) => a + b, 0)).join() === '42,4,10,100', `${tag}: the parts on a receipt add up to the gift in each currency (${sums.map(l => l.join(' + ')).join(', ')})`);
+  const odd = await ev("['RM','US$'].flatMap(c=>{setCur(c);return Array.from({length:60},(_,i)=>i+1).filter(a=>Math.round(splitShow(a).reduce((x,y)=>x+y,0)*100)!==Math.round(Math.max(1,Math.round(cv(a)))*100)).map(a=>c+' '+a)})");
+  check(!odd.length, `${tag}: the split of every gift from US$ 1 to 60 adds up in both currencies` + (odd.length ? ': ' + odd.join() : ''));
+  await ev("setCur('US$'),0"); await p.reload(); await p.waitForTimeout(600); await ev('skipToApp(),0'); await p.waitForTimeout(400);
+  check(await ev('CUR') === 'US$' && await p.evaluate(() => document.querySelector('.curb .on').textContent) === 'US$' && /^US\$/.test(await ev('money(5)')), `${tag}: the choice is kept after closing the app`);
+  check((await ev('JSON.stringify(S.donations.map(d=>[d.amt,d.toSh,d.sh,d.pet]))')).includes(saved.slice(1, -1)), `${tag}: switching does not change donations already saved`);
+  const fee = await ev("(()=>{tpSheet('new');const f=$('#tpF');f.elements.Fee.value='50';const a=tpRead(f).Fee;f.elements.Fee.value='99999';tpRun();return [a]})()");
+  await p.waitForTimeout(250); fee.push(await p.evaluate(() => document.querySelector('.tperr').textContent)); await ev('close(),0');
+  check(fee[0] === 210 && new RegExp({ en: 'Adoption fee \\(US\\$\\): a whole', pt: 'Taxa de adoção \\(US\\$\\): um número', ms: 'Yuran pengambilan \\(US\\$\\): nombor' }[lang]).test(fee[1]), `${tag}: a fee typed in US$ reaches the model in RM (${fee[0]}), and its error is in the app language`);
+  await p.waitForTimeout(300); await p.locator('.curb').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  check(await ev('CUR') === 'RM' && await p.evaluate(() => document.activeElement.classList.contains('curb')), `${tag}: the keyboard switches it too and the focus stays`);
+  check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
+/* 2.7.2: the middle column is full at any browser zoom (a zoomed window is a smaller window), Videos have no black bands, the lesson is large. */
+async function ninth(browser, base, lang, dark, big) {
+  const tag = `${lang}${dark ? ' dark' : ''}${big ? ' 120%' : ''}, computer, zoom`, errors = [];
+  const c = await browser.newContext({ viewport: { width: 1360, height: 600 } });
+  await c.addInitScript(l => { for (const k in l) localStorage.setItem(k, l[k]); }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', ...(big ? { 'autmatch.a11y': '{"ts":3}' } : {}) });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+  await p.goto(base + '/'); await p.waitForTimeout(500); await ev('enterJudge(),0'); await p.waitForTimeout(400); await ev('close(),0');
+  const V = ['v-feed', 'v-ai', 'v-sponsor', 'v-adopt', 'v-shelters', 'v-com', 'v-club', 'v-courses', 'v-me', 'v-chats', 'v-set'], gaps = [], cut = [];
+  for (const [z, w, h] of [[80, 1700, 750], [90, 1511, 667], [100, 1360, 600], [110, 1236, 545], [125, 1088, 480], [150, 907, 400], [200, 680, 300]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+    for (const v of V.concat('owners')) {
+      if (v === 'owners') { await ev("show('v-ai'),0"); await p.evaluate(() => [...document.querySelectorAll('[data-aimode=owners]')].pop().click()); } else await ev(`${v === 'v-ai' ? "S.aiMode='match';" : ''}S.setPage='main';show('${v}'),0`);
+      await p.waitForTimeout(90);
+      const r = await p.evaluate(([v, wide]) => {
+        const e = document.getElementById(v), out = { gap: '', cut: [] }, cs = getComputedStyle(e), b = e.getBoundingClientRect(), L = b.left + parseFloat(cs.paddingLeft), R = b.left + e.clientWidth - parseFloat(cs.paddingRight);
+        const k = [...e.children].map(x => x.getBoundingClientRect()).filter(x => x.width > 0);
+        if (wide) { const l = Math.min(...k.map(x => x.left)) - L, q = R - Math.max(...k.map(x => x.right)); if (l > 14 || q > 14) out.gap = Math.round(l) + ' / ' + Math.round(q); }
+        if (document.documentElement.scrollWidth > innerWidth || e.scrollWidth > e.clientWidth + 1) out.cut.push('scrolls sideways');
+        e.querySelectorAll('.btn,h2,h3,b').forEach(x => { if (!x.getClientRects().length || x.closest('.sr,svg,.hspl,.trend,.stories,.chips')) return; if (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflowX !== 'visible') out.cut.push(x.textContent.trim().slice(0, 30)); const q = x.getBoundingClientRect(); if (q.right > b.right + 1) out.cut.push('out: ' + x.textContent.trim().slice(0, 30)); });
+        return out;
+      }, [v === 'owners' ? 'v-ai' : v, w >= 1024]);
+      if (r.gap) gaps.push(`${z}% ${v} ${r.gap}`); if (r.cut.length) cut.push(`${z}% ${v} ${r.cut[0]}`);
+    }
+  }
+  check(!gaps.length, `${tag}: ${V.length + 1} tabs fill the middle column from 80% to 125%` + (gaps.length ? ': ' + gaps.slice(0, 5).join(' / ') : ''));
+  check(!cut.length, `${tag}: nothing cut and no sideways scroll from 80% to 200%` + (cut.length ? ': ' + cut.slice(0, 5).join(' / ') : ''));
+  const vid = [], les = [], card = [];
+  for (const [w, h] of [[1340, 594], [1024, 700], [1920, 1000]]) {
+    await p.setViewportSize({ width: w, height: h }); await ev("show('v-feed'),0"); await p.waitForTimeout(200);
+    card.push(...await p.evaluate(w => { const q = s => document.querySelector('.hdo ' + s).getBoundingClientRect(), a = [...document.querySelectorAll('.hdo button')].map(b => b.getBoundingClientRect()), i = q('.hdi'), n = document.querySelector('#hdoT').getBoundingClientRect(), k = document.querySelector('.hdo [class*=ris],.hdo .rpl'); const bad = []; if (a.slice(1).some(b => b.left < i.right)) bad.push(w + ' a button under the photo'); if (a.slice(-2)[0].top !== a.slice(-1)[0].top) bad.push(w + ' last two not side by side'); if (k && Math.abs((k.getBoundingClientRect().top + k.getBoundingClientRect().bottom) / 2 - (n.top + n.bottom) / 2) > 12) bad.push(w + ' risk not beside the name'); return bad; }, w));
+    await ev("show('reels'),0"); await p.waitForTimeout(250);
+    vid.push(...await p.evaluate(w => { const r = document.querySelector('#reels').getBoundingClientRect(), bad = []; const l = [...document.querySelectorAll('#reels .reel')]; l.forEach((x, i) => { const s = x.querySelector('.rbk'); if (!s) return bad.push(w + ' no sides ' + i); const b = s.getBoundingClientRect(), v = x.getBoundingClientRect(); if (b.left > r.left + 1 || b.right < r.right - 16 || Math.abs(b.height - v.height) > 1) bad.push(w + ' sides ' + Math.round(b.left) + '-' + Math.round(b.right)); if (!/url\(/.test(getComputedStyle(s.firstElementChild).backgroundImage)) bad.push(w + ' sides with no photo ' + i); if (v.width > 461) bad.push(w + ' video stretched'); }); if (l.length < 4) bad.push(l.length + ' videos'); return bad; }, w));
+    await ev("S.plan=3,S.cp={},S.certs={},openCourse('walks'),0"); await p.waitForTimeout(300);
+    for (const k of [0, 1, 2]) {
+      await p.evaluate(k => document.querySelectorAll('#sheetIn .lesson')[k].click(), k); await p.waitForTimeout(120);
+      les.push(...await p.evaluate(([w, k]) => { const g = s => document.querySelector(s).getBoundingClientRect(), st = g('.stage'), wr = g('#stageWrap'), t = g('#tr'), ca = document.querySelector('.capt'), bad = []; if (wr.width - st.width > 2) bad.push(`${w} lesson ${k + 1}: ${Math.round(st.width)} of ${Math.round(wr.width)} px`); if (t.bottom > innerHeight) bad.push(w + ' buttons below the window'); if (ca.scrollHeight > ca.clientHeight + 2) bad.push(w + ' caption cut'); return bad; }, [w, k]));
+    }
+    await p.locator('#tr').click(); await p.waitForTimeout(200);
+    les.push(...await p.evaluate(w => { const r = document.querySelector('#trBox').getBoundingClientRect(); return r.height > 40 && r.bottom <= innerHeight + 1 ? [] : [w + ' transcript out of view']; }, w));
+    await ev('close(),0'); await p.waitForTimeout(250);
+  }
+  check(!card.length, `${tag}: in the Help card the risk is beside the name and the buttons are beside the photo` + (card.length ? ': ' + card.join(' / ') : ''));
+  check(!vid.length, `${tag}: Videos fill the sides with the pet’s own photo and never stretch the video` + (vid.length ? ': ' + vid.slice(0, 4).join(' / ') : ''));
+  check(!les.length, `${tag}: the 3 lessons use the whole column, with the buttons and the transcript in view` + (les.length ? ': ' + les.slice(0, 4).join(' / ') : ''));
+  check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
+/* The first screen in low and tall windows, the menu beside the chat button, and the judges' list: what it opens comes back to it. */
+async function tenth(browser, base, lang, dark, big) {
+  const tag = `${lang}${dark ? ' dark' : ''}${big ? ' 120%' : ''}, judges`, errors = [];
+  const start = async (w, h, mobile) => {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, ...(mobile ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+    await c.addInitScript(l => { for (const k in l) localStorage.setItem(k, l[k]); }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', ...(big ? { 'autmatch.a11y': '{"ts":3}' } : {}) });
+    const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+    p.ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s);
+    await p.goto(base + '/'); await p.waitForTimeout(500); return p;
+  };
+  let p = await start(1350, 600, false); const ob = [], nav = [];
+  for (const [w, h] of [[1350, 600], [1236, 545], [1088, 480], [1024, 600], [1366, 768], [1920, 1000]]) {
+    await p.setViewportSize({ width: w, height: h });
+    for (const st of [0, 1, 2, 3]) {
+      await p.ev(`OB.step=${st},obDraw(),0`); await p.waitForTimeout(90);
+      ob.push(...await p.evaluate(([n, st]) => { const e = document.querySelector('.obside'), R = e.getBoundingClientRect(), k = [...e.children].filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect()), t = Math.min(...k.map(x => x.top)) - R.top, b = R.bottom - Math.max(...k.map(x => x.bottom)), m = document.querySelector('.obmain'); return [...(t < 16 || b < 16 ? [`${n} step ${st}: ${Math.round(t)} / ${Math.round(b)} px`] : []), ...(m.scrollWidth > m.clientWidth + 1 ? [`${n} step ${st} sideways`] : [])]; }, [w + 'x' + h, st]));
+    }
+  }
+  check(!ob.length, `${tag}: the panel of the first screen fits whole, with room above and below` + (ob.length ? ': ' + ob.slice(0, 5).join(' / ') : ''));
+  await p.ev('enterJudge(),0'); await p.waitForTimeout(300); await p.ev('close(),0');
+  for (const [w, h] of [[1360, 600], [1236, 545], [1088, 480], [1366, 768], [1440, 800], [1920, 1080]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);
+    nav.push(...await p.evaluate(n => { const v = document.querySelector('.app>nav'), N = v.getBoundingClientRect(), F = document.querySelector('#cbFab').getBoundingClientRect(), b = [...v.querySelectorAll('button')].filter(x => x.getClientRects().length); const bad = b.filter(x => { const q = x.getBoundingClientRect(); return q.bottom > N.bottom + 1 || q.height < 28 || (q.bottom > F.top + 1 && q.top < F.bottom - 1 && q.right > F.left + 1) || x.scrollWidth > x.clientWidth + 1; }); return [...(b.length !== 11 ? [n + ' items ' + b.length] : []), ...bad.map(x => n + ' ' + x.id)]; }, w + 'x' + h));
+  }
+  check(!nav.length, `${tag}: the 11 menu items fit and the chat button covers none` + (nav.length ? ': ' + nav.slice(0, 5).join(' / ') : ''));
+  await p.context().close();
+  for (const [w, h, mobile] of [[1350, 600, false], [327, 610, true]]) {
+    p = await start(w, h, mobile); const n = `${tag}, ${w}x${h}`, bad = [];
+    const st = () => p.ev("[$('#sheet').hidden?'':openT,curView,S.acct].join('|')"), go = async q => { await p.locator(q).first().click(); await p.waitForTimeout(260); };
+    await p.ev('enterJudge(),0'); await p.waitForTimeout(300); await p.ev('close(),0'); await p.waitForTimeout(200);
+    await go(mobile ? '.notice [data-judges]' : '#t-judge'); await p.evaluate(() => { document.querySelector('#sheetIn').scrollTop = 40; });
+    const LIST = 'For judges|v-feed|me';
+    if (await st() !== LIST) bad.push('list: ' + await st());
+    const ways = { x: () => go('#sheetIn [data-close]'), esc: () => p.keyboard.press('Escape'), back: () => p.goBack().catch(() => 0), button: () => go('#sheetIn .jret') };
+    for (const [q, way] of [['[data-tour="1"]', 'x'], ['[data-tour="2"]', 'esc'], ['[data-tour="3"]', 'back'], ['[data-tour="1"]', 'button'], ['[data-tp]', 'x'], ['[data-tpv=csv]', 'back'], ['[data-tpv=panel]', 'button'], ['[data-mcard]', 'esc'], ['[data-setgo=shield]', 'x']]) {
+      await p.locator('#sheetIn ' + q).first().scrollIntoViewIfNeeded(); await p.waitForTimeout(60); const sc = await p.evaluate(() => document.querySelector('#sheetIn').scrollTop);
+      await go('#sheetIn ' + q); if ((await st()) === LIST || await p.locator('#sheetIn .jret:visible').count() !== 1) bad.push(q + ' has no way back');
+      await ways[way](); await p.waitForTimeout(260);
+      const now = await p.evaluate(() => document.querySelector('#sheetIn').scrollTop); if (await st() !== LIST) bad.push(`${q} ${way}: ${await st()}`); else if (Math.abs(now - sc) > 90) bad.push(`${q} ${way}: moved from ${sc} to ${now}`);
+    }
+    check(!bad.length, `${n}: 9 items of the list come back to it with X, Esc, Back and the button` + (bad.length ? ': ' + bad.slice(0, 4).join(' / ') : ''));
+    check(await p.locator('#sheetIn .jgo .seen').count() === 3, `${n}: the 3 steps already seen have a check mark`);
+    await go('#sheetIn [data-tour="3"]'); await go('#sheetIn [data-tour="next"]'); const a = await st(), pill = await p.locator('#jRet:visible').count();
+    await go('.tcd [data-tour=end]'); const b = await st();
+    await go('#sheetIn [data-tour="4"]'); await p.goBack().catch(() => 0); await p.waitForTimeout(300); const d = await st();
+    check(/^\|v-me\|(?!me$)/.test(a) && !pill && b === LIST && d === LIST, `${n}: step 4 opens the shelter, and both ways back return to the list in the personal profile` + (b === LIST ? '' : `: ${a} ${b} ${d}`));
+    await go('#sheetIn [data-tour="1"]'); await p.ev("close(),show('v-shelters'),0"); await p.waitForTimeout(260); const pl = await p.locator('#jRet:visible').count(); if (pl) await go('#jRet'); const e = await st();
+    check(pl === 1 && e === 'For judges|v-shelters|me', `${n}: a page reached from the list has the button back to it` + (pl ? '' : ' (no button)'));
+    await go('#sheetIn [data-close]'); const f = await st(); await p.ev("meetPet(pets[2].id),0"); await p.waitForTimeout(200); const g = await p.locator('#sheetIn .jret').count(); await go('#sheetIn [data-close]'); const i = await st();
+    check(f === '|v-shelters|me' && !g && i === '|v-shelters|me', `${n}: X on the list closes it, and a pet opened elsewhere closes to where it was`);
+    await p.context().close();
+  }
+  check(!errors.length, `${tag}: no errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+}
+
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -544,6 +712,9 @@ async function seventh(browser, base, lang) {
     if (on(fifth)) await Promise.all(['en', 'pt', 'ms'].map(l => fifth(browser, base, l).catch(e => check(false, `${l}, fifth round: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(sixth)) await Promise.all(['en', 'pt', 'ms'].map(l => sixth(browser, base, l).catch(e => check(false, `${l}, shelter account: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(seventh)) await Promise.all(['en', 'pt', 'ms'].map(l => seventh(browser, base, l).catch(e => check(false, `${l}, accessibility: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(eighth)) await Promise.all(['en', 'pt', 'ms'].map(l => eighth(browser, base, l).catch(e => check(false, `${l}, one currency: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(ninth)) await Promise.all([['en', true, false], ['pt', false, false], ['ms', false, true]].map(d => ninth(browser, base, ...d).catch(e => check(false, `${d[0]}, computer, zoom: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(tenth)) await Promise.all([['en', true, false], ['pt', false, false], ['ms', false, true]].map(d => tenth(browser, base, ...d).catch(e => check(false, `${d[0]}, judges: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} FAILED` : 'All browser checks passed');
