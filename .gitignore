@@ -2,3 +2,4 @@ node_modules/
 HANDOFF*
 train.csv
 *.csv
+!docs/model-tests/results.csv
