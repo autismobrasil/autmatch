@@ -41,7 +41,7 @@ On a phone the bar has six items: **Home**, **Match**, **Donate**, **Adopt**, **
 index.html        the whole app: HTML, CSS and JavaScript in one file
 model/            the AI module and the model files
 data/             fictional demo pets and test cases, no real listings
-docs/             notebook reports and the origin of every image
+docs/             notebook reports, model tests and the origin of every image
 photos/           AI-generated pet photos and shelter logos
 brand/            AutMatch logo, icon and link preview image
 vendor/           the 3 open-source libraries, with their licences
@@ -59,6 +59,7 @@ tests/            automatic checks
 | `data/pets-sample.json`, `data/test_pets.json` | 12 fictional demo pets and 4 test cases, with the probability, risk level, wait days and goal the notebook expects from 2.2.0. `data/v2.0.1/` and `data/logreg/` hold the same for the two earlier models. |
 | `docs/autmatch_report_v2.2.json` | The notebook's report for 2.2.0: calibration choice, cross-validation per fold, risk levels, results by shelter size and by group, and the test cases. |
 | `docs/autmatch_report.json` | The notebook's report for 2.0.1, with both validation schemes. |
+| `docs/model-tests/` | The record of the 1,033 model tests we ran on 21 December 2026: settings and results of each one. None passed the bar. |
 | `docs/IMAGES.md` | Origin of the 24 AI-generated images: 16 pets and 8 shelter logos. |
 | `vendor/` | jsPDF 2.5.1 (MIT), qrcode-generator 1.4.4 (MIT) and WebLLM 0.2.89 (Apache 2.0). They load only when needed. |
 | `CHANGELOG.md`, `SECURITY.md` | What changed in each version, and how to report a security problem. |
@@ -145,7 +146,7 @@ Model version 2.2.0. Every number below comes from `model/model-lgbm.json` and `
 
 ### Model selection (v2.1 to v2.5)
 
-Model 2.2.0 is frozen. Before the last round of tests we fixed a rule: a variant replaces 2.2.0 only if (a) its grouped CV AUC is better by more than the spread between folds, or with a 95% CI fully above zero, (b) no subgroup drops by more than 0.01, (c) the trees stay at or under 220 KB in the notebook's compact JSON format, and (d) Brier score and ECE are equal or better. The choice is made on CV only. The 5 grouped folds are bit-for-bit the same in v2.2, v2.4 and v2.5. 95% CIs use a bootstrap over rescuers (`RescuerID`, B = 2,000).
+Model 2.2.0 is frozen. Before the v2.5 round of tests we fixed a rule: a variant replaces 2.2.0 only if (a) its grouped CV AUC is better by more than the spread between folds, or with a 95% CI fully above zero, (b) no subgroup drops by more than 0.01, (c) the trees stay at or under 220 KB in the notebook's compact JSON format, and (d) Brier score and ECE are equal or better. The choice is made on CV only. The 5 grouped folds are bit-for-bit the same in v2.2, v2.4 and v2.5. 95% CIs use a bootstrap over rescuers (`RescuerID`, B = 2,000).
 
 | Variant | CV AUC (80%) | Test AUC (20%, new rescuer groups) | Decision |
 | --- | --- | --- | --- |
@@ -156,7 +157,11 @@ Model 2.2.0 is frozen. Before the last round of tests we fixed a rule: a variant
 | Text only | 0.6335 | 0.6074 | Text style does not carry over to new shelters. |
 | v2.5e, mixed-breed dog and domestic cat split, plus monotone limits on shelter volume and photo count | 0.7654 ± 0.0211 (+0.0048, CI [+0.0009, +0.0098]) | Not opened | Rejected by the rule: ECE 0.0271 against 0.0264 (+0.0007). Brier 0.1664 (better), 193 KB, 6 of 7 subgroups better. Next step after the contest. |
 
-The 20% test set was also reported for v2.1 to v2.4, but no variant was chosen from it, and from v2.5 on it stays closed. The CI of a difference (paired, same folds and rescuers) is much narrower than the spread between folds, because it compares the two models on the same pets.
+The 20% test set was also reported for v2.1 to v2.4, but no variant was chosen from it. It stayed closed for v2.5 and was opened once more on 21 December 2026, in round 1 of the tests below, again with no variant chosen from it. The CI of a difference (paired, same folds and rescuers) is much narrower than the spread between folds, because it compares the two models on the same pets.
+
+### 1,033 more tests, none passed
+
+On 21 December 2026 we ran 1,033 more tests in four rounds (15, 100, 900 and 18). The bar was a grouped CV AUC above 0.7776: the 0.7646 of 2.2.0, run again in the same environment, plus the spread between folds (0.0130). The best run reached 0.7740, so none passed and the app stays on 2.2.0. The settings and results of every run are in [docs/model-tests](docs/model-tests/README.md).
 
 ### Shelter listing volume
 
