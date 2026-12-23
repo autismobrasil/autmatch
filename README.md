@@ -270,6 +270,8 @@ The text size can be set to 90%, 100%, 110% or 120% (A- and A+ in Settings › A
 
 ## How this was made
 
+Created and maintained by Fernando ([@autismobrasil](https://github.com/autismobrasil)).
+
 The code, the texts and this README were written with help from AI (Claude), under the direction of the author. The Portuguese and Malay texts were translated with AI help. The pet photos were made with Google's Nano Banana and the shelter logos with Muse; the list and the prompts are in [`docs/IMAGES.md`](docs/IMAGES.md). Functional in this prototype: the model, its explanations, Match, Adopt, the shelter tools and the CSV scoring. Demo only: sign-in, plans, payments, chat calls, social features and the server-side parts. Roadmap: the items below. `package-lock.json` pins the test tools, and the libraries the app uses are fixed copies in `vendor/`. The model was trained in the Kaggle notebook linked above.
 
 ## Roadmap (not in this version)
