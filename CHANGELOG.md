@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.2 (2026-12-23)
+
+One change. The AI model, the money rules, the plan prices and what people saved on their device stay the same. Version 2.8.1 (commit e9fe953) is the safe version to go back to.
+
+- **Every gift asks "Are you a human?":** in 2.8 and 2.8.1 it appeared only on the third gift in 10 minutes or above RM 420. Now it comes before every gift, small or big, in every place where a gift starts. Closing it gives nothing. The email and the code are asked once; after that, only the simple sum. The review, the check, "For judges", the limits page, the account settings and the README say so, in the three languages.
+
 ## 2.8.1 (2026-12-23)
 
 Four small adjustments, each one first seen in 2.8. The AI model, the plan prices and what people saved on their device stay the same. Version 2.8 (commit 1c719ba) is the safe version to go back to.

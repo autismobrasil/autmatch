@@ -260,7 +260,7 @@ Feed, videos, stories, lives, messages, courses and communities are always on. T
 
 ## Abuse protection
 
-A first, ordinary gift needs no check. "Are you a human?" appears on the third gift in 10 minutes, or for a gift above RM 420 (US$ 100). Coupons, points and buying a course always ask for it (a course that is free in the plan opens without it), and judges can open it from "For judges". The email is optional and only for the receipt.
+Every gift asks "Are you a human?" before anything is given, whatever its value. So do coupons, points and buying a course (a course that is free in the plan opens without it), and judges can open it from "For judges". The first time it takes an email, a code (simulated, shown on the screen) and a simple sum; after that, only the sum. Sending the receipt by email is optional, and in the demo no email is sent.
 
 Abuse protection (timing checks, a simple quiz and limits on points and donations) runs in the browser only. It is a demonstration of the idea, not real protection: a production app would need server-side checks.
 

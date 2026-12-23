@@ -27,6 +27,16 @@ const THANKS = { en: 'Thank you!', pt: 'Obrigado!', ms: 'Terima kasih!' };
 /* the answer to the simple sum of the check, read from the words a screen reader gets */
 const sumOf = async p => (await p.locator('#hqQ').textContent()).match(/\d+/g).reduce((a, b) => a + +b, 0);
 
+/* goes through "Are you a human?" as a person does: email, code and sum the first time, only the sum after that */
+const passHuman = async p => {
+  await p.locator('#hc').waitFor({ timeout: 8000 });
+  if (await p.locator('#em').count()) {
+    await p.waitForTimeout(1600); await p.fill('#em', 'guest@example.test'); await p.locator('#emF button').click();
+    await p.fill('#cd', await p.locator('.inbox b').nth(1).textContent()); await p.locator('#cdF button').click(); await p.locator('#hq').waitFor({ timeout: 8000 });
+  } else await p.waitForTimeout(800);
+  await p.locator(`#hc [data-pick="${await sumOf(p)}"]`).click(); await p.waitForTimeout(400);
+};
+
 async function run(browser, base, lang, dark, big) {
   const tag = `${lang} ${dark ? 'dark' : 'light'} ${big ? '120%' : '100%'}`;
   const errors = [], outside = [];
@@ -56,9 +66,9 @@ async function run(browser, base, lang, dark, big) {
   }
   check(!wide.length, `${tag}: ${SCREENS.length} screens open and fit 360 px` + (wide.length ? ': ' + wide.join('; ') : ''));
 
-  // One simulated donation: review and receipt. A first, ordinary gift asks for no check.
+  // One simulated donation: review, human check, receipt.
   await ev("donateSheet('hp'),0"); await p.waitForTimeout(250);
-  await tap('#sheetIn [data-amt="5"]'); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(400);
+  await tap('#sheetIn [data-amt="5"]'); await tap('#sheetIn [data-donok]'); await passHuman(p);
   const receipt = await p.locator('#sheetIn').innerText();
   check(receipt.includes(THANKS[lang]) && /^RM\s21$/m.test(receipt) && (receipt.match(/US\$/g) || []).length === 1, `${tag}: a simulated donation of US$ 5 ends in a receipt for RM 21`);
   const parts = [...receipt.matchAll(/^RM\s(\d+(?:[.,]\d\d)?)$/gm)].map(m => +m[1].replace(',', '.'));
@@ -195,9 +205,9 @@ async function third(browser, base, lang) {
   check((await ev('[...S.liked].length')) === 1, `${tag}: first visit: Pass and Like work by touch in Match`);
   await tap('#t-home'); await tap('#v-feed [data-sponsor]'); await tap('#sheetIn [data-amt="5"]');
   const rows = () => p.evaluate(() => [...document.querySelectorAll('#sheetIn .spl li')].map(l => (l.querySelector('span:not(.dot)') || l).textContent.trim().replace(/~?\d+%|RM.*$/g, '').trim()));
-  const rv = await rows(); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(400);
+  const rv = await rows(); await tap('#sheetIn [data-donok]'); await passHuman(p);
   const rc = await rows(), txt = await p.locator('#sheetIn').innerText();
-  check(txt.includes(THANKS[lang]) && rv.length === 2 && rv.join() === rc.join(), `${tag}: first visit: a gift from the home screen ends, with no check, in a receipt with the same two names as the review (${rc})`);
+  check(txt.includes(THANKS[lang]) && rv.length === 2 && rv.join() === rc.join(), `${tag}: first visit: a gift from the home screen ends, after the check, in a receipt with the same two names as the review (${rc})`);
   await tap('#sheetIn [data-close], #sheetIn .x'); await p.getByText({ en: 'For judges', pt: 'Para jurados', ms: 'Untuk juri' }[lang]).first().tap(); await p.waitForTimeout(300);
   check(await p.locator('#sheetIn').isVisible() && (await p.locator('#sheetIn').innerText()).length > 200, `${tag}: first visit: "For judges" opens`);
   check(await p.evaluate(() => /interactive-widget=resizes-content/.test(document.querySelector('meta[name=viewport]').content)), `${tag}: the phone keyboard shrinks the page, so a field is not covered`);
@@ -1127,7 +1137,7 @@ async function eleventh(browser, base, lang, w, h, dark, big) {
   await c.close();
 }
 
-/* 2.8: the gift goes to the pet, the tip is apart, the check comes only when needed */
+/* 2.8: the gift goes to the pet, the tip is apart */
 async function seventeenth(browser, base, lang, w, h, dark) {
   const phone = w < 1024, tag = `${lang} ${w} x ${h}${dark ? ' dark' : ''}, 2.8`, errors = [];
   const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone });
@@ -1162,19 +1172,10 @@ async function seventeenth(browser, base, lang, w, h, dark) {
   check(t0.on.join() === 'true,false,false,false' && t0.pay === '21' && new Set(t0.box).size === 1 && t0.box.every(b => +b.split('x')[1] >= 44) && t1.pay === '23' && p1 === '1937,163' && t2.pay === '21', `${tag}: no tip is chosen, refusing is one equal button, and a tip never changes what the pet gets (${JSON.stringify([t0, t1.pay, p1, t2.pay])})`);
   check((await text()).includes(await T('Simulation. No real money moves.')) && !await wide(), `${tag}: the review still says it is a simulation`);
 
-  /* first gift: straight to the receipt. Third in 10 minutes: the check */
-  await tap('#sheetIn [data-tip="2"]'); await tap('#sheetIn [data-donok]');
-  const r1 = await text(), d1 = await ev('JSON.stringify([S.donations.length,S.donations[0].g,S.verified,S.email||""])');
-  check(!await human() && r1.includes(await T('Simulated receipt. No real money moved.')) && /DEMO-0001/.test(r1) && await parts() === '1937,163' && r1.includes(await T('Want the receipt by email?')) && d1.startsWith('[1,3,'), `${tag}: a first gift reaches the receipt with no check, and email is optional (${d1})`);
-  const gate = async (amt, n) => { await ev(`close(),S.verified=0,hits.donate.length=0,reviewDon(${amt},'st','bramble'),0`); await p.waitForTimeout(200); const said = !!await ev(`checkWhy(${amt})`); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(700); const h = await human(), l = await ev('S.donations.length'); return [said, h > 0, l === n]; };
-  check((await gate(5, 2)).join() === 'false,false,true', `${tag}: the second gift passes too`);
-  const g3 = await gate(5, 2);
-  check(g3.join() === 'true,true,true' && (await text()).includes(await T('This is at least your 3rd gift in 10 minutes.')), `${tag}: the third gift in 10 minutes asks "Are you human?" before anything is given (${g3})`);
-  await ev("close(),S.donations.forEach(d=>{d.at=Date.now()-11*6e4}),0");
-  const g4 = [!!await ev('checkWhy(5)'), !!await ev('checkWhy(100)'), !!await ev('checkWhy(101)')];
-  check(g4.join() === 'false,false,true', `${tag}: after 10 minutes it passes again, RM 420 passes, and more than RM 420 asks for the check (${g4})`);
-  const g5 = await gate(150, 2);
-  check(g5.join() === 'true,true,true', `${tag}: a gift of RM 630 stops at the check (${g5})`);
+  /* the check, then the receipt */
+  await tap('#sheetIn [data-tip="2"]'); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(300); const asked = await human(); await passHuman(p);
+  const r1 = await text(), d1 = await ev('JSON.stringify([S.donations.length,S.donations[0].g])');
+  check(asked > 0 && r1.includes(await T('Simulated receipt. No real money moved.')) && /DEMO-0001/.test(r1) && await parts() === '1937,163' && r1.includes(await T('Want the receipt by email?')) && d1 === '[1,3]', `${tag}: a first gift reaches the receipt after the check (${d1})`);
   /* the judge can see it, and a coupon or course still needs it */
   await ev("close(),judgeSheet(),0"); await p.waitForTimeout(250); await tap('#sheetIn [data-tryhuman]'); await p.waitForTimeout(700);
   const jt = await text(); check(await human() > 0 && jt.includes(await T('In a real app, this check would run on the server.')), `${tag}: "For judges" opens the check and says a real app does it on the server`);
@@ -1232,7 +1233,7 @@ async function eighteenth(browser, base, lang, w, h, dark, ts) {
   for (const i of [3, 1, 0, 2]) { await p.locator(`#sheetIn [data-tip="${i}"]`).click(); await p.waitForTimeout(80); rows.push(await row()); }
   const er = [[0, 21], [5, 26], [1, 22], [0, 21], [2, 23]].map(([t, y]) => `${lt} RM ${t} | ${ly} RM ${y}`);
   check(rows.join() === er.join() && await p.evaluate(() => document.querySelector('#sheetIn .tipz').offsetHeight) === y0 && await parts() === `RM ${num('19.37')} + RM ${num('1.63')}`, `${tag}: the tip has its own row above "You pay", and nothing jumps when it changes` + (rows.join() === er.join() ? '' : ': ' + rows.join(' / ')));
-  await p.locator('#sheetIn [data-donok]').click(); await p.waitForTimeout(500); const tr = (await text()).replace(/\s+/g, ' ');
+  await p.locator('#sheetIn [data-donok]').click(); await passHuman(p); const tr = (await text()).replace(/\s+/g, ' ');
   check(tr.includes(`${lt} RM 2`) && tr.includes(`${await T('Total paid')} RM 23`), `${tag}: the receipt repeats the tip and the total`);
 
   /* saved gifts: the ones of 2.8 keep their whole split after a reload, and so do older ones */
@@ -1248,7 +1249,7 @@ async function eighteenth(browser, base, lang, w, h, dark, ts) {
   await ev("S.plan=3,renderCourses(),show('v-courses'),0"); await p.waitForTimeout(250); await p.locator('#v-courses [data-course]').first().click(); await p.waitForTimeout(700);
   const human = () => p.locator('#em:visible, #cd:visible, #hq:visible').count(), free = await human() === 0 && (await text()).length > 40;
   await ev("close(),S.plan=2,S.verified=0,buyCourse(courses[0].id),0").catch(() => 0); await p.waitForTimeout(700); const buy = await human() > 0;
-  check(/buying a course always ask/.test(src) && (lang === 'en' || rule !== src) && free && buy, `${tag}: a course that is free in the plan opens without the check and buying one asks for it, as the judges' page says (${free}, ${buy}, ${rule.slice(-60)})`);
+  check(/coupons, points and buying a course\./.test(src) && (lang === 'en' || rule !== src) && free && buy, `${tag}: a course that is free in the plan opens without the check and buying one asks for it, as the judges' page says (${free}, ${buy}, ${rule.slice(-60)})`);
   await ev('close(),S.plan=0,show("v-feed"),0'); await p.waitForTimeout(300);
 
   /* every top button takes a touch of 44 px */
@@ -1260,6 +1261,58 @@ async function eighteenth(browser, base, lang, w, h, dark, ts) {
     const small = hit.filter(x => x[1] < 43 || x[2] < 43);
     check(hit.length >= 5 && !small.length && !await p.evaluate(() => document.documentElement.scrollWidth > innerWidth), `${tag}: the ${hit.length} top buttons take a touch of 44 px` + (small.length ? ': ' + JSON.stringify(small) : ''));
   }
+  check(!errors.length, `${tag}: no script errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
+
+/* 2.8.2: every gift asks "Are you a human?", whatever its value, and nothing is given before the right answer */
+async function nineteenth(browser, base, lang, w, h, dark, ts) {
+  const phone = w < 1024, tag = `${lang} ${w} x ${h}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.8.2`, errors = [];
+  const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone });
+  await c.addInitScript(l => { if (!sessionStorage.k) { sessionStorage.k = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', 'autmatch.a11y': JSON.stringify({ ts }) });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+  const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s), T = s => p.evaluate(s => window.__ev('I18N').tr(s), s);
+  const tap = async s => { await p.locator(s).first().click({ timeout: 8000 }); await p.waitForTimeout(300); }, text = async () => (await p.locator('#sheetIn').innerText()).replace(/\s+/g, ' ');
+  const at = () => p.evaluate(() => ['em', 'cd', 'hq'].filter(i => document.getElementById(i)).join()), wide = () => p.evaluate(() => { const s = document.querySelector('#sheetIn'); return document.documentElement.scrollWidth > innerWidth || s.scrollWidth > s.clientWidth + 1; });
+  const money = () => ev("JSON.stringify([S.donations.length,S.donated,S.petRaised,S.needGot,S.itemGift||{},shelters.map(s=>s.raised)])");
+  await p.goto(base + '/'); await p.waitForTimeout(500);
+
+  /* the very first gift, straight from the welcome screen: said before, asked, and nothing given if the person closes it */
+  await tap('[data-ob="donate"]'); await tap('#sheetIn [data-amt="5"]');
+  const said = (await text()).includes(await T('Next: a quick check that you are human, by email code.')), m0 = await money();
+  await tap('#sheetIn [data-donok]'); const t1 = await text(), a1 = await at(), m1 = await money(), w1 = await wide();
+  check(said && a1 === 'em' && m1 === m0, `${tag}: the review announces the check, and the first gift of RM 21 opens it with nothing given yet (${a1})`);
+  check(t1.includes(await T('Needed before a donation. This keeps bots from faking donations and coupons.')) && t1.includes(await T('Every gift asks for this quick check.')) && t1.includes(await T('In a real app, this check would run on the server.')) && !w1 && (lang === 'en' || !/Every gift|real app/.test(t1)), `${tag}: the check says why it is there, in the language of the app, and fits the screen`);
+  await tap('#sheetIn .sh .rb'); check(await money() === m0 && !/DEMO-/.test(await text().catch(() => '')), `${tag}: closing the check gives nothing`);
+
+  /* wrong answer, then the right one */
+  await ev("reviewDon(10,'sc','bramble',undefined,2),0"); await p.waitForTimeout(200); await tap('#sheetIn [data-donok]');
+  await p.waitForTimeout(1500); await p.fill('#em', 'guest@example.test'); await tap('#emF button'); await p.fill('#cd', await p.locator('.inbox b').nth(1).textContent()); await tap('#cdF button');
+  const ok = await sumOf(p), no = await p.evaluate(ok => [...document.querySelectorAll('#hc [data-pick]')].map(b => b.dataset.pick).find(x => +x !== ok), ok);
+  await tap(`#hc [data-pick="${no}"]`); const m2 = await money(), a2 = await at(); await tap(`#hc [data-pick="${ok}"]`); await p.waitForTimeout(200); const rc = await text();
+  check(m2 === m0 && a2 === 'hq' && /DEMO-0001/.test(rc) && await ev('S.donations.length===1&&Math.round(S.donations[0].tip*FX_RM)===2'), `${tag}: a wrong answer gives nothing, and the right one ends in the receipt, tip included`);
+
+  /* small, second, big, in both currencies, to a pet, a shelter, an item and a need: each one asks, now with the sum only */
+  const nd = 'nd-1797909424467', bad = [], G = [['RM 15', "15/FX_RM,'sc','bramble'"], ['RM 42', "10,'hp'"], ['RM 420', "100,'kc'"], ['RM 4,200', "1000,'sc','bramble'"], ['item', "5,pets[0].sh,pets[0].id,'vet'"], ['US$ 4', "4,'sc','bramble'"]];
+  await ev(`S.needs=[{id:'${nd}',sh:'sc',n:'Roof repair',goal:200,at:Date.now()}],0`); G.push(['need', `10,'sc','','${nd}'`]);
+  for (const [n, a] of G) {
+    await ev(`close(),hits.donate.length=0,setCur('${n.startsWith('US') ? 'US$' : 'RM'}'),reviewDon(${a}),0`); await p.waitForTimeout(150); const rt = await text(), x = await money(), k = await ev('S.donations.length');
+    if (!rt.includes(await T('Next: a quick check that you are human.')) || await wide()) bad.push(n + ': the review does not announce it');
+    await tap('#sheetIn [data-donok]'); if (await at() !== 'hq' || await money() !== x) bad.push(n + ': ' + await at());
+    await passHuman(p).catch(e => bad.push(n + ': ' + String(e.message).slice(0, 80))); if (await ev('S.donations.length') !== k + 1) bad.push(n + ': no receipt');
+  }
+  check(!bad.length, `${tag}: ${G.map(x => x[0]).join(', ')}: each gift asks first and then ends in its receipt` + (bad.length ? ': ' + bad.join(' | ') : ''));
+
+  /* after a reload too, even hours later */
+  await ev("close(),S.donations.forEach(d=>{d.at=Date.now()-5*36e5}),saveDemo(),0"); await p.reload(); await p.waitForTimeout(600); await ev("reviewDon(5,'sc','bramble'),0"); await p.waitForTimeout(200); const n0 = await ev('S.donations.length'); await tap('#sheetIn [data-donok]');
+  check(await at() === 'hq' && await ev('S.donations.length') === n0, `${tag}: hours later, after closing the app, the next gift asks again`); await ev('close(),0');
+
+  /* the pages that explain it */
+  const rule = await T(await ev('chkRule()')); await ev('judgeSheet(),0'); await p.waitForTimeout(250); const jt = await text(); await ev('close(),0');
+  await ev('showShield(),0'); await p.waitForTimeout(250); await p.evaluate(() => document.querySelectorAll('#sheetIn details').forEach(d => { d.open = true; })); const lim = await text(), lw = await wide(); await ev('close(),0');
+  const src = (await (await p.request.get(base + '/index.html')).text());
+  check(jt.includes(rule) && lim.includes(rule) && lim.includes(await T('Human check before money or coupons')) && !lw && (lang === 'en' || rule !== await ev('chkRule()')) && !/3rd gift|looks unusual|when it matters|foge do comum|luar biasa|checkWhy/.test(src), `${tag}: the judges' page and the limits page say that every gift asks, and no text speaks of the old limits (${rule.slice(0, 60)})`);
   check(!errors.length, `${tag}: no script errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
   await c.close();
 }
@@ -1292,6 +1345,7 @@ async function eighteenth(browser, base, lang, w, h, dark, ts) {
     if (on(fifteenth)) await Promise.all([['en', 327, 610, false], ['pt', 360, 740, true], ['ms', 390, 844, false], ['pt', 1440, 900, false], ['ms', 1350, 600, true]].map(d => fifteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.8: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(seventeenth)) await Promise.all([['en', 327, 610, false], ['pt', 320, 568, true], ['ms', 327, 610, true], ['pt', 1350, 600, false], ['pt', 390, 844, false]].map(d => seventeenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.8: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(eighteenth)) await Promise.all([['pt', 327, 610, false, 3], ['en', 320, 568, true, 1], ['ms', 360, 740, false, 1], ['pt', 1366, 768, true, 1], ['ms', 1024, 768, false, 3]].map(d => eighteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.8.1: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(nineteenth)) await Promise.all([['pt', 327, 610, false, 1], ['en', 320, 568, true, 3], ['ms', 360, 740, false, 3], ['pt', 1350, 600, true, 1], ['ms', 1440, 900, false, 1]].map(d => nineteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.8.2: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(sixteenth)) await Promise.all([['en', 327, 610, false], ['pt', 360, 740, true], ['ms', 390, 844, false], ['pt', 1440, 900, false], ['ms', 1350, 600, true]].map(d => sixteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.9: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
