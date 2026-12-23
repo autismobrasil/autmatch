@@ -41,7 +41,7 @@ On a phone the bar has six items: **Home**, **Match**, **Donate**, **Adopt**, **
 index.html        the whole app: HTML, CSS and JavaScript in one file
 model/            the AI module and the model files
 data/             fictional demo pets and test cases, no real listings
-docs/             notebook reports, model tests and the origin of every image
+docs/             notebook reports, model tests, accessibility check and the origin of every image
 photos/           AI-generated pet photos and shelter logos
 brand/            AutMatch logo, icon and link preview image
 vendor/           the 3 open-source libraries, with their licences
@@ -60,6 +60,7 @@ tests/            automatic checks
 | `docs/autmatch_report_v2.2.json` | The notebook's report for 2.2.0: calibration choice, cross-validation per fold, risk levels, results by shelter size and by group, and the test cases. |
 | `docs/autmatch_report.json` | The notebook's report for 2.0.1, with both validation schemes. |
 | `docs/model-tests/` | The record of the 1,033 model tests we ran on 21 December 2026: settings and results of each one. None passed the bar. |
+| `docs/accessibility/` | The automatic accessibility check (axe) of the donation flow, done with the keyboard only: script, results and limits. |
 | `docs/IMAGES.md` | Origin of the 24 AI-generated images: 16 pets and 8 shelter logos. |
 | `vendor/` | jsPDF 2.5.1 (MIT), qrcode-generator 1.4.4 (MIT) and WebLLM 0.2.89 (Apache 2.0). They load only when needed. |
 | `CHANGELOG.md`, `SECURITY.md` | What changed in each version, and how to report a security problem. |
@@ -232,7 +233,7 @@ Settings and the judges panel open a model card. Every number on it is read from
 The judges panel shows an example for 1,000 users a month, with a real running cost instead of zero. About US$ 500 comes in (plans, one gift of US$ 5 from each of 20 people, and tips of 5%): about US$ 36 is fees, about US$ 352 goes to shelters and pets, and about US$ 112 pays for running the app.
 
 - **Running cost:** about US$ 72 a month with 3% of subscribers (US$ 70 with 1%, US$ 76 with 7%). These are list prices checked in December 2026 for a database and sign-in, email, hosting and a web address, plus the fixed fee of each plan payment. The AI costs nothing to run, because it runs on the phone. People's time, taxes and a second person to moderate are not included.
-- **When it does not close:** with 1% of subscribers the app is short by US$ 38 to 46 a month, whatever the tip. With 3% it is close to zero: 3 short with tips of 2%, 5 over with tips of 10%. With 7% about US$ 82 to 90 is left. It takes 32 subscribers with tips of 2%, 31 with 5% and 28 with 10%. Where it is short, the money would have to come from more plans or from sponsors, never from the gifts.
+- **When it does not close:** with 1% of subscribers the app is short by US$ 38 to 46 a month, depending on the tip, and by US$ 48 with no tips at all. With 3% it is close to zero: 3 short with tips of 2%, 5 over with tips of 10%. With 7% about US$ 82 to 90 is left. It takes 33 subscribers with no tips, 32 with tips of 2%, 31 with 5% and 28 with 10%. Where it is short, the money would have to come from more plans or from sponsors, never from the gifts.
 - **Assumptions:** the mix of plans, the 20 gifts a month and the tip of 10% are guesses, not measurements. These are illustrations, not forecasts. The notebook still uses the earlier plan prices and split.
 
 - The notebook sets hosting and AI cost to zero because the model runs in the browser. That is not a real cost estimate: a real app would pay for a server, storage, payments and moderation.
@@ -266,7 +267,9 @@ Abuse protection (timing checks, a simple quiz and limits on points and donation
 
 ## Accessibility
 
-The text size can be set to 90%, 100%, 110% or 120% (A- and A+ in Settings › Accessibility), and the phone's own zoom still works. High contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests, in jsdom and in real Chrome at 360 px with text at 100% and 120%, light and dark. The author also did one manual test of version 2.7.6 with TalkBack on their own Android phone, from the start of the app to the donation receipt: that flow worked, with no unnamed buttons and no silent screen changes. **Not yet tested:** the new sum in the human check (2.7.7), the button names changed in 2.7.8, the Log out warning (2.7.9), the new donation (2.8) and the changes of 2.8.3 with a screen reader, other screen readers, the rest of the app outside that flow with TalkBack, keyboard-only use from start to end, browser zoom at 200% and 400%, and real users with disabilities. We do not claim conformance with any accessibility standard.
+The text size can be set to 90%, 100%, 110% or 120% (A- and A+ in Settings › Accessibility), and the phone's own zoom still works. High contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests, in jsdom and in real Chrome at 360 px with text at 100% and 120%, light and dark. On 23 December 2026 the author, who is sighted, completed a full demo donation in version 2.8.3 with TalkBack on their own Android phone, in Portuguese, from the welcome screen to the receipt, including the sum in the human check. **Not yet tested:** the rest of the app with TalkBack, other screen readers, keyboard-only use outside the donation, browser zoom at 200% and 400%, and real users with disabilities. We do not claim conformance with any accessibility standard.
+
+The [axe and keyboard check of the donation flow](docs/accessibility/) has the result for each screen and size, and what we found by hand.
 
 ## How this was made
 
