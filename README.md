@@ -12,7 +12,7 @@ The name: "Aut" because AutMatch was made by an autistic creator, and "Match" fo
 2. **AI:** a small LightGBM model (16 inputs, AUC 0.768 on rescuer groups it never saw) runs inside the browser and estimates each pet's chance of a long wait, with the reasons in plain words.
 3. **Fundraising:** the higher the chance, the more visibility the pet gets and the larger its care fund. People give in Malaysian ringgit and see where every part goes.
 4. **Try it (2 minutes):** open the [live prototype](https://autismobrasil.github.io/autmatch/) and tap **Quick tour for judges**: see a pet, understand its risk, donate, then see the same app as the shelter. No account, no card, nothing to install.
-5. **Check it:** [demo video](https://youtu.be/KRrxsvqfUKc), [training notebook](https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22), and `npm test` in this repository.
+5. **Check it:** [demo video](https://youtu.be/r21xgbAqIZw), [training notebook](https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22), and `npm test` in this repository.
 
 AutMatch is a prototype app for the Kaggle **PetFinder.my "AI Fur Good"** contest. It helps animal shelters raise money and find homes for the pets most likely to wait a long time.
 
@@ -22,7 +22,7 @@ A small AI model runs inside the browser. It estimates each pet's chance of wait
 
 ## Links
 
-- Demo video: https://youtu.be/KRrxsvqfUKc
+- Demo video: https://youtu.be/r21xgbAqIZw
 - Live prototype: https://autismobrasil.github.io/autmatch/ (add `?w=360` to preview it at phone width on a computer)
 - Mirror of the same file: https://claude.ai/artifact/8iXnCeKiRQh5mkyCWvTT72
 - Kaggle notebook (model 2.2.0 training): https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22

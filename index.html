@@ -4686,7 +4686,7 @@ const tourEnd=msg=>{const back=S.acct!=='me'&&S.tour&&S.tour.i===4;S.tour=null;S
 const tourAct=a=>{if(a==='x')return tourEnd('');if(a==='end'&&JB)return judgeBack();if(a==='end')return tourEnd('Tour done. You are back in your profile.');if(a==='visit'){S.tour={k:'visit',i:0};return tourGo(1)}if(a==='next'){const i=S.tour?S.tour.i+1:0;if(!i)return;return i>tourN()?tourEnd('That is it. Pick any pet to help.'):tourGo(i)}if(/^[1-4]$/.test(a)){if(!S.tour)S.tour={k:'judge',i:0};return tourGo(+a)}};
 const fvStart=()=>{let seen=true;try{seen=!!localStorage.getItem(FV_KEY);localStorage.setItem(FV_KEY,'1')}catch(_){}S.fv=!seen};
 /* Links of the project, together on the judges' screen. An empty address stays hidden. */
-const JLINKS=[['Video','https://youtu.be/KRrxsvqfUKc'],['Notebook','https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22'],['Code','https://github.com/autismobrasil/autmatch'],['Writeup','']];
+const JLINKS=[['Video','https://youtu.be/r21xgbAqIZw'],['Notebook','https://www.kaggle.com/code/fernandogiovannelli/autmatch-lgbm-v22'],['Code','https://github.com/autismobrasil/autmatch'],['Writeup','']];
 const jLinks=()=>{const l=JLINKS.filter(x=>/^https:\/\//.test(x[1]));return `<h3 class="jh">Project links</h3><div class="jlk n${l.length}">${l.map(([t,u])=>`<a class="btn alt" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>`};
 /* ---------- Score many pets from a CSV ---------- */
 const CSV_COLS=['Name','Type','Age','Breed1','Gender','MaturitySize','FurLength','Vaccinated','Dewormed','Sterilized','Health','Quantity','Fee','VideoAmt','PhotoAmt','RescuerPetCount','Description'];
