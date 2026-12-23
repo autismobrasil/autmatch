@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.8.3 (2026-12-23)
+
+Corrections only, no new feature. Each one was first seen in 2.8.2, and round 20 of `tests/browser.js` checks it in the three languages, with the money ones in RM and in US$. The AI model, the money rules, the prices and what people saved on their device stay the same. Version 2.8.2 (commit 94ba2f7) is the safe version to go back to.
+
+- **A gift larger than what the goal still needs:** all of it went to one pet, above its goal. Now it completes that care fund and the rest goes to the next pet with the highest wait risk at the same shelter. RM 1,000 for Bramble is RM 941.00 for Bramble, RM 28.00 for Biscuit and RM 31.00 of fee. The review, the receipt, both funds and the list of donations show the same parts, and they add up.
+- **Limits count finished gifts only:** closing the check used one of the 3 gifts a minute and 20 a day. The same for coupons and for using points. Who reached the limit is still stopped.
+- **Quick gift in Videos:** it offered RM 8, below the minimum of RM 15. Now it offers RM 21 and RM 42 (US$ 5 and 10), and the review and the confirmation refuse a smaller amount.
+- **Language changed in the middle of a visit:** the sample posts, the videos and the sample profile text stayed in the old language. Now they change at once. What a person typed is never translated.
+- **Clearer messages:** a wrong sum is said inside the check, next to the answers, and stays there; a wrong email on the receipt shows one message instead of two; "Abuse protection" says that the email code comes only the first time; the check is for using points, not for earning them.
+- **Portuguese and Malay:** the course purchase, "+50 Passed a course quiz", the description of the certificate's QR code and the course discount are translated.
+- **Review and receipt** show the shelter's full name. Elsewhere it stays the first name and the badge.
+- **Focus:** after the receipt of a gift opened on the welcome screen, the focus goes to "I want to donate" on Home.
+- **Small phones:** "You pay" stays in sight in the review, and the top buttons are drawn larger (34 and 42 px) with the same 44 px of touch.
+
 ## 2.8.2 (2026-12-23)
 
 One change. The AI model, the money rules, the plan prices and what people saved on their device stay the same. Version 2.8.1 (commit e9fe953) is the safe version to go back to.

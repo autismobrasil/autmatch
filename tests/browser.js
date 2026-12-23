@@ -216,8 +216,10 @@ async function third(browser, base, lang) {
   // 2. Short names with the badge, and the shelters' own entry.
   const long = [];
   for (const v of ['v-feed', 'v-ai', 'reels', 'v-adopt', 'v-shelters', 'v-com', 'v-club', 'v-me']) { await ev(`show('${v}'),0`); await p.waitForTimeout(100); long.push(...(await names(p)).map(x => v + ': ' + x)); }
-  for (const s of ["donateSheet('hp')", "donateSheet('sc','bramble')", "meetPet('kopi')", "giveNow(10,'kc')", 'openSearch("")', "menuSheet('r:0')"]) { await ev(s + ',0'); await p.waitForTimeout(150); long.push(...(await names(p)).map(x => s + ': ' + x)); await ev('close(),0'); }
-  check(!long.length, `${tag}: shelters show their first name and the badge everywhere` + (long.length ? ': ' + long.slice(0, 5).join(' | ') : ''));
+  for (const s of ["donateSheet('hp')", "donateSheet('sc','bramble')", "meetPet('kopi')", 'openSearch("")', "menuSheet('r:0')"]) { await ev(s + ',0'); await p.waitForTimeout(150); long.push(...(await names(p)).map(x => s + ': ' + x)); await ev('close(),0'); }
+  /* the review and the receipt are the exception, since 2.8.3: there the full name says who gets the money */
+  for (const s of ["reviewDon(10,'kc')", "giveNow(10,'kc')"]) { await ev(s + ',0'); await p.waitForTimeout(150); if (!(await names(p)).includes('Kampung Cats')) long.push(s + ': not the full name'); await ev('close(),0'); }
+  check(!long.length, `${tag}: shelters show their first name and the badge everywhere, and the full name in the review and the receipt` + (long.length ? ': ' + long.slice(0, 5).join(' | ') : ''));
   await ev("show('v-shelters'),0");
   check(await p.evaluate(() => { const a = document.querySelector('#v-shelters [data-shreg]'), r = a.getBoundingClientRect(); return r.height >= 44 && r.bottom < document.querySelector('nav').getBoundingClientRect().top; }), `${tag}: "I'm a shelter" is seen at the top of Partner shelters without scrolling`);
 
@@ -828,7 +830,7 @@ async function fourteenth(browser, base, lang, w, h, dark, ts) {
       check(q.ok, `${tag}: step 3 is a sum with three numbers, read as one question, with nothing cut (${q.read} ${q.o})`);
       check(!/animal|haiwan|bird|dog|cat\b/i.test(q.all), `${tag}: the check no longer speaks of animals`);
       const no = q.o.find(x => x !== ans); await tap(`#hc [data-pick="${no}"]`); await p.waitForTimeout(200);
-      check(await said() === await T(`${no} is not the answer. Try again.`) && await p.locator('#hq').count() === 1 && await ev('window.__h') === null, `${tag}: a wrong answer is said and the question stays (${await said()})`);
+      const err = await p.locator('#hqE').textContent(); check(err === await T(`${no} is not the answer. Try again.`) && await p.locator('#hq').count() === 1 && await ev('window.__h') === null, `${tag}: a wrong answer is said and the question stays (${err})`);
     }
     got.push(q.ok); await p.waitForTimeout(i ? 700 : 0); await tap(`#hc [data-pick="${ans}"]`); await p.waitForTimeout(200);
     if (!i) check(await ev('window.__h') === true && await p.locator('#live2').textContent() === await T('Right answer.'), `${tag}: the right answer is said and the check ends`);
@@ -1228,7 +1230,7 @@ async function eighteenth(browser, base, lang, w, h, dark, ts) {
 
   /* the tip has its own row in the review, before and after a choice */
   await ev("reviewDon(5,'sc','bramble'),0"); await p.waitForTimeout(200);
-  const row = () => p.evaluate(() => [...document.querySelectorAll('#sheetIn .tipz .tipt')].map(x => x.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
+  const row = () => p.evaluate(() => [...document.querySelectorAll('#sheetIn .tipz .tipt, #sheetIn .stkp .tipt')].map(x => x.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
   const lt = await T('Tip for the app'), ly = await T('You pay'), rows = [await row()], y0 = await p.evaluate(() => document.querySelector('#sheetIn .tipz').offsetHeight);
   for (const i of [3, 1, 0, 2]) { await p.locator(`#sheetIn [data-tip="${i}"]`).click(); await p.waitForTimeout(80); rows.push(await row()); }
   const er = [[0, 21], [5, 26], [1, 22], [0, 21], [2, 23]].map(([t, y]) => `${lt} RM ${t} | ${ly} RM ${y}`);
@@ -1249,7 +1251,7 @@ async function eighteenth(browser, base, lang, w, h, dark, ts) {
   await ev("S.plan=3,renderCourses(),show('v-courses'),0"); await p.waitForTimeout(250); await p.locator('#v-courses [data-course]').first().click(); await p.waitForTimeout(700);
   const human = () => p.locator('#em:visible, #cd:visible, #hq:visible').count(), free = await human() === 0 && (await text()).length > 40;
   await ev("close(),S.plan=2,S.verified=0,buyCourse(courses[0].id),0").catch(() => 0); await p.waitForTimeout(700); const buy = await human() > 0;
-  check(/coupons, points and buying a course\./.test(src) && (lang === 'en' || rule !== src) && free && buy, `${tag}: a course that is free in the plan opens without the check and buying one asks for it, as the judges' page says (${free}, ${buy}, ${rule.slice(-60)})`);
+  check(/So do using points, unlocking a coupon and buying a course\./.test(src) && (lang === 'en' || rule !== src) && free && buy, `${tag}: a course that is free in the plan opens without the check and buying one asks for it, as the judges' page says (${free}, ${buy}, ${rule.slice(-60)})`);
   await ev('close(),S.plan=0,show("v-feed"),0'); await p.waitForTimeout(300);
 
   /* every top button takes a touch of 44 px */
@@ -1318,6 +1320,101 @@ async function nineteenth(browser, base, lang, w, h, dark, ts) {
 }
 
 
+/* Round 20, version 2.8.3: one check for each point of the audits of 2.8.2, in three languages; the money ones in RM and in US$. */
+async function twentieth(browser, base, lang, w, h, dark, ts) {
+  const phone = w < 1024, tag = `${lang} ${w} x ${h}${dark ? ' dark' : ''}${ts === 3 ? ' 120%' : ''}, 2.8.3`, errors = [];
+  const ctx = async () => { const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone });
+    await c.addInitScript(l => { if (!sessionStorage.k) { sessionStorage.k = 1; for (const k in l) localStorage.setItem(k, l[k]); } }, { 'autmatch.lang': lang, 'autmatch.theme': dark ? 'dark' : 'light', 'autmatch.a11y': JSON.stringify({ ts }) });
+    const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e).slice(0, 200))); await p.goto(base + '/'); await p.waitForTimeout(500);
+    const ev = s => p.evaluate(s => { const r = window.__ev(s); return r === undefined || r instanceof Element ? null : r; }, s), T = s => p.evaluate(s => window.__ev('I18N').tr(s), s);
+    return { c, p, ev, T, tap: async s => { await p.locator(s).first().click({ timeout: 8000 }); await p.waitForTimeout(300); }, text: async () => (await p.locator('#sheetIn').innerText()).replace(/\s+/g, ' '),
+      wide: () => p.evaluate(() => { const s = document.querySelector('#sheetIn'); return document.documentElement.scrollWidth > innerWidth || s.scrollWidth > s.clientWidth + 1; }) }; };
+  const flat = s => s.replace(/\s+/g, ' '), num = s => +(lang === 'pt' ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')).replace(/[^\d.]/g, '');
+  let { c, p, ev, T, tap, text, wide } = await ctx();
+
+  /* a gift opened from the welcome screen puts the focus back on the same button of Home */
+  await tap('[data-ob="donate"]'); await tap('#sheetIn .amb.c1'); await ev("(S.email='guest@example.test',0)"); await tap('#sheetIn [data-donok]'); await passHuman(p); await p.waitForTimeout(300);
+  const rc0 = await text(); await tap('.stkb [data-close]'); const foc = await p.evaluate(() => document.activeElement.id);
+  check(/DEMO-0001/.test(rc0) && foc === 'hdoB', `${tag}: after the receipt of a gift that began on the welcome screen, the focus is on "I want to donate" of Home (${foc || 'nowhere'})`);
+  await c.close(); ({ c, p, ev, T, tap, text, wide } = await ctx()); await ev('skipToApp(),0'); await ev("(S.email='guest@example.test',0)");
+
+  /* the limit counts finished gifts and coupons only */
+  await ev("(Object.keys(hits).forEach(k=>{hits[k].length=0}),0)"); let opened = 0;
+  for (let i = 0; i < 4; i++) { await ev("(reviewDon(10,'sc','bramble'),0)"); await tap('#sheetIn [data-donok]'); if (await p.locator('#hq').count()) opened++; await ev('close(),0'); await p.waitForTimeout(60); }
+  const u0 = await ev('JSON.stringify([used("donate"),S.donations.length])');
+  for (let i = 0; i < 3; i++) { await ev("(reviewDon(5,'hp'),0)"); await tap('#sheetIn [data-donok]'); await passHuman(p); }
+  await ev('showShield(),0'); await p.waitForTimeout(200); const sh = await p.evaluate(() => { document.querySelectorAll('#sheetIn details').forEach(d => { d.open = true; }); return document.querySelector('#sheetIn').innerText; }), u1 = await ev('used("donate").day');
+  await ev("(close(),reviewDon(5,'hp'),0)"); await tap('#sheetIn [data-donok]'); const shut = !await p.locator('#hq').count(), k3 = await ev('S.donations.length'); await ev('close(),0');
+  check(opened === 4 && u0 === '[{"min":0,"day":0},0]' && u1 === 3 && /\b3\s*\/\s*20\b/.test(sh) && shut && k3 === 3, `${tag}: 4 checks closed on the X count 0, 3 finished gifts count 3 of 20, and the 4th in the same minute is still stopped (${u0}, ${u1}, ${shut})`);
+  let cp = 0; await ev('S.plan=2,0'); for (let i = 0; i < 3; i++) { await ev('(redeemCoupon(0),0)'); await p.waitForTimeout(120); if (await p.locator('#hq').count()) cp++; await ev('close(),0'); await p.waitForTimeout(40); }
+  check(cp === 3 && await ev('used("redeem").day===0&&!S.redeemed.size'), `${tag}: a check closed on a coupon does not use its limit either`);
+
+  /* quick gift of Videos, and no gift under the minimum by any way */
+  const low = [];
+  for (const cur of ['RM', 'US$']) {
+    await ev(`(S.donations=[],(hits.donate||[]).length=0,setCur('${cur}'),show('reels'),0)`); await p.evaluate(() => document.querySelectorAll('.qpop').forEach(e => e.remove())); await ev('(S.qd=-1,renderReels(),0)'); await p.waitForTimeout(150); await ev("document.querySelector('#reels [data-qd]').click()"); await p.waitForTimeout(150);
+    const q = await p.evaluate(() => [...document.querySelectorAll('.qpop .amb')].map(b => [+b.dataset.amt, b.innerText.replace(/\s+/g, ' ')])); if (q.length !== 2 || q.some(x => cur === 'RM' ? num(x[1]) < 15 : num(x[1]) < 4)) low.push(cur + ' ' + JSON.stringify(q));
+    for (const f of ["reviewDon(2,'sc','bramble')", "donate(2,'sc','bramble')"]) { await ev(`(close(),${f},0)`); await p.waitForTimeout(150); if (await p.evaluate(() => !!document.querySelector('#sheetIn [data-donok],#hq')) || await ev('S.donations.length')) low.push(`${cur} ${f}`); }
+    const n = await p.evaluate(() => document.querySelector('#toast').textContent); if (!/15|4/.test(n) || (lang !== 'en' && /minimum is|at least/i.test(n))) low.push('notice: ' + n);
+  }
+  check(!low.length, `${tag}: the quick gift offers amounts over the minimum, and the review and the confirmation refuse less, in RM and US$` + (low.length ? ': ' + low.join(' | ') : ''));
+
+  /* a gift larger than what the goal still needs: parts that add up in the review, the receipt, both funds, the history and the donations list; then a full fund */
+  const bad = [];
+  for (const cur of ['RM', 'US$']) {
+    await ev(`(close(),show('v-feed'),S.donations=[],S.petRaised={},(hits.donate||[]).length=0,setCur('${cur}'),0)`);
+    const st = async () => JSON.parse(await ev("JSON.stringify(['bramble','biscuit'].map(i=>[Math.round(careGoal(petOf(i))*(inUS()?1:FX_RM)),petGot(petOf(i))*FX_RM]))")), dec = x => x.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, '\u0001').replace('.', lang === 'pt' ? ',' : '.').replace(/\u0001/g, lang === 'pt' ? '.' : ',');
+    const amt = cur === 'RM' ? 1000 : 250, parts = cur === 'RM' ? [941, 28, 31] : [224, 18.26, 7.74], a = await st();
+    const rows = () => p.evaluate(() => [...document.querySelectorAll('#sheetIn .leg li,#sheetIn .gleg li,#sheetIn .gbl li')].map(e => e.innerText.replace(/\s+/g, ' ')));
+    await ev(`(reviewDon(${cur === 'RM' ? '1000/FX_RM' : '250'},'sc','bramble'),0)`); await p.waitForTimeout(200); const rv = await text(), rw = await wide(); await tap('#sheetIn [data-donok]'); await passHuman(p); await p.waitForTimeout(200); const rc = await text(), cw = await wide(), b = await st();
+    for (const [n, t] of [['review', rv], ['receipt', rc]]) { if (!parts.every(x => t.includes(`${cur} ${dec(x)}`)) || !t.includes(await T('To Bramble')) || !t.includes(await T('To Biscuit')) || !t.includes(await T('This completes Bramble’s care fund.')) || !t.includes(await T('Next pet with the highest wait risk, at the same shelter.')) || !t.includes('Sunny Tails Rescue')) bad.push(`${cur} ${n}: ${t.slice(0, 260)}`); if (lang !== 'en' && /\b(goes|went|completes|Next pet)\b/.test(t)) bad.push(`${cur} ${n}: English`); }
+    if (parts.reduce((x, y) => x + Math.round(y * 100), 0) !== amt * 100 || rw || cw) bad.push(`${cur}: sum or width`);
+    const kx = cur === 'RM' ? 1 : 4.2, up = b.map((x, i) => (x[1] - a[i][1]) / kx); if (Math.abs(up[0] + up[1] - (amt - parts[2])) > .02 || Math.abs(up[1] - parts[1]) > .02 || Math.abs(b[0][1] / kx - b[0][0]) > 1) bad.push(`${cur} funds: ${up}`);
+    await ev("(close(),show('v-me'),S.meTab='don',renderMe(),0)"); await p.waitForTimeout(250); const hist = flat(await p.evaluate(() => [...document.querySelectorAll('.cdl li')].filter(e => e.querySelector('[data-rcpt="0"]')).map(e => e.textContent).join(' / ')));
+    if (!parts.slice(0, 2).every(x => hist.includes(`${cur} ${dec(x)}`)) || !hist.includes(await T('To Bramble')) || !hist.includes(await T('To Biscuit'))) bad.push(`${cur} history: ${hist.slice(0, 400)}`);
+    await ev(`(reviewDon(10,'sc','bramble'),0)`); await p.waitForTimeout(200); const full = await text(); if (!full.includes(await T('Bramble’s care fund is already full.')) || full.includes(await T('To Bramble')) || !full.includes(await T('To Biscuit'))) bad.push(`${cur} full: ${full.slice(0, 200)}`); await ev('close(),0');
+  }
+  await ev('saveDemo(),0'); const keep = "JSON.stringify([S.petRaised,S.donations.map(d=>[d.no,d.amt,d.toSh,d.pet,d.x])])", s0 = await ev(keep); await p.reload(); await p.waitForTimeout(600); const s1 = await ev(keep); if (s0 !== s1) bad.push('the parts are lost when the app reopens');
+  check(!bad.length, `${tag}: RM 1,000 = 941.00 + 28.00 + 31.00 and US$ 250 = 224.00 + 18.26 + 7.74 in the review, the receipt, both funds and the history, and stay after a reload` + (bad.length ? ': ' + bad.join(' | ') : ''));
+
+  /* the goal is the same after switching the currency back and forth */
+  const g = []; await ev("(show('v-feed'),0)"); for (const cur of ['RM', 'US$', 'RM', 'US$', 'RM']) { await ev(`(setCur('${cur}'),0)`); g.push((flat(await p.evaluate(() => { const e = document.createElement('div'); e.innerHTML = window.__ev("fundHTML(petOf('bramble'),'bar')"); return e.textContent; })).match(cur === 'RM' ? /RM\s?1[.,]886/ : /US\$\s?449/) || ['none'])[0]); }
+  check(g[0] === g[2] && g[2] === g[4] && g[1] === g[3] && g[0].replace(/\D/g, '') === '1886' && g[1].replace(/\D/g, '') === '449', `${tag}: RM, US$, RM, US$, RM: the goal of Bramble stays ${g[0]} and ${g[1]}`);
+
+  /* a wrong sum is said inside the check, next to the answers */
+  await ev('close(),(hits.donate||[]).length=0,0'); await ev("(reviewDon(5,'sc','bramble'),0)"); await tap('#sheetIn [data-donok]'); await p.waitForTimeout(800); const good = await sumOf(p);
+  const wrong = await p.evaluate(ok => { const b = [...document.querySelectorAll('#hc [data-pick]')].find(x => +x.dataset.pick !== ok); b.click(); return b.dataset.pick; }, good); await p.waitForTimeout(3200);
+  const err = await p.evaluate(() => { const e = document.querySelector('#hqE'), r = e.getBoundingClientRect(), k = document.querySelector('.pick').getBoundingClientRect(); return { t: e.textContent, role: e.getAttribute('role'), gap: Math.round(r.top - k.bottom), seen: r.height > 0 && r.bottom <= innerHeight, toast: document.querySelector('#toast').classList.contains('on') }; });
+  check(err.t === await T(`${wrong} is not the answer. Try again.`) && err.role === 'alert' && err.seen && err.gap >= 0 && err.gap < 24, `${tag}: a wrong answer stays written under the options (${JSON.stringify(err)})`); await ev('close(),0');
+
+  /* one message for a wrong email, with the example in the language of the app */
+  const em = []; await ev("(giveNow(10,'sc','bramble'),0)"); await p.waitForTimeout(200); await p.evaluate(() => { document.querySelector('.rml').open = true; });
+  for (const v of ['', 'abc']) { await p.fill('#rmE', v); await tap('#rmF button'); em.push(await p.evaluate(() => { const f = document.querySelector('.rml'), l = [...f.querySelectorAll('.othe,.ferr,[role=alert]')].filter(e => e.offsetHeight && e.textContent.trim()); return { n: l.length, t: l[0] && l[0].textContent, by: (document.querySelector('#rmE').getAttribute('aria-describedby') || '').split(' ').filter(i => i && document.getElementById(i)?.textContent.trim()).length }; })); }
+  check(em.every(x => x.n === 1 && x.by === 1 && (lang === 'en' ? /name@example/ : lang === 'pt' ? /nome@/ : /nama@/).test(x.t)), `${tag}: an empty or wrong email shows one message (${JSON.stringify(em)})`); await ev('close(),0');
+
+  /* the bought course, the points and the certificate speak the language of the app; quiz points enter once */
+  await ev("(S.plan=2,S.email='guest@example.test',S.owned&&S.owned.clear&&S.owned.clear(),0)"); const words = await p.evaluate(() => ['+50 Passed a course quiz', 'QR code with the certificate details', '30% off each course', 'You bought this course:', 'Course unlocked'].map(x => window.__ev('I18N').tr(x)));
+  const src = await (await p.request.get(base + '/index.html')).text();
+  check((lang === 'en' || words.every(x => !/Passed|details|off each|You bought|unlocked/.test(x))) && !/lab\|\|'QR code|You bought \$\{/.test(src), `${tag}: course, points and certificate texts are translated (${words.join(' | ').slice(0, 160)})`);
+  const pts = []; await ev("(S.points=0,S.pointKeys.clear(),(hits.points||[]).length=0,0)"); for (let i = 0; i < 3; i++) { await ev("(addPoints(50,'Passed a course quiz','quiz:test'),0)"); pts.push(await ev('S.points')); }
+  check(pts.join() === '50,50,50' && /addPoints\(50,'Passed a course quiz','/.test(src), `${tag}: the 50 points of a course quiz enter once (${pts})`);
+  const rule = await T(await ev('chkRule()')); await ev('showShield(),0'); await p.waitForTimeout(200); check((await p.evaluate(() => document.querySelector('#sheetIn').textContent)).replace(/\s+/g, ' ').includes(rule) && /using points|[Uu]sar pontos|[Mm]enggunakan mata/.test(rule), `${tag}: the rule speaks of using points (${rule.slice(0, 80)})`); await ev('close(),0');
+
+  /* another language in the middle of the visit: sample posts, videos and bio follow, and what a person typed stays */
+  const to = lang === 'ms' ? 'en' : lang === 'pt' ? 'ms' : 'pt', own = 'Our own words stay as we typed them, #thanks';
+  await ev(`(feed.unshift({id:1790000000001,by:'me',mine:1,t:'${own}',time:'now',l:0,r:0,rt:0,v:1}),rerender(),show('v-feed'),0)`); await p.waitForTimeout(150); await tap('#accBtn'); await tap(`[data-qlg="${to}"]`); await p.waitForTimeout(300);
+  const lg = JSON.parse(await p.evaluate(() => { const E = window.__ev, tx = q => (document.querySelector(q) || {}).textContent.replace(/\s+/g, ' '), F = tx('#v-feed'), R = tx('#reels'), tr = E('I18N').tr, L = E('feed').filter(x => !x.mine && !x.gone), hd = t => tr(t).slice(0, 22); return JSON.stringify({ lang: E('I18N').lang, feed: E('(typeof seenPosts===\"undefined\",0)') || L.filter(x => F.includes(x.t.slice(0, 22)) !== (hd(x.t) === x.t.slice(0, 22))).length, some: L.filter(x => F.includes(hd(x.t))).length, reels: E('reels').filter(r => R.includes(tr(r.t).slice(0, 12))).length, n: E('reels').length, bio: tx('#v-me').includes(tr(E('BIO0'))), own: F.includes('Our own words stay as we typed them') }); }));
+  check(lg.lang === to && !lg.feed && lg.some >= 4 && lg.reels >= 4 && lg.bio && lg.own, `${tag}: from ${lang} to ${to}, posts, videos and bio change at once, and a typed post stays (${JSON.stringify(lg)})`); await ev('close(),0');
+
+  /* the amount to pay is in sight in the review, and the buttons of the top are larger, with 44 px of touch, on one line */
+  await ev("(reviewDon(10,'sc','bramble'),0)"); await p.waitForTimeout(200); const pay = await p.evaluate(() => { const e = document.querySelector('.stkb #tipT,.stkb .stkp,#tipT').getBoundingClientRect(), k = document.elementFromPoint(e.left + e.width / 2, e.top + e.height / 2); return e.top >= 0 && e.bottom <= innerHeight && !!k && !!k.closest('.stkb'); }); await ev('close(),0'); await p.waitForTimeout(100);
+  const top = await p.evaluate(() => { const o = [], B = [...document.querySelectorAll('.notice button,header button')].filter(e => e.offsetParent && e.getClientRects().length); for (const e of B) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, hit = (a, b) => { const q = document.elementFromPoint(a, b); return !!q && (q === e || e.contains(q)); }; let u = 0, d = 0, l = 0, z = 0; while (u < 60 && hit(x, y - u - .5)) u += .5; while (d < 60 && hit(x, y + d + .5)) d += .5; while (l < 90 && hit(x - l - .5, y)) l += .5; while (z < 90 && hit(x + z + .5, y)) z += .5; const n = e.id || e.className; if (u + d < 43.5 || (l + z < 43.5 && !e.classList.contains('brand')) || l + z < 40) o.push(`${n} touch ${l + z} x ${u + d}`); if (r.height < 34 || r.left < 0 || r.right > innerWidth) o.push(`${n} drawn ${r.width} x ${r.height}`); } return o; });
+  check(pay && !top.length, `${tag}: "You pay" is in sight and the top buttons are at least 34 px drawn and 44 px to touch` + (top.length ? ': ' + top.join(', ') : ` (${pay})`));
+  check(!errors.length, `${tag}: no script errors` + (errors.length ? ': ' + errors.join(' | ') : ''));
+  await c.close();
+}
+
+
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port;
@@ -1346,6 +1443,7 @@ async function nineteenth(browser, base, lang, w, h, dark, ts) {
     if (on(seventeenth)) await Promise.all([['en', 327, 610, false], ['pt', 320, 568, true], ['ms', 327, 610, true], ['pt', 1350, 600, false], ['pt', 390, 844, false]].map(d => seventeenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.8: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(eighteenth)) await Promise.all([['pt', 327, 610, false, 3], ['en', 320, 568, true, 1], ['ms', 360, 740, false, 1], ['pt', 1366, 768, true, 1], ['ms', 1024, 768, false, 3]].map(d => eighteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.8.1: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(nineteenth)) await Promise.all([['pt', 327, 610, false, 1], ['en', 320, 568, true, 3], ['ms', 360, 740, false, 3], ['pt', 1350, 600, true, 1], ['ms', 1440, 900, false, 1]].map(d => nineteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.8.2: stopped: ${String(e.message).slice(0, 300)}`))));
+    if (on(twentieth)) await Promise.all([['pt', 327, 610, false, 1], ['en', 320, 568, true, 3], ['ms', 320, 640, false, 1], ['ms', 360, 740, true, 3], ['pt', 1350, 600, true, 1], ['en', 1440, 900, false, 1]].map(d => twentieth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.8.3: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(sixteenth)) await Promise.all([['en', 327, 610, false], ['pt', 360, 740, true], ['ms', 390, 844, false], ['pt', 1440, 900, false], ['ms', 1350, 600, true]].map(d => sixteenth(browser, base, ...d).catch(e => check(false, `${d[0]} ${d[1]}, 2.7.9: stopped: ${String(e.message).slice(0, 300)}`))));
     if (on(desktop)) await Promise.all([['en', 1024, 768, false], ['pt', 1366, 768, true], ['ms', 1440, 900, false]].map(d => desktop(browser, base, ...d).catch(e => check(false, `${d[0]}, computer: stopped: ${String(e.message).slice(0, 300)}`))));
   } finally { await browser.close(); server.close(); }
