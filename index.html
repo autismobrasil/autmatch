@@ -2281,7 +2281,7 @@ ul.abr li{display:grid;grid-template-columns:1.1em minmax(0,1fr);gap:4px;padding
 svg.ph.let{background:none}
 @media(max-width:400px){.splash .jtour{font-size:.9rem;padding-inline:12px}.splash .jnote{font-size:.7rem}}
 @media(max-width:400px) and (max-height:600px){.splash[data-step="0"]{padding-top:8px}.splash .pets>svg.amlogo.slide{width:56px!important}.splash .pets>.wm.big1{font-size:1.15rem!important}.splash[data-step="0"] h1{font-size:1.36rem!important}.splash[data-step="0"] .obslide .mut{font-size:.85rem!important}}
-@media(max-width:400px) and (max-height:645px){.splash .pets>svg.amlogo.slide{width:78px}.splash[data-step="0"] .obslide .pets>svg:not(.amlogo){max-height:46px}.splash[data-step="0"] h1{font-size:1.5rem}.splash[data-step="0"] .obslide .mut{font-size:.9rem!important;line-height:1.35}}
+@media(max-width:400px) and (max-height:645px){.splash .pets>svg.amlogo.slide{width:78px}.splash[data-step="0"] .obslide .pets>svg:not(.amlogo){max-height:46px}.splash[data-step="0"] h1{font-size:1.4rem}.splash[data-step="0"] .obslide .mut{font-size:.9rem!important;line-height:1.35}}
 /* Bottom bar on a phone: six equal columns, so its exact middle is between Donate and Adopt. */
 @media(max-width:1023px){nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}nav button{height:60px;min-width:0}nav button svg{width:26px;height:26px}nav button>b{overflow:visible;text-overflow:clip;max-width:none}}
 html.asphone nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px 8px}html.asphone nav button{height:60px;min-width:0}html.asphone nav button>b{overflow:visible;text-overflow:clip;max-width:none}
@@ -2296,7 +2296,10 @@ html.asphone nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:
 .hdh h2{margin:0;font-size:1.1rem;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip}
 .hdt>.btn{grid-area:b;align-self:start;width:100%;min-height:46px;padding:4px 10px;font-size:1.02rem}
 .hdh .rpl{white-space:nowrap;max-width:100%}
-@media(max-width:380px){.hdh h2{font-size:1rem;line-height:1.18}.hdt{column-gap:10px}.hdh .rpl{padding-inline:7px;letter-spacing:-.02em}}
+@media(max-width:380px){.hdh h2{font-size:.96rem;line-height:1.15;letter-spacing:-.01em}.hdh{row-gap:4px}.hdt{column-gap:10px}.hdh .rpl{padding-inline:7px;letter-spacing:-.02em}}
+/* Room to spare on small phones, also where the letters of the system are wider. */
+@media(max-width:350px){.amts.am4 .amb{padding-inline:0!important}.amts.am4 .amb .mny b{letter-spacing:-.03em}}
+@media(max-width:400px) and (max-height:645px){.rcp{padding-block:8px}.rcp .rcpi{width:56px}.sheet.fit .rml{margin-block:1px}.sheet.fit .rml~.stkb{margin-top:2px;padding-top:8px}.splash[data-step="0"] h1{line-height:1.1}.splash[data-step="0"]{padding-bottom:4px}}
 /* Same width, one line each; with larger text they go one under the other. The touch area stays at 44 px. */
 .hdl{grid-area:l;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.9rem),1fr));gap:8px;margin-top:4px}
 .hdl .btn{position:relative;min-height:38px;padding:2px 4px;font-size:.8rem;line-height:1.2;white-space:normal;letter-spacing:-.01em}
