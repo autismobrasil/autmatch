@@ -51,9 +51,9 @@ async function run(lang) {
   check(ev("I18N.tr('Watched: +2 points earned')", 'tr') === W.watched, `${lang}: "Watched: +2 points earned" shows as "${W.watched}"`);
 
   // 2. The donation split bar has no text inside; the labels sit in a legend under it.
-  ev("donateSheet('hp')", 'donation sheet'); await wait(60);
+  ev("reviewDon(5,'hp')", 'donation review'); await wait(60);
   const bars = [...d.querySelectorAll('.split')];
-  check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.matches('ul.spl') && b.nextElementSibling.children.length === 3),
+  check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.matches('ul.spl') && b.nextElementSibling.children.length === 2),
     `${lang}: the split bar holds no text and has a legend under it (${bars.length})`);
   ev('close()', 'close');
 
@@ -254,10 +254,10 @@ async function run(lang) {
   const dhtml = ev('donHTML(false)', 'donHTML');
   const box = d.createElement('div'); box.innerHTML = dhtml;
   const hole = box.querySelector('.donut span'), cap = box.querySelector('.donut + .donutcap');
-  check(!!hole && hole.textContent.trim() === '~65%' && !hole.querySelector('small'), `${lang}: the donut hole holds only "~65%"`);
-  check(!cap && /\.trw \.donut\{width:92px;height:92px;/.test(css) && /\.donut\{width:116px;height:116px;[^}]*conic-gradient\(var\(--green\) 0 var\(--d1/.test(css) && /--d1:65%;--d2:93%;--d3:93%/.test(dhtml), `${lang}: the smaller donut has no extra caption, and its slices match 65 / 28 / 7, the split on the receipt`);
+  check(!!hole && hole.textContent.trim() === '~92%' && !hole.querySelector('small'), `${lang}: the donut hole holds only "~92%"`);
+  check(!cap && /\.trw \.donut\{width:92px;height:92px;/.test(css) && /\.donut\{width:116px;height:116px;[^}]*conic-gradient\(var\(--green\) 0 var\(--d1/.test(css) && /--d1:92%;--d2:92%;--d3:92%/.test(dhtml), `${lang}: the smaller donut has no extra caption, and its slices match 92 / 8, the gift of RM 21 on the receipt`);
   const lg = [...box.querySelectorAll('.spl.legend > li')].map(x => x.querySelector('b').textContent.trim());
-  check(lg.join() === '~65%,~28%,~7%' && !!box.querySelector('.trc .trt .smp') && !!box.querySelector('.trc .trw .donut + .legend'), `${lang}: the donut sits beside the same three names and shares as the receipt (${lg}), and the title says "example" once`);
+  check(lg.join() === '~92%,~8%' && !!box.querySelector('.trc .trt .smp') && !!box.querySelector('.trc .trw .donut + .legend'), `${lang}: the donut sits beside the same two names and shares as the receipt (${lg}), and the title says "example" once`);
   const trc = box.querySelector('.trc');
   check(!!trc && !trc.querySelector('.fxn') && !!trc.querySelector('details.howc') && !/notebook/.test(trc.textContent) && !box.querySelector('.fxn'), `${lang}: the transparency card is short, with no exchange-rate note, because one currency shows at a time`);
   const hero = box.querySelector('.hero');
