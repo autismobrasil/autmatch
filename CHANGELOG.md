@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.8 (2026-12-23)
+
+A clearer donation. The AI model, the plan prices and what people saved on their device stay the same. Version 2.7.9 (commit 7c34194) is the safe version to go back to.
+
+- **The gift goes to the pet:** it goes whole to the care fund, minus the card fee (example: 3% + RM 1). Before, about 65% went to the shelter. A tip for the app is optional, apart and never chosen beforehand. Gifts saved by an older version keep the split they had. Monthly plans do not change.
+- **A check only when needed:** a first, ordinary gift goes straight to the receipt. "Are you a human?" appears on the third gift in 10 minutes or above RM 420. Coupons, courses and points always ask for it. Judges can open it from their page, which says that a real app does this on the server. The email is optional, at the end, for the receipt.
+- **What each value buys:** RM 21, 42 and 84 pay for almost 1, 2 and 4 days of care, at the sample cost and after the fee. The RM 8 button is gone, because it lost too much to the fee. "Other amount" takes RM 15 to RM 4,200 and says clearly what is wrong with an invalid value.
+- **A sentence instead of a number:** Home says "Bramble may wait more than 100 days for a family", only for pets with a high risk. The 68% stays below it, smaller, with a link to the explanation.
+- **One name:** "Donate" from the first button to the receipt. "Sponsor" is gone.
+- **Welcome screen:** "I want to donate" comes first and opens the gift of the pet with the highest risk. "Continue as guest" and the judges' tour stay below it.
+- **Sums for 1,000 users:** a real running cost (about US$ 72 a month) instead of zero, three levels of tips, and the cases where the money does not cover the costs.
+
 ## 2.7.9 (2026-12-22)
 
 Two fixes, each one first seen in 2.7.8. The model, the prices and the numbers stay the same. The code is frozen again after it.

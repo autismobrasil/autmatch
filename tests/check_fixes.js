@@ -53,7 +53,7 @@ async function run(lang) {
   // 2. The donation split bar has no text inside; the labels sit in a legend under it.
   ev("reviewDon(5,'hp')", 'donation review'); await wait(60);
   const bars = [...d.querySelectorAll('.split')];
-  check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.matches('ul.spl') && b.nextElementSibling.children.length === 2),
+  check(bars.length > 0 && bars.every(b => b.textContent.trim() === '' && b.nextElementSibling && b.nextElementSibling.matches('ul.spl') && b.nextElementSibling.children.length >= 2) && d.querySelectorAll('#sheetIn .spl > li').length === 2,
     `${lang}: the split bar holds no text and has a legend under it (${bars.length})`);
   ev('close()', 'close');
 

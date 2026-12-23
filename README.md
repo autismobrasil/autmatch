@@ -33,7 +33,7 @@ AutMatch is an independent entry. It is not made by, endorsed by or affiliated w
 
 ## Layout
 
-On a phone the bar has six items: **Home**, **Match**, **Donate**, **Adopt**, **More** and **Profile**. Home opens first, with one tap to donate and to see the shelters, then long-stay pets to sponsor and the demo feed. More holds Shelters, Videos, For shelters, Learn, Communities, Club and Settings; on a computer they are in the side bar. Settings › Display › Theme switches between Light, Dark and Automatic.
+On a phone the bar has six items: **Home**, **Match**, **Donate**, **Adopt**, **More** and **Profile**. Home opens first, with one tap to donate and to see the shelters, then long-stay pets to donate to and the demo feed. More holds Shelters, Videos, For shelters, Learn, Communities, Club and Settings; on a computer they are in the side bar. Settings › Display › Theme switches between Light, Dark and Automatic.
 
 ## What is in this repository
 
@@ -129,7 +129,7 @@ Model version 2.2.0. Every number below comes from `model/model-lgbm.json` and `
 - **Data:** `petfinder-adoption-prediction/train/train.csv`, 14,993 listings from 5,595 shelters, from the Kaggle competition `petfinder-ai-fur-good` (the notebook's only data source). No scraping. The training data is not in this repository. Data terms: [official competition rules](https://www.kaggle.com/competitions/petfinder-ai-fur-good/rules), Section 4 (4.a, 4.b): the competition data is used only for non-commercial purposes (this competition) and is not redistributed. Demo pets are fictional with AI-generated photos, and the public model file keeps only the tree parameters.
 - **Model:** LightGBM, 200 small decision trees (up to 15 leaves each), on 16 inputs: 15 from the listing (age capped at 48 months, photo and video counts, quantity, fee, description length, mixed or domestic breed, type, gender, size, fur length, vaccinated, dewormed, sterilized, health) and the shelter's listing volume (`RescuerPetCount`: how many pets the shelter has listed, counting this one, capped at 1 to 100). "Mixed or domestic breed" is 1 when `Breed1` is 307 (mixed-breed dog), 265 or 266 (domestic cats). `RescuerID` is used only to count each shelter's listings; names, description text, photos and sentiment files are not used. The trees run in the browser (`model/aiModel.js`).
 - **Two separate parts:** the match % on a pet (how well it fits your home) is a rule-based compatibility score in `model/aiModel.js` that also learns from your likes and passes; it is not trained on PetFinder data and is not the LightGBM model. LightGBM only estimates the chance of a 100+ day wait. The Match order combines both.
-- **Backup model:** if the LightGBM file cannot be read, the app switches to the logistic regression model and says so in a yellow "Backup model in use" bar on Home, Match and Sponsor and at the top of the model card. It never switches silently.
+- **Backup model:** if the LightGBM file cannot be read, the app switches to the logistic regression model and says so in a yellow "Backup model in use" bar on Home, Match and Donate and at the top of the model card. It never switches silently.
 - **Calibration:** none. The probability is the sigmoid of the trees' sum. In grouped cross-validation this had the lowest calibration error (0.026, against 0.031 with Platt scaling and 0.032 with isotonic regression).
 - **Split:** by rescuer group (`RescuerID`, the account that listed the pets; most are shelters or rescuers, but it is not a verified shelter ID). 80% for training with 5-fold cross-validation, also grouped by `RescuerID`, and 20% held out for the final test: 2,529 pets from 1,119 rescuer groups the model never saw (0 overlap). Random seed 42. This is closer to a new shelter joining AutMatch than a random split.
 
@@ -188,7 +188,11 @@ Goal = estimated days in care × a **sample** cost of RM 21 (US$ 5) a day. The d
 
 ## Money flow (simulated)
 
-In this prototype, card fees come off first. Of what is left, an **example** share of about 70% goes to shelters, and the other ~30% is an **estimated operating cost**: fraud checks, moderation and hosting. The real split would be agreed with each partner shelter and published before any money moves. For a gift of RM 21 (US$ 5) that is about 65% for the shelter, 28% for running costs and 7% for card fees. The review, the receipt and the Shelters page show the same three parts in the same order, and they always add up to the gift. Donations always go to shelters, never to other users.
+**A gift goes whole to the pet's care fund, minus the card fee.** The app keeps nothing from it. The example fee is 3% + RM 1 for each gift, the price Stripe lists for local cards in Malaysia (checked in December 2026). For a gift of RM 21 (US$ 5) that is RM 19 for the pet and RM 2 of fee, almost one day of care at the sample cost of RM 21 a day. The review, the receipt and the Shelters page show the same two parts, and they always add up to the gift. The lowest gift is RM 15 (US$ 4), because a smaller one loses more than 10% to the fee; the highest is RM 4,200. Gifts made in an older version of the demo keep the split they had.
+
+**A tip for the app is optional and apart.** It is never chosen beforehand, refusing it takes no tap, and it never changes what the pet gets. Tips, plans and, in a real service, sponsors would pay for running the app.
+
+**Monthly plans** are different: after a card fee of about 7%, an **example** share of about 70% goes to shelters and about 30% pays for running the app. The real terms would be agreed with each partner shelter and published before any money moves. Donations always go to shelters, for their pets, and never to other users.
 
 Amounts show in one currency at a time. The app opens in Malaysian ringgit (RM), and the "RM ⇄ US$" button in the top strip switches every amount to US dollars and back; the choice is kept on the device. The conversion uses a **reference rate for December 2026** of US$ 1 = RM 4.20 (the market rate was about 4.18 on 16 December 2026), fixed in this prototype. It is not a live exchange rate, and switching never changes a donation already made.
 
@@ -209,7 +213,7 @@ Everything is simulated and stays in the browser. Reset the demo in Settings to 
 
 ## For shelters (demo)
 
-Open "For shelters" from the Tools of a shelter account, from the Sponsor list (Home › See all) or from the judges panel. It has three tabs. Everything there is a demonstration with fictional pets: nothing is saved on a server or posted anywhere.
+Open "For shelters" from the Tools of a shelter account, from the Donate list (Home › See all) or from the judges panel. It has three tabs. Everything there is a demonstration with fictional pets: nothing is saved on a server or posted anywhere.
 
 - **Test a new pet.** Type a listing with the 16 fields the model reads, including how many pets the shelter has listed. Each field must be a whole number in its range, or the app says which field is wrong. The app shows the chance of a 100+ day wait, the risk level, 3 reasons in plain words, the expected days in care and the care-fund goal, using the same `predictLongStay` and `explain` as the rest of the app.
   - **Goal range:** the goal is also shown with a long wait of 100 and 150 days, read from `wait_days_sensitivity` in `model/model-lgbm.json`, next to the central value of 120 days.
@@ -225,7 +229,11 @@ Settings and the judges panel open a model card. Every number on it is read from
 
 ## Honest economics
 
-The notebook's example for 1,000 users a month: about US$ 500 paid in, about US$ 35 in card fees and about US$ 464 left, of which about US$ 325 (an example share of 70%) would go to shelters and about US$ 139 (30%) to running costs. The notebook still uses the earlier plan prices (US$ 4.99, 9.99 and 19.99); the app uses US$ 5, 10 and 20. The judges panel also shows what would come in if 1%, 3% or 7% of users chose a plan. These are illustrations, not forecasts.
+The judges panel shows an example for 1,000 users a month, with a real running cost instead of zero. About US$ 500 comes in (plans, one gift of US$ 5 from each of 20 people, and tips of 5%): about US$ 36 is fees, about US$ 352 goes to shelters and pets, and about US$ 112 pays for running the app.
+
+- **Running cost:** about US$ 72 a month with 3% of subscribers (US$ 70 with 1%, US$ 76 with 7%). These are list prices checked in December 2026 for a database and sign-in, email, hosting and a web address, plus the fixed fee of each plan payment. The AI costs nothing to run, because it runs on the phone. People's time, taxes and a second person to moderate are not included.
+- **When it does not close:** with 1% of subscribers the app is short by US$ 38 to 46 a month, whatever the tip. With 3% it is close to zero: 3 short with tips of 2%, 5 over with tips of 10%. With 7% about US$ 82 to 90 is left. It takes 32 subscribers with tips of 2%, 31 with 5% and 28 with 10%. Where it is short, the money would have to come from more plans or from sponsors, never from the gifts.
+- **Assumptions:** the mix of plans, the 20 gifts a month and the tip of 10% are guesses, not measurements. These are illustrations, not forecasts. The notebook still uses the earlier plan prices and split.
 
 - The notebook sets hosting and AI cost to zero because the model runs in the browser. That is not a real cost estimate: a real app would pay for a server, storage, payments and moderation.
 - "More money for long-wait pets" comes from an **offline simulation** on past labels of the held-out shelters: with a long wait of 120 days, pets who really waited 100+ days get 33.99% of the budget against 27.88% for an even split (+21.94%; +19.39% at 100 days, +24.86% at 150 days; source: `docs/autmatch_report_v2.2.json`, `wait_days_sensitivity`). It is not a measured result: no real money was given to any pet.
@@ -244,7 +252,7 @@ A round button at the bottom right opens a chat. People can ask which pet could 
 
 The Shelters screen (in the Profile menu on a phone, in the side bar on a computer) lists the 4 sample partner shelters, with a filter by city (Kuala Lumpur, Petaling Jaya, Shah Alam). The shelter names are made up. A shelter page shows its pets, most at risk of a long wait first, and how many pets the shelter has listed (sample numbers). The model reads that count: in past data, pets from shelters with few listings waited longer, so the app shows them first.
 
-Each pet's care fund goal still comes from the model (estimated days in care × the sample daily cost). The app splits that goal into items: a vet check-up, then vaccines, deworming and neutering when the pet's listing says they are not done, and food and daily care for the rest. The item costs are samples. A person can give to one item. After card fees, the shelter share (example ~70%) goes to that item, and anything above its cost goes to the pet's food and daily care. Payments are simulated.
+Each pet's care fund goal still comes from the model (estimated days in care × the sample daily cost). The app splits that goal into items: a vet check-up, then vaccines, deworming and neutering when the pet's listing says they are not done, and food and daily care for the rest. The item costs are samples. A person can give to one item. The gift, minus the card fee, goes to that item, and anything above its cost goes to the pet's food and daily care. Payments are simulated.
 
 ## Community features
 
@@ -252,11 +260,13 @@ Feed, videos, stories, lives, messages, courses and communities are always on. T
 
 ## Abuse protection
 
+A first, ordinary gift needs no check. "Are you a human?" appears on the third gift in 10 minutes, or for a gift above RM 420 (US$ 100). Coupons, courses and points always ask for it, and judges can open it from "For judges". The email is optional and only for the receipt.
+
 Abuse protection (timing checks, a simple quiz and limits on points and donations) runs in the browser only. It is a demonstration of the idea, not real protection: a production app would need server-side checks.
 
 ## Accessibility
 
-The text size can be set to 90%, 100%, 110% or 120% (A- and A+ in Settings › Accessibility), and the phone's own zoom still works. High contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests, in jsdom and in real Chrome at 360 px with text at 100% and 120%, light and dark. The author also did one manual test of version 2.7.6 with TalkBack on their own Android phone, from the start of the app to the donation receipt: that flow worked, with no unnamed buttons and no silent screen changes. **Not yet tested:** the new sum in the human check (2.7.7), the button names changed in 2.7.8 and the Log out warning (2.7.9) with a screen reader, other screen readers, the rest of the app outside that flow with TalkBack, keyboard-only use from start to end, browser zoom at 200% and 400%, and real users with disabilities. We do not claim conformance with any accessibility standard.
+The text size can be set to 90%, 100%, 110% or 120% (A- and A+ in Settings › Accessibility), and the phone's own zoom still works. High contrast, calm mode (on by default: no auto-advancing stories or live counters), alt text on every pet image, visible focus, focus kept inside open panels, and touch targets of at least 44 px for the main controls. English is the main language, with a Portuguese translation and a Bahasa Melayu translation made by AI that a native speaker has not checked yet. Checked so far with automated tests, in jsdom and in real Chrome at 360 px with text at 100% and 120%, light and dark. The author also did one manual test of version 2.7.6 with TalkBack on their own Android phone, from the start of the app to the donation receipt: that flow worked, with no unnamed buttons and no silent screen changes. **Not yet tested:** the new sum in the human check (2.7.7), the button names changed in 2.7.8, the Log out warning (2.7.9) and the new donation (2.8) with a screen reader, other screen readers, the rest of the app outside that flow with TalkBack, keyboard-only use from start to end, browser zoom at 200% and 400%, and real users with disabilities. We do not claim conformance with any accessibility standard.
 
 ## How this was made
 
