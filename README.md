@@ -188,7 +188,7 @@ Goal = estimated days in care × a **sample** cost of RM 21 (US$ 5) a day. The d
 
 ## Money flow (simulated)
 
-**A gift goes whole to the pet's care fund, minus the card fee.** The app keeps nothing from it. The example fee is 3% + RM 1 for each gift, the price Stripe lists for local cards in Malaysia (checked in December 2026). For a gift of RM 21 (US$ 5) that is RM 19 for the pet and RM 2 of fee, almost one day of care at the sample cost of RM 21 a day. The review, the receipt and the Shelters page show the same two parts, and they always add up to the gift. The lowest gift is RM 15 (US$ 4), because a smaller one loses more than 10% to the fee; the highest is RM 4,200. Gifts made in an older version of the demo keep the split they had.
+**A gift goes whole to the pet's care fund, minus the card fee.** The app keeps nothing from it. The example fee is 3% + RM 1 for each gift, the price Stripe lists for local cards in Malaysia (checked in December 2026). For a gift of RM 21 (US$ 5) that is RM 19.37 for the pet and RM 1.63 of fee, almost one day of care at the sample cost of RM 21 a day. The review and the receipt show the same two parts to the cent, and they always add up to the gift. The lowest gift is RM 15 (US$ 4), because a smaller one loses more than 10% to the fee; the highest is RM 4,200. The tip, when there is one, has its own row in both. Gifts made in an older version of the demo keep the split they had.
 
 **A tip for the app is optional and apart.** It is never chosen beforehand, refusing it takes no tap, and it never changes what the pet gets. Tips, plans and, in a real service, sponsors would pay for running the app.
 
@@ -196,7 +196,7 @@ Goal = estimated days in care × a **sample** cost of RM 21 (US$ 5) a day. The d
 
 Amounts show in one currency at a time. The app opens in Malaysian ringgit (RM), and the "RM ⇄ US$" button in the top strip switches every amount to US dollars and back; the choice is kept on the device. The conversion uses a **reference rate for December 2026** of US$ 1 = RM 4.20 (the market rate was about 4.18 on 16 December 2026), fixed in this prototype. It is not a live exchange rate, and switching never changes a donation already made.
 
-Round amounts are shown without cents; only amounts under 1 show decimals. Plans cost RM 21, RM 42 and RM 84 a month (US$ 5, US$ 10 and US$ 20, simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
+Cents appear in the parts of a gift (review, receipt, the list of your donations and the example in "How the money flows"). Goals, funds, totals and plans show whole amounts; elsewhere only amounts under 1 show decimals. Plans cost RM 21, RM 42 and RM 84 a month (US$ 5, US$ 10 and US$ 20, simulated). Paid plans are optional. Requesting an adoption visit is free on every plan.
 
 ## Shelter account (demo)
 
@@ -260,7 +260,7 @@ Feed, videos, stories, lives, messages, courses and communities are always on. T
 
 ## Abuse protection
 
-A first, ordinary gift needs no check. "Are you a human?" appears on the third gift in 10 minutes, or for a gift above RM 420 (US$ 100). Coupons, courses and points always ask for it, and judges can open it from "For judges". The email is optional and only for the receipt.
+A first, ordinary gift needs no check. "Are you a human?" appears on the third gift in 10 minutes, or for a gift above RM 420 (US$ 100). Coupons, points and buying a course always ask for it (a course that is free in the plan opens without it), and judges can open it from "For judges". The email is optional and only for the receipt.
 
 Abuse protection (timing checks, a simple quiz and limits on points and donations) runs in the browser only. It is a demonstration of the idea, not real protection: a production app would need server-side checks.
 

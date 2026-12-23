@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8.1 (2026-12-23)
+
+Four small adjustments, each one first seen in 2.8. The AI model, the plan prices and what people saved on their device stay the same. Version 2.8 (commit 1c719ba) is the safe version to go back to.
+
+- **Cents in the parts of a gift:** the review and the receipt show the exact split, in RM and in US$. A gift of RM 42 is RM 39.74 for the pet and RM 2.26 of fee; before, it was rounded to RM 40 and RM 2. The list of your donations and the example in "How the money flows" show the same cents. Goals, funds, totals and plans stay whole. Gifts saved by 2.8 or before keep the split they had.
+- **The tip has its own row in the review,** above "You pay", as it already had on the receipt.
+- **Courses:** the rule said that courses always ask for the "Are you human?" check. Only buying one asks for it; a course that is free in the plan opens without it. The sentence now says so, in the three languages.
+- **Top buttons:** every one now takes a 44 px touch, also the currency and "For judges", which had 29 px on phones. The page starts at the same height as before.
+
 ## 2.8 (2026-12-23)
 
 A clearer donation. The AI model, the plan prices and what people saved on their device stay the same. Version 2.7.9 (commit 7c34194) is the safe version to go back to.
