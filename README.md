@@ -57,6 +57,7 @@ tests/            automatic checks
 | `model/model-weights.json` | The earlier logistic regression (schema `autmatch.longstay.v1`, model version 1.1.0). Embedded in the app as the only fallback, used only if LightGBM 2.2.0 cannot be read. |
 | `model/model-lgbm-v2.0.1.json` | The earlier LightGBM model (15 inputs). A reference for the tests. It is **not** in the app. |
 | `data/pets-sample.json`, `data/test_pets.json` | 12 fictional demo pets and 4 test cases, with the probability, risk level, wait days and goal the notebook expects from 2.2.0. `data/v2.0.1/` and `data/logreg/` hold the same for the two earlier models. |
+| [`docs/RETRAIN.md`](docs/RETRAIN.md) | How to retrain the model with new data and put it in the app, step by step. |
 | `docs/autmatch_report_v2.2.json` | The notebook's report for 2.2.0: calibration choice, cross-validation per fold, risk levels, results by shelter size and by group, and the test cases. |
 | `docs/autmatch_report.json` | The notebook's report for 2.0.1, with both validation schemes. |
 | `docs/model-tests/` | The record of the 1,033 model tests we ran on 21 December 2026: settings and results of each one. None passed the bar. |
